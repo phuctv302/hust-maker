@@ -8,6 +8,10 @@ import CloudDoneIcon from '@mui/icons-material/CloudDone';
 import UndoIcon from '@mui/icons-material/Undo';
 import RedoIcon from '@mui/icons-material/Redo';
 import { loadStripe } from '@stripe/stripe-js';
+import { useParams } from 'react-router-dom';
+
+import axios from 'axios';
+import io from 'socket.io-client';
 
 import SideBar from './components/layouts/SideBar';
 import Canvas from './components/canvas/Canvas';
@@ -15,8 +19,6 @@ import FormDialog from './components/Dialog';
 import VerticalTabs from './components/VerticalTabs';
 
 import './Home.css';
-
-import _elements from './fake.data/elements';
 
 const { Header, Content } = Layout;
 
@@ -28,11 +30,51 @@ const stripePromise = loadStripe(
 );
 
 export default function Home() {
+	const { id } = useParams();
+	const [design, setDesign] = React.useState(null);
+	const [loading, setLoading] = React.useState(false);
+
+	// Socket
+	const socketRef = React.useRef();
+	React.useEffect(() => {
+		socketRef.current = io.connect('http://localhost:3001');
+
+		return () => {
+			socketRef.current.disconnect();
+		};
+	}, []);
+
+	const sendMsgToServer = () => {
+		socketRef?.current?.emit('sendDataClient', 'hello');
+	};
+
 	const [ref, { width, height }] = useMeasure();
 	const canvasRef = React.useRef();
 
 	const [selectedElement, setSelectedElement] = React.useState();
-	const [elements, setElements] = React.useState(_elements);
+
+	// get current design
+	React.useEffect(() => {
+		const getDesign = async () => {
+			setLoading(true);
+
+			const res = await axios.get(
+				`http://127.0.0.1:4354/api/v1/designs/${id}`
+			);
+			setDesign(res.data.data);
+
+			setLoading(false);
+		};
+		getDesign();
+	}, []);
+
+	const [elements, setElements] = React.useState([]);
+	React.useEffect(() => {
+		if (!loading && design){
+			console.log('design: ', design)
+			setElements(design.elements);
+		}
+	}, [loading, design]);
 
 	React.useEffect(() => {
 		if (selectedElement && !Array.isArray(selectedElement)) {
@@ -42,6 +84,13 @@ export default function Home() {
 			setElements([...elements, ...selectedElement]);
 		}
 	}, [selectedElement]);
+
+	React.useEffect(() => {
+		socketRef.current.emit('edit-client', {
+			id: id,
+			elements: elements,
+		});
+	}, [elements]);
 
 	return (
 		<Layout>
@@ -65,6 +114,7 @@ export default function Home() {
 						<UndoIcon
 							className='header-button'
 							style={{ color: '#fff' }}
+							onClick={sendMsgToServer}
 						/>
 						<RedoIcon
 							className='header-button'
@@ -74,42 +124,53 @@ export default function Home() {
 					<CloudDoneIcon style={{ color: '#fff' }} />
 				</div>
 				<div style={{ color: '#fff' }}>
-					&#123;&#123;Project name&#125;&#125;
+					{design.name}
 				</div>
 				<div className='header-section right'>
-					<FormDialog stripePromise={stripePromise} canvasRef={canvasRef} />
-					<Avatar size='default' icon={<UserOutlined />} style={{backgroundColor: '#ccc'}} />
+					<FormDialog
+						stripePromise={stripePromise}
+						canvasRef={canvasRef}
+					/>
+					<Avatar
+						size='default'
+						icon={<UserOutlined />}
+						style={{ backgroundColor: '#ccc' }}
+					/>
 				</div>
 			</Header>
 
-			<Layout className='site-layout' style={{ marginLeft: 450 }}>
-				<SideBar className='site-sidebar'>
-					<VerticalTabs
-						setSelectedElement={setSelectedElement}
-						canvasWidth={width}
-						canvasHeight={height}
-					/>
-				</SideBar>
+			{loading ? (
+				<h4>Loading...</h4>
+			) : (
+				<Layout className='site-layout' style={{ marginLeft: 450 }}>
+					<SideBar className='site-sidebar'>
+						<VerticalTabs
+							setSelectedElement={setSelectedElement}
+							canvasWidth={width}
+							canvasHeight={height}
+						/>
+					</SideBar>
 
-				<Content
-					ref={ref}
-					className='site-content'
-					style={{
-						padding: '24px 16px 0',
-						overflow: 'initial',
-						height: 'calc(100vh - 50px)',
-						overflow: 'hidden',
-						position: 'relative',
-					}}
-				>
-					<Canvas
-						elements={elements}
-						ref={canvasRef}
-						width={width || 100}
-						height={height || 100}
-					/>
-				</Content>
-			</Layout>
+					<Content
+						ref={ref}
+						className='site-content'
+						style={{
+							padding: '24px 16px 0',
+							height: 'calc(100vh - 50px)',
+							overflow: 'hidden',
+							position: 'relative',
+						}}
+					>
+						<Canvas
+							elements={elements}
+							ref={canvasRef}
+							width={width || 100}
+							height={height || 100}
+							setElements={setElements}
+						/>
+					</Content>
+				</Layout>
+			)}
 		</Layout>
 	);
 }

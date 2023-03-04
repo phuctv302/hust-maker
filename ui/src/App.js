@@ -1,5 +1,5 @@
 import React from 'react';
-import { Router } from '@reach/router';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import Home from './Home';
 import Orders from './Orders';
@@ -9,10 +9,12 @@ import './App.css';
 
 export default function App() {
 	return (
-		<Router>
-			<Home path='/' />
-			<Orders path='/orders/:orderId' />
-			<NotFound default />
-		</Router>
+		<BrowserRouter>
+			<Routes>
+				<Route path='/designs/:id' element={<Home />} />
+				<Route path='/orders' element={<Orders />} />
+				<Route path='*' element={<NotFound />} />
+			</Routes>
+		</BrowserRouter>
 	);
 }

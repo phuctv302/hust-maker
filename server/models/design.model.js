@@ -11,11 +11,11 @@ const designSchema = new mongoose.Schema(
 		},
 		product: Object,
 		elements: {
-			type: Array,
+			type: [Object],
 			default: []
 		},
 		previews: {
-			type: Array,
+			type: [Object],
 			default: []
 		},
 		imageExport: String,

@@ -8,7 +8,7 @@ import Text from './HmText';
 
 import './Canvas.css';
 
-const Canvas = React.forwardRef(({ width, height, elements }, ref) => {
+const Canvas = React.forwardRef(({ width, height, elements, setElements }, ref) => {
 	const product = {
 		x: 0,
 		y: 0,
@@ -50,6 +50,8 @@ const Canvas = React.forwardRef(({ width, height, elements }, ref) => {
 								onSelect={() => {
 									selectShape(el.id);
 								}}
+								setElements={setElements}
+								elements={elements}
 							/>
 						);
 					}
@@ -63,6 +65,8 @@ const Canvas = React.forwardRef(({ width, height, elements }, ref) => {
 								onSelect={() => {
 									selectShape(el.id);
 								}}
+								setElements={setElements}
+								elements={elements}
 							/>
 						);
 					}
@@ -77,6 +81,8 @@ const Canvas = React.forwardRef(({ width, height, elements }, ref) => {
 								onSelect={() => {
 									selectShape(el.id);
 								}}
+								setElements={setElements}
+								elements={elements}
 							/>
 						);
 					}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from '@reach/router';
+import { Link } from '@gatsbyjs/reach-router';
 import { Layout } from 'antd';
 import { Col, Row } from 'antd';
 import ShapeLineIcon from '@mui/icons-material/ShapeLine'; // app logo

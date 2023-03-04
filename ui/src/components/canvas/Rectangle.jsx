@@ -2,13 +2,17 @@ import React from 'react';
 
 import { Rect, Transformer } from 'react-konva';
 
-const Rectangle = ({ shapeProps, isSelected, onSelect, onChange }) => {
+import ArrayUtils from '../../utils/array';
+
+const Rectangle = ({ shapeProps, isSelected, onSelect, setElements, elements }) => {
 	const shapeRef = React.useRef();
 	const trRef = React.useRef();
 
 	const [rect, setRect] = React.useState(shapeProps);
 	const handleOnChange = (newAttr) => {
 		setRect(newAttr);
+
+		setElements(ArrayUtils.filterUniqueByKey([...elements, newAttr]))
 	} 
 
 	React.useEffect(() => {

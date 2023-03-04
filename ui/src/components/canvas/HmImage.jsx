@@ -2,13 +2,17 @@ import React from 'react';
 
 import { Image, Transformer } from 'react-konva';
 
-const HmImage = ({ imageProps, isSelected, onSelect, onChange }) => {
+import ArrayUtils from '../../utils/array';
+
+const HmImage = ({ imageProps, isSelected, onSelect, setElements, elements }) => {
 	const imageRef = React.useRef();
 	const trRef = React.useRef();
 
 	const [img, setImg] = React.useState(imageProps);
 	const handleOnChange = (newAttr) => {
 		setImg(newAttr);
+
+		setElements(ArrayUtils.filterUniqueByKey([...elements, newAttr]))
 	} 
 
 	React.useEffect(() => {

@@ -2,11 +2,15 @@ import React from 'react';
 
 import { Text, Transformer } from 'react-konva';
 
+import ArrayUtils from '../../utils/array';
+
 export default function HmText({
 	stage,
 	textProps,
 	isSelected,
 	onSelect,
+	setElements,
+	elements
 }) {
 	const textRef = React.useRef();
 	const trRef = React.useRef();
@@ -14,6 +18,8 @@ export default function HmText({
 	const [text, setText] = React.useState(textProps);
 	const handleOnChange = (newAttr) => {
 		setText(newAttr);
+
+		setElements(ArrayUtils.filterUniqueByKey([...elements, newAttr]))
 	} 
 
 	React.useEffect(() => {
