@@ -9,7 +9,7 @@ const previews = [
 	{
 		id: 'preview_image_2',
 		metatype: 'image',
-		src: 'https://scontent.fhan19-1.fna.fbcdn.net/v/t39.30808-1/333668273_151641921078113_7812618099747623910_n.jpg?stp=dst-jpg_p200x200&_nc_cat=101&ccb=1-7&_nc_sid=7206a8&_nc_ohc=YMSADmBCZaoAX9nMF1l&_nc_ht=scontent.fhan19-1.fna&oh=00_AfCHC7EO-UQETRo1Vv_AcPCkxIvXWx4gi6iqIYNS7muBDg&oe=640450BC',
+		src: 'https://static01.nyt.com/images/2021/09/14/science/07CAT-STRIPES/07CAT-STRIPES-mediumSquareAt3X-v2.jpg',
 		x: 0,
 		y: 0,
 	},
@@ -75,7 +75,7 @@ const previews = [
 			{
 				id: 'preview_image_1',
 				metatype: 'image',
-				src: 'https://scontent.fhan19-1.fna.fbcdn.net/v/t39.30808-1/333668273_151641921078113_7812618099747623910_n.jpg?stp=dst-jpg_p200x200&_nc_cat=101&ccb=1-7&_nc_sid=7206a8&_nc_ohc=YMSADmBCZaoAX9nMF1l&_nc_ht=scontent.fhan19-1.fna&oh=00_AfCHC7EO-UQETRo1Vv_AcPCkxIvXWx4gi6iqIYNS7muBDg&oe=640450BC',
+				src: 'https://static01.nyt.com/images/2021/09/14/science/07CAT-STRIPES/07CAT-STRIPES-mediumSquareAt3X-v2.jpg',
 				x: 30,
 				y: 60,
 				width: 50,

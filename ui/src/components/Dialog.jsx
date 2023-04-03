@@ -10,7 +10,7 @@ import LocalMallIcon from '@mui/icons-material/LocalMall';
 
 import axios from 'axios';
 
-export default function FormDialog({stripePromise, canvasRef}) {
+export default function FormDialog({ stripePromise, canvasRef, design }) {
 	const [open, setOpen] = React.useState(false);
 
 	const handleClickOpen = () => {
@@ -25,32 +25,54 @@ export default function FormDialog({stripePromise, canvasRef}) {
 	const nameRef = React.useRef('');
 	const addressRef = React.useRef('');
 	const contactRef = React.useRef('');
+	const quantityRef = React.useRef('');
 
 	const handleContinue = async () => {
-		console.log(nameRef.current.value)
-		console.log(addressRef.current.value)
-		console.log(contactRef.current.value);
 		const stripe = await stripePromise;
 
-		const session = await axios(`http://127.0.0.1:4354/api/v1/checkout-session/1`);
+		const name = nameRef.current.value;
+		const address = addressRef.current.value;
+		const phone = contactRef.current.value;
+		const quantity = quantityRef.current.value;
+
+		// await axios.patch(`http://127.0.0.1:4354/api/v1/designs/${design.id}`, {
+		// 	imageExport: canvasRef.current.toDataURL(),
+		// });
+
+		// extract the image data from the URL
+		const imageURL = canvasRef?.current?.toDataURL({mimeType: 'image/png', quality: 0.2});
+
+		const session = await axios.post(
+			`http://127.0.0.1:4354/api/v1/designs/checkout-session/${design.id}?name=${name}&address=${address}&phone=${phone}&quantity=${quantity}`, {image: imageURL}
+		);
 		await stripe.redirectToCheckout({
-			sessionId: session.data.session.id
+			sessionId: session.data.session.id,
 		});
 
-		setOpen(false)
-	}
+		setOpen(false);
+	};
 
 	return (
 		<div>
-			<Button size='small' startIcon={<LocalMallIcon />} variant='contained' onClick={handleClickOpen}>
+			<Button
+				size='small'
+				startIcon={<LocalMallIcon />}
+				variant='contained'
+				onClick={handleClickOpen}
+			>
 				Print product
 			</Button>
 			<Dialog open={open} onClose={handleClose}>
 				<DialogTitle>Shipping details</DialogTitle>
 				<DialogContent>
-					<img src={canvasRef?.current?.toDataURL()} style={{width: '50%'}} alt='product preview' />
+					<img
+						src={canvasRef?.current?.toDataURL({mimeType: 'image/jpeg', quality: 0.2})}
+						style={{ width: '50%' }}
+						alt='product preview'
+					/>
 					<DialogContentText>
-						Please enter exact your information so that we can deliver product quickly to you.
+						Please enter exact your information so that we can
+						deliver product quickly to you.
 					</DialogContentText>
 					<TextField
 						required
@@ -82,6 +104,17 @@ export default function FormDialog({stripePromise, canvasRef}) {
 						fullWidth
 						variant='standard'
 						inputRef={addressRef}
+					/>
+					<TextField
+						required
+						margin='dense'
+						id='quantity'
+						label='Quantity'
+						defaultValue={1}
+						type='number'
+						fullWidth
+						variant='standard'
+						inputRef={quantityRef}
 					/>
 				</DialogContent>
 				<DialogActions>

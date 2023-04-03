@@ -6,23 +6,24 @@ import image from '../fake.data/image';
 
 import './Card.css';
 
-export default function OrderCard() {
+export default function OrderCard({order}) {
+	console.log(order.image)
 	return (
 		<Card className='order-card' style={{width: 400}}>
 			<div className='product-img'>
-				<img src={image} alt='product' />
+				<img src={`http://127.0.0.1:4354/${order.image}`} alt='product' />
 			</div>
 
 			<div className='content'>
 				<div className='user'>
-					<div className='fullname'>Tran van phuc</div>
-					<div className='phone'>0984801847</div>
-					<div className='address'>Hoang Mai, Ha Noi</div>
+					<div className='fullname'>{order.receiverName}</div>
+					<div className='phone'>{order.receiverPhone}</div>
+					<div className='address'>{order.receiverAddress}</div>
 				</div>
 
 				<div className='more'>
-					<div className='quantity'>Quantity: 2</div>
-					<div className='price'>98000</div>
+					<div className='quantity'>Quantity: {order.quantity}</div>
+					<div className='price'>{order.price}</div>
 				</div>
 			</div>
 		</Card>

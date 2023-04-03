@@ -6,7 +6,7 @@ const NotFound = () => {
     <div>
       <h1>Sorry, page not found</h1>
 
-      <Link to="/">Go to Home</Link>
+      <Link to="/designs/6402b8a69c9ec231540921fd">Go to Home</Link>
     </div>
   );
 };

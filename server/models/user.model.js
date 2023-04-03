@@ -32,6 +32,7 @@ const userSchema = new mongoose.Schema(
 			enum: ['admin', 'user'],
 			default: 'user',
 		},
+		password: String,
 	},
 	{
 		toJSON: { virtuals: true },

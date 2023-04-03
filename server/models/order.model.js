@@ -18,12 +18,6 @@ const orderSchema = new mongoose.Schema(
 		receiverPhone: {
 			type: String,
 			required: false,
-			validate: {
-				validator: function (val) {
-					return validator.isMobilePhone(val, 'vi-VN');
-				},
-				message: '{VALUE} is not a valid Vietnam phone number',
-			},
 		},
 		quantity: {
 			type: Number,
@@ -32,6 +26,7 @@ const orderSchema = new mongoose.Schema(
 		price: {
 			type: Number,
 		},
+		image: String,
 
 		createdAt: {
 			type: Date,

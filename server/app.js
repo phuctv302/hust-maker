@@ -57,7 +57,7 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // body parser
-app.use(express.json());
+app.use(express.json({limit: '50mb'}));
 
 // cookie parser
 app.use(cookieParser());

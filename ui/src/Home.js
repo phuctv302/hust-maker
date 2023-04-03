@@ -124,12 +124,13 @@ export default function Home() {
 					<CloudDoneIcon style={{ color: '#fff' }} />
 				</div>
 				<div style={{ color: '#fff' }}>
-					{design.name}
+					{loading && !design ? '...': design?.name}
 				</div>
 				<div className='header-section right'>
 					<FormDialog
 						stripePromise={stripePromise}
 						canvasRef={canvasRef}
+						design={design}
 					/>
 					<Avatar
 						size='default'
