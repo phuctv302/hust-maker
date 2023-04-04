@@ -1,17 +1,7 @@
-.site-header {
+.product-container {
 	display: flex;
-	justify-content: space-between;
+	justify-content: center;
 	align-items: center;
-}
-
-.header-section {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	column-gap: 50px;
-}
-
-.header-button:hover {
-	background-color: #cccccc43;
-	cursor: pointer;
+	column-gap: 20px;
+	height: 100vh;
 }

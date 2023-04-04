@@ -8,13 +8,13 @@ import Text from './HmText';
 
 import './Canvas.css';
 
-const Canvas = React.forwardRef(({ width, height, elements, setElements }, ref) => {
+const Canvas = React.forwardRef(({_product, width, height, elements, setElements }, ref) => {
 	const product = {
 		x: 0,
 		y: 0,
 		width: ref?.current?.width(),
 		height: ref.current?.height(),
-		src: '/products/mug.png',
+		src: _product.image,
 		listening: false,
 	};
 
