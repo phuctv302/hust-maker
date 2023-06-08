@@ -5,6 +5,8 @@ const authController = require('../controllers/auth.controller');
 
 const router = express.Router();
 
+router.route('/:id').get(userController.getUser);
+
 router.post('/signup', authController.signup);
 router.post('/login', authController.login);
 router.get('/logout', authController.logout);

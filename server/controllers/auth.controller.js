@@ -41,6 +41,7 @@ exports.signup = catchAsync(async (req, res, next) => {
 });
 
 exports.login = catchAsync(async (req, res, next) => {
+	console.log('hier');
 	const { email, password } = req.body;
 
 	// 1) Check if email and password exist
@@ -103,18 +104,17 @@ exports.protect = catchAsync(async (req, res, next) => {
 	}
 
 	// 4) Check if user changed password after the token was issued
-	if (currentUser.changedPasswordAfter(decoded.iat)) {
-		return next(
-			new AppError(
-				'User recently changed password! Please log in again.',
-				401
-			)
-		);
-	}
+	// if (currentUser.changedPasswordAfter(decoded.iat)) {
+	// 	return next(
+	// 		new AppError(
+	// 			'User recently changed password! Please log in again.',
+	// 			401
+	// 		)
+	// 	);
+	// }
 
 	// GRANT ACCESS TO PROTECTED ROUTE
 	req.user = currentUser;
-	res.locals.user = currentUser;
 	next();
 });
 

@@ -74,7 +74,7 @@ exports.getAll = (Model) =>
 		// SEND RESPONSE
 		res.status(200).json({
 			status: 'success',
-			results: doc.length,
+			result: doc.length,
 			data: doc
 		});
 	});
