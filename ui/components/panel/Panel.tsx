@@ -256,7 +256,7 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 
 	function onAddTemplate(metadata: Array<fabric.Object>) {
 		editor.deleteAll();
-		fabric.util.enlivenObjects(metadata, (enlivenedObjects) => {
+		fabric.util.enlivenObjects(metadata, (enlivenedObjects: fabric.Object[]) => {
 			enlivenedObjects.forEach((object) => {
 			  	editor.canvas.add(object);
 			});

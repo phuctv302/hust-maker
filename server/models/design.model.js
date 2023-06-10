@@ -18,18 +18,10 @@ const designSchema = new mongoose.Schema(
 			type: [Object],
 			default: []
 		},
-		imageExport: String,
-
-		createdAt: {
-			type: Date,
-			default: Date.now()
-		},
-		updatedAt: {
-			type: Date,
-			default: Date.now()
-		},
+		thumbnail: String,
 	},
 	{
+		timestamps: true,
 		toJSON: { virtuals: true },
 		toObject: { virtuals: true },
 	}

@@ -64,7 +64,10 @@ const Test: React.FC = () => {
 		const newSocket: Socket = io('http://localhost:3001');
 		setSocket(newSocket);
 		console.log('[x] Socket connected successfully!');
-		
+
+		return () => {
+			newSocket.disconnect();
+		}
 	}, []);
 
 	// collaborative
@@ -72,39 +75,56 @@ const Test: React.FC = () => {
 		if(!socket || !user){
 			return;
 		}
-
 		socket.emit('userJoin', user);
 
-		const emitUserLeftEvent = () => {
-			window.alert('Are u sure?');
-			socket.emit('userLeave', user);
-		};
-		router.events.on('routeChangeStart', emitUserLeftEvent);
-		window.addEventListener('beforeunload', emitUserLeftEvent);
+		// const emitUserLeftEvent = () => {
+		// 	console.log('User is leaving page');
+		// 	socket.emit('userLeave', user);
+		// };
 
-		socket.on('updatedJoiners', data => {
-			function filterUniqueByKey(arr, key = 'id') {
-				return [...new Map(arr.map((item) => [item[key], item])).values()];
-			}
-			const updatedJoiners = filterUniqueByKey([...new Set([...joiners, ...data])], 'id');
-			setJoiners([...updatedJoiners]);
-		});
+		// function updateJoiners(data){
+		// 	function filterUniqueByKey(arr, key = 'id') {
+		// 		return [...new Map(arr.map((item) => [item[key], item])).values()];
+		// 	}
+		// 	const updatedJoiners = filterUniqueByKey([...new Set([...joiners, ...data])], 'id');
+		// 	setJoiners([...updatedJoiners]);
+		// }
 
-		socket.on('userJoined', (data: any) => {
-			console.log(`[x] User ${data.name} joined`);
-			const existedUser = joiners.find(el => el && el.id == data.id);
-			if (!existedUser){
-				joiners.push(data);
-				setJoiners([...joiners]);
+		function updateJoiners(users){
+			console.log('[x] Update online joiners: ', users);
+			setJoiners([...users]);
+		}
+		
+		// function onUserJoined(data){
+		// 	console.log(`[x] User ${data.name} joined`);
+		// 	const existedUser = joiners.find(el => el && el.id == data.id);
+		// 	if (!existedUser){
+		// 		joiners.push(data);
+		// 		setJoiners([...joiners]);
+				
+		// 		socket.emit('updateJoiners', joiners);
+		// 	}
+		// }
+		
+		// function onUserLeft(data){
+		// 	console.log(`[x] User ${data.name} left`);
+		// 	setJoiners([...joiners.filter((el) => el && el.id != data.id)]);
+		// }
 
-				socket.emit('updateJoiners', joiners);
-			}
-		});
+		// router.events.on('routeChangeStart', emitUserLeftEvent);
+		// window.addEventListener('beforeunload', emitUserLeftEvent);
+		socket.on('updateOnlineJoiners', updateJoiners);
+		// socket.on('userJoined', onUserJoined);
+		// socket.on('userLeft', onUserLeft);
 
-		socket.on('userLeft', data => {
-			console.log(`[x] User ${data.name} left`);
-			setJoiners([...joiners.filter((el) => el && el.id != data.id)]);
-		});
+		return () => {
+			// router.events.off('routeChangeStart', emitUserLeftEvent);
+			// window.removeEventListener('beforeunload', emitUserLeftEvent);
+
+			socket.off('updateOnlineJoiners', updateJoiners);
+			// socket.off('userJoined', onUserJoined);
+			// socket.off('userLeft', onUserLeft);
+		}
 
 	}, [socket, user]);
 
@@ -114,25 +134,9 @@ const Test: React.FC = () => {
 		}
 
 		// Sync canvas to all client
-		socket.on('sendDataServer', (data: dataProps) => {
+		function onReceiveFromSocketServer (data: dataProps){
 			console.log('Some clients are editing: ', data);
-			// solution 1:
-			// editor.deleteAll();
-			// const fabricObjects =  data.elements.map((el) => {
-			// 	switch (el.type) {
-			// 		case 'rect':
-			// 			return new fabric.Rect(el);
 
-			// 		default:
-			// 			break;
-			// 	}
-			// });
-			// fabricObjects.forEach((el) => {
-			// 	editor.canvas.add(el);
-			// });
-			// editor.canvas.renderAll();
-
-			// solution 2:
 			const objects = editor.canvas.getObjects() as CanvasObject[];
 			const receiveObj = data.data;
 
@@ -145,70 +149,28 @@ const Test: React.FC = () => {
 					}
 				});
 			}
-			console.log(receiveObj.type);
 
 			const existingObj = objects.find((el) => el.id === receiveObj.id);
 			if (!existingObj && !receiveObj.removed) {
-				switch (receiveObj.type) {
-					case 'rect':
-						editor.canvas.add(new fabric.Rect(receiveObj));
-						break;
-					case 'circle':
-						editor.canvas.add(new fabric.Circle(receiveObj));
-						break;
-					case 'triangle':
-						editor.canvas.add(new fabric.Triangle(receiveObj));
-						break;
-					case 'line':
-						const { x1, x2, y1, y2 } = receiveObj;
-						// TODO: wrong position on sync
-						editor.canvas.add(
-							new fabric.Line([x1, y1, x2, y2], receiveObj)
-						);
-						break;
-					case 'image':
-						console.log('New image: ', receiveObj);
-						fabric.Image.fromURL(receiveObj.src, function (img) {
-							img.set({ ...receiveObj });
-							editor.canvas.add(img);
-						});
-						break;
-					case 'textbox':
-						editor.canvas.add(
-							new fabric.Textbox(receiveObj.value, receiveObj)
-						);
-						break;
-					case 'path':
-						editor.canvas.add(
-							new fabric.Path(receiveObj.path, receiveObj)
-						);
-						console.log(receiveObj);
-						break;
-					default:
-						break;
-				}
+				fabric.util.enlivenObjects([receiveObj], (enlivenedObjects: fabric.Object[]) => {
+					enlivenedObjects.forEach((object) => {
+						  editor.canvas.add(object);
+					});
+				}, 'fabric');
+				
 			} else {
 				if (receiveObj.removed){
-					console.log('hierrr');
 					editor.canvas.remove(existingObj);
 				}
 			}
 			editor.canvas.renderAll();
-		});
+		}
+		socket.on('sendDataServer', onReceiveFromSocketServer);
+
+		return () => {
+			socket.off('sendDataServer', onReceiveFromSocketServer);
+		}
 	}, [editor, socket]);
-
-	// send updated data to socket server
-	// We will update db in that socket server
-	// React.useEffect(() => {
-	// 	if (!socket || !objects || !objects.length){
-	// 		return;
-	// 	}
-
-	// 	socket.emit('edit-client', {
-	// 		id: '6402b8a69c9ec231540921fd',
-	// 		elements: objects,
-	// 	});
-	// }, [socket, objects]);
 
 	// add background(product) to canvas
 	const addBackground = () => {
@@ -299,18 +261,12 @@ const Test: React.FC = () => {
 		}
 
 		// for objects
-		function onModifyObjectHandler(opt: fabric.IEvent<MouseEvent>): void {
-			setObjects([...editor.canvas._objects]);
-		}
-		editor.canvas.on('object:modified', onModifyObjectHandler);
-
 		function onAddNewObjectHandler(opt: fabric.IEvent<MouseEvent>): void {
 			console.log('[+] New object added');
 
 			const obj = opt.target as CanvasObject;
 
 			if (!obj.id) {
-				console.log('hier');
 				obj.set('id', uuid());
 				obj.toJSON = (function (toJSON) {
 					return function () {
@@ -324,7 +280,6 @@ const Test: React.FC = () => {
 				socket.emit('edit-client', {
 					id: '6402b8a69c9ec231540921fd',
 					data: obj,
-					cacheObjects: editor.canvas.getObjects()
 				});
 			}
 		}
@@ -333,52 +288,52 @@ const Test: React.FC = () => {
 		function onObjectMovingHandler(opt: fabric.IEvent): void {
 			const selectedObjs = editor.canvas.getActiveObjects();
 			const positions = selectedObjs.map((el: CanvasObject) => {
-				// get new position (calculate depend on canvas)
-				let position = {
-					left: el.left,
-					top: el.top,
-				};
-				if (selectedObjs.length > 1) {
-					position = {
-						left: el.left + opt.target.left + opt.target.width / 2,
-						top: el.top + opt.target.top + opt.target.height / 2,
-					};
-				}
+				// calc actual left, top and angle
+				const matrix = el.calcTransformMatrix();
+				const {translateX: left, translateY: top, angle} = fabric.util.qrDecompose(matrix);
 
 				return {
 					id: el.id,
-					left: position.left,
-					top: position.top,
+					left,
+					top,
 				};
 			});
 
 			socket.emit('edit-client', {
 				id: '6402b8a69c9ec231540921fd',
 				data: positions,
-				cacheObjects: editor.canvas.getObjects()
 			});
 		}
 		editor.canvas.on('object:moving', onObjectMovingHandler);
 
-		function _onModifyObjectHandler(opt: fabric.IEvent): void {
+		function onModifyObjectHandler(opt: fabric.IEvent): void {
 			console.log('[x] Object modified: ', opt.target);
-
+			
 			let selectedObjs = editor.canvas.getActiveObjects();
 			let updatedObjs = [];
-			if (selectedObjs.length > 1) {
-				updatedObjs = selectedObjs.map((el) => {
+			updatedObjs = selectedObjs.map((el) => {
+					// calc actual left, top and angle
+					const matrix = el.calcTransformMatrix();
+					const {translateX: left, translateY: top, angle, scaleX, scaleY} = fabric.util.qrDecompose(matrix);
+
+					// let newObj = {
+					// 	...el.toObject(['id']),
+					// 	left: el.left + opt.target.left + opt.target.width / 2,
+					// 	top: el.top + +opt.target.top + opt.target.height / 2,
+					// 	angle: el.angle + (el.group ? el.group.angle : 0),
+					// };
 					let newObj = {
 						...el.toObject(['id']),
-						left: el.left + opt.target.left + opt.target.width / 2,
-						top: el.top + +opt.target.top + opt.target.height / 2,
-						angle: el.angle + (el.group ? el.group.angle : 0),
+						left,
+						top,
+						angle,
+						scaleX,
+						scaleY
 					};
+					console.log(newObj);
 
 					return newObj;
 				});
-			} else {
-				updatedObjs = selectedObjs;
-			}
 
 			socket.emit('edit-client', {
 				id: '6402b8a69c9ec231540921fd',
@@ -386,7 +341,7 @@ const Test: React.FC = () => {
 				cacheObjects: editor.canvas.getObjects()
 			});
 		}
-		editor.canvas.on('object:modified', _onModifyObjectHandler);
+		editor.canvas.on('object:modified', onModifyObjectHandler);
 
 
 		function onObjectRemoveHandler (opt: fabric.IEvent): void {
@@ -474,7 +429,7 @@ const Test: React.FC = () => {
 			editor.canvas.off('object:modified', onModifyObjectHandler);
 			editor.canvas.off('object:added', onAddNewObjectHandler);
 			editor.canvas.off('object:moving', onObjectMovingHandler);
-			editor.canvas.off('object:modified', _onModifyObjectHandler);
+			editor.canvas.off('object:modified', onModifyObjectHandler);
 			editor.canvas.off('object:removed', onObjectRemoveHandler);
 
 			editor.canvas.off('mouse:wheel', zoomHandler);
