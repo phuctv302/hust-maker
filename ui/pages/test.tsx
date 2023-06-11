@@ -77,53 +77,16 @@ const Test: React.FC = () => {
 		}
 		socket.emit('userJoin', user);
 
-		// const emitUserLeftEvent = () => {
-		// 	console.log('User is leaving page');
-		// 	socket.emit('userLeave', user);
-		// };
-
-		// function updateJoiners(data){
-		// 	function filterUniqueByKey(arr, key = 'id') {
-		// 		return [...new Map(arr.map((item) => [item[key], item])).values()];
-		// 	}
-		// 	const updatedJoiners = filterUniqueByKey([...new Set([...joiners, ...data])], 'id');
-		// 	setJoiners([...updatedJoiners]);
-		// }
 
 		function updateJoiners(users){
 			console.log('[x] Update online joiners: ', users);
 			setJoiners([...users]);
 		}
 		
-		// function onUserJoined(data){
-		// 	console.log(`[x] User ${data.name} joined`);
-		// 	const existedUser = joiners.find(el => el && el.id == data.id);
-		// 	if (!existedUser){
-		// 		joiners.push(data);
-		// 		setJoiners([...joiners]);
-				
-		// 		socket.emit('updateJoiners', joiners);
-		// 	}
-		// }
-		
-		// function onUserLeft(data){
-		// 	console.log(`[x] User ${data.name} left`);
-		// 	setJoiners([...joiners.filter((el) => el && el.id != data.id)]);
-		// }
-
-		// router.events.on('routeChangeStart', emitUserLeftEvent);
-		// window.addEventListener('beforeunload', emitUserLeftEvent);
 		socket.on('updateOnlineJoiners', updateJoiners);
-		// socket.on('userJoined', onUserJoined);
-		// socket.on('userLeft', onUserLeft);
 
 		return () => {
-			// router.events.off('routeChangeStart', emitUserLeftEvent);
-			// window.removeEventListener('beforeunload', emitUserLeftEvent);
-
 			socket.off('updateOnlineJoiners', updateJoiners);
-			// socket.off('userJoined', onUserJoined);
-			// socket.off('userLeft', onUserLeft);
 		}
 
 	}, [socket, user]);
@@ -154,7 +117,14 @@ const Test: React.FC = () => {
 			if (!existingObj && !receiveObj.removed) {
 				fabric.util.enlivenObjects([receiveObj], (enlivenedObjects: fabric.Object[]) => {
 					enlivenedObjects.forEach((object) => {
-						  editor.canvas.add(object);
+						object.toJSON = (function (toJSON) {
+							return function () {
+								return fabric.util.object.extend(toJSON.call(this), {
+									id: this.id,
+								});
+							};
+						})(object.toJSON);
+						editor.canvas.add(object);
 					});
 				}, 'fabric');
 				
@@ -226,33 +196,6 @@ const Test: React.FC = () => {
 		editor.canvas.renderAll();
 	};
 
-	// update canvas size based on content size
-	// useEffect(() => {
-	// 	if (!width || !height) {
-	// 		return;
-	// 	}
-
-	// 	if (!editor || !fabric) {
-	// 		return;
-	// 	}
-
-	// 	const preWidth = editor.canvas.width;
-	// 	const preHeight = editor.canvas.height;
-
-	// 	// event when width or height of canvas changes
-	// 	editor.canvas.on('after:render', function(opt){
-	// 		if (preWidth === width && preHeight === height){
-	// 			return;
-	// 		}
-
-	// 		console.log('canvas resizing');
-	// 		const scaleVal = height / preHeight;
-	// 	});
-
-	// 	editor.canvas.setWidth(width);
-	// 	editor.canvas.setHeight(height);
-
-	// }, [width, height, editor]);
 
 	// Set event lister
 	useEffect(() => {
@@ -283,12 +226,15 @@ const Test: React.FC = () => {
 				});
 			}
 		}
-		editor.canvas.on('object:added', onAddNewObjectHandler);
 
 		function onObjectMovingHandler(opt: fabric.IEvent): void {
 			const selectedObjs = editor.canvas.getActiveObjects();
 			const positions = selectedObjs.map((el: CanvasObject) => {
 				// calc actual left, top and angle
+				el.set({
+					originX: 'center',
+					originY: 'center',
+				});
 				const matrix = el.calcTransformMatrix();
 				const {translateX: left, translateY: top, angle} = fabric.util.qrDecompose(matrix);
 
@@ -304,8 +250,7 @@ const Test: React.FC = () => {
 				data: positions,
 			});
 		}
-		editor.canvas.on('object:moving', onObjectMovingHandler);
-
+		
 		function onModifyObjectHandler(opt: fabric.IEvent): void {
 			console.log('[x] Object modified: ', opt.target);
 			
@@ -313,8 +258,12 @@ const Test: React.FC = () => {
 			let updatedObjs = [];
 			updatedObjs = selectedObjs.map((el) => {
 					// calc actual left, top and angle
+					el.set({
+						originX: 'center',
+						originY: 'center',
+					});
 					const matrix = el.calcTransformMatrix();
-					const {translateX: left, translateY: top, angle, scaleX, scaleY} = fabric.util.qrDecompose(matrix);
+					let {translateX: left, translateY: top, angle, scaleX, scaleY} = fabric.util.qrDecompose(matrix);
 
 					// let newObj = {
 					// 	...el.toObject(['id']),
@@ -322,6 +271,7 @@ const Test: React.FC = () => {
 					// 	top: el.top + +opt.target.top + opt.target.height / 2,
 					// 	angle: el.angle + (el.group ? el.group.angle : 0),
 					// };
+
 					let newObj = {
 						...el.toObject(['id']),
 						left,
@@ -330,7 +280,6 @@ const Test: React.FC = () => {
 						scaleX,
 						scaleY
 					};
-					console.log(newObj);
 
 					return newObj;
 				});
@@ -341,12 +290,11 @@ const Test: React.FC = () => {
 				cacheObjects: editor.canvas.getObjects()
 			});
 		}
-		editor.canvas.on('object:modified', onModifyObjectHandler);
-
-
+		
+		
 		function onObjectRemoveHandler (opt: fabric.IEvent): void {
 			console.log('[x] Object removed: ', opt.target);
-
+			
 			const obj = opt.target;
 			if (obj.removed){
 				return; // obj already removed, no sync again
@@ -360,7 +308,7 @@ const Test: React.FC = () => {
 					});
 				};
 			})(obj.toJSON);
-
+			
 			// sync
 			socket.emit('edit-client', {
 				id: '6402b8a69c9ec231540921fd',
@@ -368,7 +316,6 @@ const Test: React.FC = () => {
 				cacheObjects: editor.canvas.getObjects()
 			})
 		}
-		editor.canvas.on('object:removed', onObjectRemoveHandler);
 
 		// for canvas
 		const zoomHandler = (opt: fabric.IEvent<WheelEvent>): void => {
@@ -386,7 +333,6 @@ const Test: React.FC = () => {
 			opt.e.preventDefault();
 			opt.e.stopPropagation();
 		};
-		editor.canvas.on('mouse:wheel', zoomHandler);
 
 		// on click
 		function clickHandler(opt: fabric.IEvent<MouseEvent>): void {
@@ -398,7 +344,6 @@ const Test: React.FC = () => {
 				this.lastPosY = evt.clientY;
 			}
 		}
-		editor.canvas.on('mouse:down', clickHandler.bind(editor.canvas));
 
 		// on dragging
 		function dragHandler(opt: fabric.IEvent<MouseEvent>): void {
@@ -412,7 +357,6 @@ const Test: React.FC = () => {
 				this.lastPosY = e.clientY;
 			}
 		}
-		editor.canvas.on('mouse:move', dragHandler.bind(editor.canvas));
 
 		// on release click
 		function releaseHandler(opt: fabric.IEvent<MouseEvent>): void {
@@ -422,6 +366,15 @@ const Test: React.FC = () => {
 			this.isDragging = false;
 			this.selection = true;
 		}
+
+		editor.canvas.on('object:added', onAddNewObjectHandler);
+		editor.canvas.on('object:moving', onObjectMovingHandler);
+		editor.canvas.on('object:modified', onModifyObjectHandler);
+		editor.canvas.on('object:removed', onObjectRemoveHandler);
+
+		editor.canvas.on('mouse:wheel', zoomHandler);
+		editor.canvas.on('mouse:down', clickHandler.bind(editor.canvas));
+		editor.canvas.on('mouse:move', dragHandler.bind(editor.canvas));
 		editor.canvas.on('mouse:up', releaseHandler.bind(editor.canvas));
 
 		// editor.canvas.renderAll();
@@ -538,6 +491,12 @@ const Test: React.FC = () => {
 		let w = window.open('');
 		w.document.write(image.outerHTML);
 	};
+	const logObject = () => {
+		const object = editor.canvas.getActiveObject();
+		console.log('[x] Log object: ', object);
+
+		navigator.clipboard.writeText(JSON.stringify(object, null, '\t'));
+	}
 
 	const downloadImage = () => {
 		//@ts-ignore
@@ -727,6 +686,7 @@ const Test: React.FC = () => {
 						<button onClick={onDelete}>Delete</button>
 						<button>Crop Image</button>
 						<button onClick={onExport}>Export</button>
+						<button onClick={logObject}>logObject</button>
 						<label>
 							<input
 								type='color'
