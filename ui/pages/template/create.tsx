@@ -15,7 +15,7 @@ import { FabricJSCanvas, useFabricJSEditor } from 'fabricjs-react';
 
 import { v4 as uuid } from 'uuid';
 
-import styles from './test.module.css';
+import styles from './template.module.css';
 
 import { Layout, theme } from 'antd';
 
@@ -153,7 +153,7 @@ const TemplateCreate: React.FC = () => {
 
 		editor.canvas.setWidth(width);
 		editor.canvas.setHeight(height);
-	}, [editor, editor?.canvas.backgroundImage, height, width]);
+	}, [editor, height, width]);
 
 	const onClear = () => {
 		editor.deleteAll();

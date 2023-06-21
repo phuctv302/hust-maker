@@ -1,22 +1,14 @@
-import type { NextPage } from 'next';
-import Head from 'next/head';
-import LoginForm from '../components/LoginForm';
+import React from 'react';
+import FormDialog from '../components/dialog/FormDialog';
 
-const Home: NextPage = () => {
+const Home: React.FC = () => {
 	return (
-		<div>
-			<Head>
-				<title>Login Page</title>
-				<meta
-					name='viewport'
-					content='width=device-width, initial-scale=1'
-				/>
-				<link rel='icon' href='/favicon.ico' />
-			</Head>
-			<main className='vh-100 d-flex justify-content-center align-items-center'>
-				<LoginForm />
-			</main>
-		</div>
+		<>
+			<div>This is Home page</div>
+			<a href='/login' style={{display: 'block'}}>Login</a>
+			<a href='/products' style={{display: 'block'}}>Products</a>
+			<FormDialog />
+		</>
 	);
 };
 

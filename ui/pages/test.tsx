@@ -14,11 +14,12 @@ import { io, Socket } from 'socket.io-client';
 
 import { v4 as uuid } from 'uuid';
 
-import styles from './test.module.css';
+// import styles from './test.module.css';
 
 import { Layout, theme } from 'antd';
 
 import Panel from '../components/panel/Panel';
+import { toast } from 'react-toastify';
 
 const { Header, Content, Sider } = Layout;
 
@@ -44,10 +45,12 @@ const Test: React.FC = () => {
 	} = theme.useToken();
 
 	const router = useRouter();
+	const {query} = router;
 	const [contentRef, { width, height }] = useMeasure();
 	const [user, setUser] = useState(null);
 	const [cookies, setCookie, removeCookie] = useCookies(['jwt']);
 	const [joiners, setJoiners] = useState([]);
+	const [product, setProduct] = useState(null);
 
 	const { editor, onReady } = useFabricJSEditor();
 
@@ -57,6 +60,18 @@ const Test: React.FC = () => {
 		editor?.canvas._objects
 	);
 	const [socket, setSocket] = useState<Socket>(null);
+
+	// fetch product data
+	useEffect(() => {
+		const fetchData = async () => {
+			const product = await getProduct(query.id);
+			setProduct(product);
+		}
+
+		if (query.id){
+			fetchData();
+		}
+	}, [])
 
 	// Socket
 	// connect socket
@@ -150,7 +165,7 @@ const Test: React.FC = () => {
 		const _test_img =
 			'https://thegraphicsfairy.com/wp-content/uploads/2019/02/Anatomical-Heart-Illustration-Black-GraphicsFairy.jpg';
 
-		fabric.Image.fromURL('/products/mug.png', (image: any) => {
+		fabric.Image.fromURL(product.image, (image: any) => {
 			editor.canvas.setBackgroundImage(
 				image,
 				editor.canvas.renderAll.bind(editor.canvas)
@@ -435,14 +450,14 @@ const Test: React.FC = () => {
 
 	// init editor canvas
 	useEffect(() => {
-		if (!editor || !fabric) {
+		if (!editor || !fabric || !product) {
 			return;
 		}
 
 		editor.canvas.setWidth(width);
 		editor.canvas.setHeight(height);
 		addBackground();
-	}, [editor, editor?.canvas.backgroundImage, height, width]);
+	}, [product, editor, editor?.canvas.backgroundImage, height, width]);
 
 	const onClear = () => {
 		editor.deleteAll();
@@ -721,5 +736,19 @@ const Test: React.FC = () => {
 		</Layout>
 	);
 };
+
+// get product design data
+async function getProduct(productId: string){
+	try {
+		const url = `http://127.0.0.1:4354/api/v1/products/${productId}`;
+		const res = await axios.get(url);
+
+		if (res.data.status === 'success'){
+			return res.data.data;
+		}
+	} catch (err){
+		toast.error(err?.response?.data?.message || 'Error fetching Product');
+	}
+}
 
 export default Test;

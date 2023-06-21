@@ -2,6 +2,7 @@ const express = require('express');
 
 const imageAssetController = require('../controllers/image.asset.controller');
 const authController = require('../controllers/auth.controller');
+const handlerImage = require('../middlewares/handler.image');
 
 const router = express.Router();
 
@@ -11,7 +12,7 @@ router
 	.route('/')
 	.get(imageAssetController.getImagesByUser)
 	.post(
-		imageAssetController.uploadImage,
+		handlerImage.uploadImage('uploadImage', 'image.assets'),
 		imageAssetController.createImageAsset
 	);
 

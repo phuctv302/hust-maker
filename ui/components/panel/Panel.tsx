@@ -22,13 +22,20 @@ import Upload from '../../components/Upload/Upload';
 
 import styles from './Panel.module.css';
 
+interface PanelSidebarProps{
+	children: React.ReactNode,
+	value: number,
+	index: number,
+	[key: string]: any
+}
+
 
 /**
  * @des display elements to choice (depend on which panel item)
  *
  * @param props
  */
-function PanelSidebar(props) {
+function PanelSidebar(props: PanelSidebarProps) {
 	const { children, value, index, ...other } = props;
 
 	return (
@@ -218,7 +225,7 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 			});
 			img.scaleToWidth(200);
 			editor.canvas.add(img);
-		});
+		}, {crossOrigin: 'anonymous'});
 	}
 
 	// 4. Draw

@@ -2,8 +2,9 @@ import React, {useState} from 'react';
 import { useCookies } from 'react-cookie';
 
 import { Formik, Field, Form, FormikHelpers } from 'formik';
-import axios from 'axios';
 import { useRouter } from 'next/router';
+import axios from 'axios';
+import {toast} from 'react-toastify';
 
 import styles from './LoginForm.module.css';
 
@@ -23,16 +24,15 @@ export default function LoginForm() {
 			password,
 		});
 
-		if (response.status === 200) {
+		if (response.data.status === 'success') {
 			// Login successful, perform necessary actions (e.g., store token)
 			setCookie('jwt', response.data.token, {path: '/'});
-			router.push('/test'); // Redirect to dashboard or protected route
+			router.push('/'); // Redirect to dashboard or protected route
 		} else {
-			// Login failed, handle error (e.g., display error message)
-			console.error('Login failed');
+			toast.error('Login fail');
 		}
 		} catch (error) {
-			console.error('An error occurred:', error);
+			toast.error(error.response?.data?.message);
 		}
 	}
 

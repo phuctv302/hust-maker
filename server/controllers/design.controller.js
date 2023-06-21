@@ -14,7 +14,6 @@ exports.createDesign = catchAsync(async (req, res, next) => {
 
 	req.body.product = {
 		name: product.name,
-		price: product.price,
 		image: product.image
 	}
 

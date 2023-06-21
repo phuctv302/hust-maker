@@ -4,29 +4,15 @@ const productSchema = new mongoose.Schema(
 	{
 		name: {
 			type: String,
-			required: [true, 'Please provide your name!'],
+			required: [true, 'Please enter product name!'],
 			trim: true,
-		},
-		price: {
-			type: Number,
-			required: true
-		},
-		attributes: {
-			type: Object,
-			default: {}
+			unique: [true, 'Duplicate product name']
 		},
 		image: String,
 
-		createdAt: {
-			type: Date,
-			default: Date.now()
-		},
-		updatedAt: {
-			type: Date,
-			default: Date.now()
-		},
 	},
 	{
+		timestamps: true,
 		toJSON: { virtuals: true },
 		toObject: { virtuals: true },
 	}
