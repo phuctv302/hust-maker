@@ -9,6 +9,7 @@ import { toast } from 'react-toastify';
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
 import CanvasUtil from '../../utils/canvas';
+import { CustomRotateIcon } from './CanvasIcons';
 
 interface CanvasProps {
 	design: any;
@@ -109,8 +110,8 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			console.log('[+] New object added');
 
 			const obj = opt.target as CanvasObject;
-			obj.originX = 'center';
-			obj.originY = 'center';
+			// obj.originX = 'center';
+			// obj.originY = 'center';
 
 			if (!obj.id) {
 				obj.set('id', uuid());
@@ -371,8 +372,10 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 				// TODO: center the background image
 				canvas.current.setWidth(image.width);
-				canvas.current.zoomToPoint(new fabric.Point(image.left, image.top), scaleX);
-
+				canvas.current.zoomToPoint(
+					new fabric.Point(image.left, image.top),
+					scaleX
+				);
 
 				canvas.current.renderAll();
 			},
@@ -392,14 +395,55 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		canvas.current.setHeight(
 			canvas.current.wrapperEl.parentNode.offsetHeight
 		);
-		canvas.current.backgroundColor = '#fff'
+		canvas.current.backgroundColor = '#fff';
 
 		// canvas.current.setDimensions({width: 1, height: 1}, {cssOnly: true});
 		addBackground();
 		fabric.Object.prototype.borderColor = '#7d2ae8';
 		fabric.Object.prototype.cornerColor = '#ffffff';
 		fabric.Object.prototype.cornerStyle = 'circle';
+		fabric.Object.prototype.cornerStrokeColor = '#666';
 		fabric.Object.prototype.transparentCorners = false;
+		fabric.Object.prototype.centeredRotation = true;
+		fabric.Path.prototype.originX = 'center';
+		fabric.Path.prototype.originY = 'center';
+
+		const originalControl = fabric.Object.prototype.controls.mtr;
+
+		var rotateIcon =
+			'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTEyIDZ2M2w0LTQtNC00djNjLTQuNDIgMC04IDMuNTgtOCA4IDAgMS41Ny40NiAzLjAzIDEuMjQgNC4yNkw2LjcgMTQuOGMtLjQ1LS44My0uNy0xLjc5LS43LTIuOCAwLTMuMzEgMi42OS02IDYtNnptNi43NiAxLjc0TDE3LjMgOS4yYy40NC44NC43IDEuNzkuNyAyLjggMCAzLjMxLTIuNjkgNi02IDZ2LTNsLTQgNCA0IDR2LTNjNC40MiAwIDgtMy41OCA4LTggMC0xLjU3LS40Ni0zLjAzLTEuMjQtNC4yNnoiLz48L3N2Zz4=';
+		var img = document.createElement('img');
+		img.src = rotateIcon;
+
+		const customRotation = new fabric.Control({
+			x: 0,
+			y: -0.5,
+			offsetY: -25,
+			cursorStyle: 'crosshair',
+			actionHandler: fabric.controlsUtils.rotationWithSnapping,
+			actionName: 'rotate',
+			render: renderIcon,
+			cornerSize: 28,
+			withConnection: false,
+		});
+		fabric.Object.prototype.controls.mtr = customRotation;
+		fabric.Textbox.prototype.controls.mtr = customRotation;
+
+		// here's where the render action for the control is defined
+		function renderIcon(
+			ctx: CanvasRenderingContext2D,
+			left: number,
+			top: number,
+			styleOverride: any,
+			fabricObject: fabric.Object
+		) {
+			var size = 20;
+			ctx.save();
+			ctx.translate(left, top);
+			ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));
+			ctx.drawImage(img, -size / 2, -size / 2, size, size);
+			ctx.restore();
+		}
 	}, [design]);
 
 	// TODO: Handler resize
@@ -459,37 +503,6 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		return () => {
 			resizeObserver.disconnect();
 		};
-
-		// new ResizeObserver(() => {
-		// 	canvas.current.setWidth(canvasParent.offsetWidth);
-		// 	canvas.current.setHeight(canvasParent.offsetHeight);
-		// 	canvas.current.backgroundImage?.scaleToWidth(canvas.current.width);
-		// 	canvas.current.backgroundImage?.scaleToHeight(canvas.current.height);
-		// 	canvas.current.backgroundImage?.center();
-
-		// 	const canvasWidth = canvas.current.getWidth();
-		// 	const canvasHeight = canvas.current.getHeight();
-		// 	const cssWidth = Math.min(canvasParent.offsetWidth, canvasWidth);
-		// 	const ratio = canvasWidth / canvasParent.offsetWidth;
-
-		// 	fabric.Object.prototype.set({
-		// 		cornerSize: ratio * 10,
-		// 		borderScaleFactor: ratio,
-		// 	});
-
-		// 	fabric.Object.prototype.controls.mtr.offsetY = -25 * ratio;
-
-		// 	canvas.current
-		// 		.setDimensions(
-		// 			{
-		// 				width: cssWidth + 'px',
-		// 				height: cssWidth / (canvasWidth / canvasHeight) + 'px',
-		// 			},
-		// 			{ cssOnly: true }
-		// 		)
-		// 		.requestRenderAll();
-
-		// }).observe(canvasParent);
 	}, []);
 
 	return <canvas ref={fabricRef}></canvas>;

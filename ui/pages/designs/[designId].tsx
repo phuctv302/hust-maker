@@ -136,7 +136,7 @@ const Design: React.FC = () => {
 							<Panel />
 						</Sider>
 
-						<Flex backgroundColor='#f5f5f5' sx={{ flexDirection: 'column', flex: 1 }}>
+						<Flex backgroundColor='#f5f5f5' sx={{ flexDirection: 'column', flex: 1, overflow: 'auto' }}>
 							<Toolkit />
 
 							<Content
@@ -155,7 +155,6 @@ const Design: React.FC = () => {
 									marginBottom:20,
 									background: '#f5f5f5',
 									flex: 1,
-									overflow: 'auto',
 								}}
 							>
 								<Canvas design={design} />

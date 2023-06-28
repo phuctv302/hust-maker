@@ -137,19 +137,19 @@ const Panel: React.FC = () => {
 	const shapes = [
 		{
 			type: 'rectangle',
-			previewImage: '/elements/shapes/rectangle.png',
+			previewImage: '/images/elements/shapes/rectangle.png',
 		},
 		{
 			type: 'circle',
-			previewImage: '/elements/shapes/circle.png',
+			previewImage: '/images/elements/shapes/circle.png',
 		},
 		{
 			type: 'line',
-			previewImage: '/elements/shapes/line.svg',
+			previewImage: '/images/elements/shapes/line.svg',
 		},
 		{
 			type: 'triangle',
-			previewImage: '/elements/shapes/triangle.png',
+			previewImage: '/images/elements/shapes/triangle.png',
 		},
 	];
 
@@ -242,7 +242,11 @@ const Panel: React.FC = () => {
 
 	// 4. Draw
 	const onToggleDraw = () => {
-		canvas.current.isDrawingMode = !canvas.current.isDrawingMode;
+		fabric.PencilBrush.prototype.originX = 'center';
+		fabric.PencilBrush.prototype.originY = 'center';
+		const pencilBrush = new fabric.PencilBrush(canvas.current);
+		
+		canvas.current.isDrawingMode = canvas.current.isDrawingMode ? false : pencilBrush;
 	};
 	const onToggleBrush = () => {
 		canvas.current.freeDrawingBrush.width === 12
