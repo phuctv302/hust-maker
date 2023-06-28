@@ -7,7 +7,7 @@ import { useMeasure } from 'react-use';
 import {toast} from 'react-toastify';
 
 import { Flex, IconButton, Input } from 'theme-ui';
-import { DownloadIcon, LogoIcon, GithubIcon } from '../NavbarIcons';
+import { DownloadIcon, LogoIcon, GithubIcon } from '../../layouts/NavbarIcons';
 import { Avatar, Stack } from '@mui/material';
 
 import { fabric } from 'fabric';

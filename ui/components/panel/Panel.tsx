@@ -1,9 +1,9 @@
-import React, {useEffect, useState} from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { fabric } from 'fabric';
 import { FabricJSEditor } from 'fabricjs-react';
 import { v4 as uuid } from 'uuid';
 import axios, { AxiosError } from 'axios';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useCookies } from 'react-cookie';
 
 import Tabs from '@mui/material/Tabs';
@@ -19,16 +19,20 @@ import DrawIcon from '@mui/icons-material/Draw';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
 
 import Upload from '../../components/Upload/Upload';
+import FabricCanvasContext from '../canvas/CanvasContext';
 
 import styles from './Panel.module.css';
 
-interface PanelSidebarProps{
-	children: React.ReactNode,
-	value: number,
-	index: number,
-	[key: string]: any
+interface PanelSidebarProps {
+	children: React.ReactNode;
+	value: number;
+	index: number;
+	[key: string]: any;
 }
 
+interface CanvasRefProps {
+	current: fabric.Canvas;
+}
 
 /**
  * @des display elements to choice (depend on which panel item)
@@ -47,24 +51,25 @@ function PanelSidebar(props: PanelSidebarProps) {
 			{...other}
 			style={{ minWidth: '250px' }}
 		>
-			{value === index && (
-				<div>{children}</div>
-			)}
+			{value === index && <div>{children}</div>}
 		</div>
 	);
 }
 
-function a11yProps(index: number): {id: string, 'aria-controls': string} {
+function a11yProps(index: number): { id: string; 'aria-controls': string } {
 	return {
 		id: `vertical-tab-${index}`,
 		'aria-controls': `vertical-tabpanel-${index}`,
 	};
 }
 
-interface PanelProps{
-	editor: FabricJSEditor
+interface CanvasRefProps {
+	current: fabric.Canvas;
 }
-const Panel: React.FC<PanelProps> = ({ editor }) => {
+
+const Panel: React.FC = () => {
+	const canvas: CanvasRefProps = useContext(FabricCanvasContext);
+
 	const [value, setValue] = React.useState(0);
 	const [isSidebarOpen, closeSidebar] = React.useState(true);
 	const [cookies] = useCookies(['jwt']);
@@ -78,8 +83,8 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 	// 1. text
 	const addHeading = () => {
 		const headingText = new fabric.Textbox('Add a heading text', {
-			left: editor.canvas.width/2,
-			top: editor.canvas.height/2,
+			left: canvas.current.width / 2,
+			top: canvas.current.height / 2,
 			originX: 'center',
 			originY: 'center',
 			fontSize: 24,
@@ -87,16 +92,16 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 			fill: 'black',
 			fontWeight: 700,
 			textAlign: 'center',
-			width: 300
+			width: 300,
 		});
 
 		console.log('Adding heading text: ', headingText);
-		editor.canvas.add(headingText);
+		canvas.current.add(headingText);
 	};
 	const addSubHeading = () => {
 		const subHeadingText = new fabric.Textbox('Add a sub heading text', {
-			left: editor.canvas.width/2,
-			top: editor.canvas.height/2,
+			left: canvas.current.width / 2,
+			top: canvas.current.height / 2,
 			originX: 'center',
 			originY: 'center',
 			fontSize: 18,
@@ -104,16 +109,16 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 			fill: 'black',
 			fontWeight: 500,
 			textAlign: 'center',
-			width: 300
+			width: 300,
 		});
 
 		console.log('Adding sub heading text: ', subHeadingText);
-		editor.canvas.add(subHeadingText);
+		canvas.current.add(subHeadingText);
 	};
 	const addBodyText = () => {
 		const bodyText = new fabric.Textbox('Add a little bit of body text', {
-			left: editor.canvas.width/2,
-			top: editor.canvas.height/2,
+			left: canvas.current.width / 2,
+			top: canvas.current.height / 2,
 			originX: 'center',
 			originY: 'center',
 			fontSize: 14,
@@ -121,11 +126,11 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 			fill: 'black',
 			fontWeight: 300,
 			textAlign: 'center',
-			width: 300
+			width: 300,
 		});
 
 		console.log('Adding body text: ', bodyText);
-		editor.canvas.add(bodyText);
+		canvas.current.add(bodyText);
 	};
 
 	// 2. shapes (rectangle, line, circle, triangle)
@@ -136,61 +141,64 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 		},
 		{
 			type: 'circle',
-			previewImage: '/elements/shapes/circle.png'
+			previewImage: '/elements/shapes/circle.png',
 		},
 		{
 			type: 'line',
-			previewImage: '/elements/shapes/line.svg'
+			previewImage: '/elements/shapes/line.svg',
 		},
 		{
 			type: 'triangle',
-			previewImage: '/elements/shapes/triangle.png'
+			previewImage: '/elements/shapes/triangle.png',
 		},
-	]
+	];
 
 	const onAddShape = (type: string) => {
 		const options = {
 			width: 100,
 			height: 100,
 			fill: '#878787',
-			left: editor.canvas.width/2,
-			top: editor.canvas.height/2,
-			originX: 'center',
-			originY: 'center',
-			stroke: ''
+			left: canvas.current.width / 2,
+			top: canvas.current.height / 2,
+			originX: 'top',
+			originY: 'left',
+			stroke: '',
 		};
-		let shape = null;
+		let shape: fabric.Object = null;
 		switch (type) {
 			case 'rectangle':
 				shape = new fabric.Rect(options);
 				break;
 			case 'circle':
-				shape = new fabric.Circle({radius: 50, ...options});
+				shape = new fabric.Circle({ radius: 50, ...options });
 				break;
 			case 'triangle':
 				shape = new fabric.Triangle(options);
 				break;
 			case 'line':
 				const lineLength = 100;
-				const lineStartX = editor.canvas.width/2 - lineLength / 2;
-				const lineStartY = editor.canvas.height/2;
-				const lineEndX = editor.canvas.width/2 + lineLength / 2;
-				const lineEndY = editor.canvas.height/2;
-				shape = new fabric.Line([lineStartX, lineStartY, lineEndX, lineEndY], {
-					stroke: '#878787',
-					strokeWidth: 4
-				});
+				const lineStartX = canvas.current.width / 2 - lineLength / 2;
+				const lineStartY = canvas.current.height / 2;
+				const lineEndX = canvas.current.width / 2 + lineLength / 2;
+				const lineEndY = canvas.current.height / 2;
+				shape = new fabric.Line(
+					[lineStartX, lineStartY, lineEndX, lineEndY],
+					{
+						stroke: '#878787',
+						strokeWidth: 4,
+					}
+				);
 				break;
 			default:
 				break;
-			}
-			
-			if (shape){
-				editor.canvas.add(shape);
 		}
 
-		editor.canvas.requestRenderAll();
-	}
+		if (shape) {
+			canvas.current.add(shape);
+		}
+
+		canvas.current.requestRenderAll();
+	};
 
 	// 3. images
 	// TODO: actually fetch images from db: /api/v1/imageassets
@@ -201,41 +209,45 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 			try {
 				const res = await axios.get(url, {
 					headers: {
-						Authorization: `Bearer ${cookies.jwt}`
-					}
+						Authorization: `Bearer ${cookies.jwt}`,
+					},
 				});
 
-				const imageUrls = res.data.data.map(el => el.url);
+				const imageUrls = res.data.data.map((el) => el.url);
 				setImages(imageUrls);
 			} catch (err) {
-				toast.error(err.response.data.message)
+				toast.error(err.response.data.message);
 			}
-		}
+		};
 
 		fetchData();
 	}, []);
 
 	const onAddImage = (url: string) => {
-		fabric.Image.fromURL(url, function(img) {
-			img.set({
-				left: editor.canvas.width/2,
-				top: editor.canvas.height/2,
-				originX: 'center',
-				originY: 'center',
-			});
-			img.scaleToWidth(200);
-			editor.canvas.add(img);
-		}, {crossOrigin: 'anonymous'});
-	}
+		fabric.Image.fromURL(
+			url,
+			function (img) {
+				img.set({
+					left: canvas.current.width / 2,
+					top: canvas.current.height / 2,
+					originX: 'center',
+					originY: 'center',
+				});
+				img.scaleToWidth(200);
+				canvas.current.add(img);
+			},
+			{ crossOrigin: 'anonymous' }
+		);
+	};
 
 	// 4. Draw
 	const onToggleDraw = () => {
-		editor.canvas.isDrawingMode = !editor.canvas.isDrawingMode;
+		canvas.current.isDrawingMode = !canvas.current.isDrawingMode;
 	};
 	const onToggleBrush = () => {
-		editor.canvas.freeDrawingBrush.width === 12
-			? (editor.canvas.freeDrawingBrush.width = 1)
-			: (editor.canvas.freeDrawingBrush.width = 12);
+		canvas.current.freeDrawingBrush.width === 12
+			? (canvas.current.freeDrawingBrush.width = 1)
+			: (canvas.current.freeDrawingBrush.width = 12);
 	};
 
 	// 5. templates
@@ -246,28 +258,31 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 			try {
 				const res = await axios.get(url, {
 					headers: {
-						Authorization: `Bearer ${cookies.jwt}`
-					}
+						Authorization: `Bearer ${cookies.jwt}`,
+					},
 				});
 
-				if (res.data.status === 'success'){
+				if (res.data.status === 'success') {
 					setTemplates(res.data.data);
 				}
-			}catch(err){
+			} catch (err) {
 				toast.error(err.response.data.message);
 			}
-		}
+		};
 
 		fetchData();
 	}, []);
 
 	function onAddTemplate(metadata: Array<fabric.Object>) {
-		editor.deleteAll();
-		fabric.util.enlivenObjects(metadata, (enlivenedObjects: fabric.Object[]) => {
-			enlivenedObjects.forEach((object) => {
-			  	editor.canvas.add(object);
-			});
-		}, 'fabric');
+		fabric.util.enlivenObjects(
+			metadata,
+			(enlivenedObjects: fabric.Object[]) => {
+				enlivenedObjects.forEach((object) => {
+					canvas.current.add(object);
+				});
+			},
+			'fabric'
+		);
 	}
 
 	return (
@@ -308,11 +323,7 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 					{...a11yProps(3)}
 					icon={<FormatColorTextIcon />}
 				/>
-				<Tab
-					label='Draw'
-					{...a11yProps(4)}
-					icon={<DrawIcon />}
-				/>
+				<Tab label='Draw' {...a11yProps(4)} icon={<DrawIcon />} />
 			</Tabs>
 
 			<PanelSidebar value={value} index={0}>
@@ -331,34 +342,50 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 							padding: '0.8rem 0',
 							color: '#666',
 							alignItems: 'center',
-							justifyContent: 'space-between'
+							justifyContent: 'space-between',
 						}}
 					>
 						<div>Templates</div>
-						<Button sx={{color: '#666'}}>
-							<KeyboardDoubleArrowLeftIcon/>
+						<Button sx={{ color: '#666' }}>
+							<KeyboardDoubleArrowLeftIcon />
 						</Button>
 					</Flex>
-					
+
 					<Grid gap={2} columns={[2]}>
-						{templates ? templates.map((el, i) => {
-							const thumbnailUrl = `http://127.0.0.1:4354/images/templates/${el.thumbnail}`;
-							return (
-								<Flex key={i} 
-									onClick={() => onAddTemplate(el.metadata)}
-									sx={{
-										alignItems: 'center', 
-										cursor: 'pointer',
-										borderRadius: '10px',
-										overflow: 'hidden',
-										transition: 'all 0.3s ease',
-										'&:hover': {filter: 'brightness(0.6)', backgroundColor: '#dddddd50'}
-									}}
-								>
-									<img src={thumbnailUrl} alt='Preview for template' style={{width:'-webkit-fill-available'}}/>
-								</Flex>
-							)
-						}) : <></>}
+						{templates ? (
+							templates.map((el, i) => {
+								const thumbnailUrl = `http://127.0.0.1:4354/images/templates/${el.thumbnail}`;
+								return (
+									<Flex
+										key={i}
+										onClick={() =>
+											onAddTemplate(el.metadata)
+										}
+										sx={{
+											alignItems: 'center',
+											cursor: 'pointer',
+											borderRadius: '10px',
+											overflow: 'hidden',
+											transition: 'all 0.3s ease',
+											'&:hover': {
+												filter: 'brightness(0.6)',
+												backgroundColor: '#dddddd50',
+											},
+										}}
+									>
+										<img
+											src={thumbnailUrl}
+											alt='Preview for template'
+											style={{
+												width: '-webkit-fill-available',
+											}}
+										/>
+									</Flex>
+								);
+							})
+						) : (
+							<></>
+						)}
 					</Grid>
 				</Box>
 			</PanelSidebar>
@@ -378,22 +405,35 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 							padding: '0.8rem 0',
 							color: '#666',
 							alignItems: 'center',
-							justifyContent: 'space-between'
+							justifyContent: 'space-between',
 						}}
 					>
 						<div>Shapes</div>
-						<Button sx={{color: '#666'}}>
-							<KeyboardDoubleArrowLeftIcon/>
+						<Button sx={{ color: '#666' }}>
+							<KeyboardDoubleArrowLeftIcon />
 						</Button>
 					</Flex>
-					
+
 					<Grid gap={3} columns={[2]}>
 						{shapes.map((el, i) => {
 							return (
-								<Flex key={i} onClick={() => onAddShape(el.type)} sx={{alignItems: 'center', cursor: 'pointer'}}>
-									<img src={el.previewImage} alt='Preview for shapes' style={{width:'-webkit-fill-available'}}/>
+								<Flex
+									key={i}
+									onClick={() => onAddShape(el.type)}
+									sx={{
+										alignItems: 'center',
+										cursor: 'pointer',
+									}}
+								>
+									<img
+										src={el.previewImage}
+										alt='Preview for shapes'
+										style={{
+											width: '-webkit-fill-available',
+										}}
+									/>
 								</Flex>
-							)
+							);
 						})}
 					</Grid>
 				</Box>
@@ -414,12 +454,12 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 							padding: '0.8rem 0',
 							color: '#666',
 							alignItems: 'center',
-							justifyContent: 'space-between'
+							justifyContent: 'space-between',
 						}}
 					>
 						<div>Images</div>
-						<Button sx={{color: '#666'}}>
-							<KeyboardDoubleArrowLeftIcon/>
+						<Button sx={{ color: '#666' }}>
+							<KeyboardDoubleArrowLeftIcon />
 						</Button>
 					</Flex>
 
@@ -427,22 +467,32 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 						{images.map((el, i) => {
 							const imageUrl = `http://127.0.0.1:4354/images/image.assets/${el}`;
 							return (
-								<Flex key={i} 
+								<Flex
+									key={i}
 									onClick={() => onAddImage(imageUrl)}
 									sx={{
-										alignItems: 'center', 
+										alignItems: 'center',
 										cursor: 'pointer',
 										borderRadius: '10px',
 										overflow: 'hidden',
 										transition: 'all 0.3s ease',
-										'&:hover': {filter: 'brightness(0.6)', backgroundColor: '#dddddd50'}
+										'&:hover': {
+											filter: 'brightness(0.6)',
+											backgroundColor: '#dddddd50',
+										},
 									}}
 								>
-									<img src={imageUrl} alt='Preview for images' style={{width:'-webkit-fill-available'}}/>
+									<img
+										src={imageUrl}
+										alt='Preview for images'
+										style={{
+											width: '-webkit-fill-available',
+										}}
+									/>
 								</Flex>
-							)
+							);
 						})}
-						<Flex sx={{alignItems: 'center', cursor: 'pointer'}}>
+						<Flex sx={{ alignItems: 'center', cursor: 'pointer' }}>
 							<Upload images={images} setImages={setImages} />
 						</Flex>
 					</Grid>
@@ -464,12 +514,12 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 							padding: '0.8rem 0',
 							color: '#666',
 							alignItems: 'center',
-							justifyContent: 'space-between'
+							justifyContent: 'space-between',
 						}}
 					>
 						<div>Texts</div>
-						<Button sx={{color: '#666'}}>
-							<KeyboardDoubleArrowLeftIcon/>
+						<Button sx={{ color: '#666' }}>
+							<KeyboardDoubleArrowLeftIcon />
 						</Button>
 					</Flex>
 
@@ -496,7 +546,7 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 								fontWeight: 500,
 								background: '#f5f5f5',
 								borderRadius: '10px',
-								cursor: 'pointer'
+								cursor: 'pointer',
 							}}
 							onClick={addSubHeading}
 						>
@@ -510,7 +560,7 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 								fontWeight: 300,
 								background: '#f5f5f5',
 								borderRadius: '10px',
-								cursor: 'pointer'
+								cursor: 'pointer',
 							}}
 							onClick={addBodyText}
 						>
@@ -536,16 +586,16 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 							padding: '0.8rem 0',
 							color: '#666',
 							alignItems: 'center',
-							justifyContent: 'space-between'
+							justifyContent: 'space-between',
 						}}
 					>
 						<div>Draw</div>
-						<Button sx={{color: '#666'}}>
-							<KeyboardDoubleArrowLeftIcon/>
+						<Button sx={{ color: '#666' }}>
+							<KeyboardDoubleArrowLeftIcon />
 						</Button>
 					</Flex>
-					
-					<Grid sx={{gridTemplateRows: 'repeat(2, 30px)'}}>
+
+					<Grid sx={{ gridTemplateRows: 'repeat(2, 30px)' }}>
 						<button onClick={onToggleDraw}>Toggle Draw</button>
 						<button onClick={onToggleBrush}>Toggle Brush</button>
 					</Grid>
@@ -553,6 +603,6 @@ const Panel: React.FC<PanelProps> = ({ editor }) => {
 			</PanelSidebar>
 		</Box>
 	);
-}
+};
 
 export default Panel;
