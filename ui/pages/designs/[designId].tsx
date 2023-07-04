@@ -64,9 +64,19 @@ const Design: React.FC = () => {
 		fetchData();
 	}, [router.isReady]);
 
+	// join socket room
+	useEffect(() => {
+		if (!design || !socket.current || !user){
+			return;
+		}
+
+		socket.current.emit('join-design', {designId: design.id, user});
+	}, [design, user]);
+
 
 	// const decoded = jwtDecode(jwt);
 	// const userId = decoded.payload.id;
+	// TODO: make real login and register functionalities
 	useEffect(() => {
 		if (!cookies || !cookies.jwt) {
 			return;

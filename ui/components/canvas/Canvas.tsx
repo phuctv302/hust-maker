@@ -126,6 +126,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				console.log('[x] Syncing to all client');
 				socket.emit('edit-client', {
 					id: design.id,
+					cacheObjects: canvas.current.getObjects(),
 					data: obj,
 				});
 			}

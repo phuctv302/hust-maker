@@ -29,17 +29,18 @@ const MyHeader: React.FC<MyHeaderProps> = ({user, design}) => {
 		if (!socket || !user) {
 			return;
 		}
-		socket.emit('userJoin', user);
 
-		function updateJoiners(users) {
+		function updateJoiners(users: Array<Object>) {
 			console.log('[x] Update online joiners: ', users);
+			const index = users.findIndex(el => el.id === user.id);
+			users.unshift(users.splice(index, 1)[0]);
 			setJoiners([...users]);
 		}
 
-		socket.on('updateOnlineJoiners', updateJoiners);
+		socket.on('update-online-joiners', updateJoiners);
 
 		return () => {
-			socket.off('updateOnlineJoiners', updateJoiners);
+			socket.off('update-online-joiners', updateJoiners);
 		};
 	}, [socket, user]);
 
