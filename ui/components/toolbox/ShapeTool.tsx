@@ -5,6 +5,7 @@ import FabricCanvasContext from '../canvas/CanvasContext';
 
 import ColorPicker from '../colorpicker/ColorPicker';
 import { Gradient, Pattern } from 'fabric/fabric-impl';
+import BorderPicker from '../borderstyle/BorderPicker';
 
 interface ShapeToolProps {
 
@@ -13,7 +14,7 @@ interface ShapeToolProps {
 const ShapeTool:React.FC<ShapeToolProps> = ({}) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
-	const [activeObjects, setActiveObjects] = useState<fabric.Object[]>(canvas.current.getActiveObjects());
+	const [activeObjects, setActiveObjects] = useState<fabric.Object[]>(canvas.current?.getActiveObjects());
 
 	useEffect(() => {
 		if (!canvas.current){
@@ -44,8 +45,13 @@ const ShapeTool:React.FC<ShapeToolProps> = ({}) => {
 			<Box>
 				<ColorPicker activeObjects={activeObjects} />
 			</Box>
-			<Box bg='blue'>shape tool 2</Box>
-			<Box bg='green'>shape tool 3</Box>
+
+			<Box>
+				<BorderPicker activeObjects={activeObjects} />
+			</Box>
+			<Box bg='green'>
+				<button onClick={() => canvas.current.remove(...canvas.current.getObjects())}>Remove all</button>
+			</Box>
 		</Flex>
 	)
 }
