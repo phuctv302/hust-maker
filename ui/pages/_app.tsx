@@ -5,6 +5,7 @@
 import { CookiesProvider } from 'react-cookie';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import '../node_modules/bootstrap/dist/css/bootstrap.min.css';
 
 import './common.css';
 import 'bootstrap/dist/css/bootstrap.css';

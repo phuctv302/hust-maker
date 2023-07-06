@@ -6,6 +6,9 @@ import { v4 as uuid } from 'uuid';
 import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { setObjectType, removeObjectType } from './CanvasSlice';
+
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
 import CanvasUtil from '../../utils/canvas';
@@ -36,10 +39,14 @@ interface CanvasRefProps {
 	current: fabric.Canvas;
 }
 
+let emitObjectMoving = true;
+let lastObjectPositions = {};
+
 const Canvas: React.FC<CanvasProps> = ({ design }) => {
 	const fabricRef = useFabricCanvas();
 	const canvas: CanvasRefProps = useContext(FabricCanvasContext);
 	const socket: Socket = useContext(SocketContext);
+	const dispatch = useAppDispatch();
 
 	// collaborative sync
 	useEffect(() => {
@@ -66,6 +73,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 			const existingObj = objects.find((el) => el.id === receiveObj.id);
 			if (!existingObj && !receiveObj.removed) {
+				// create new object on sync
 				fabric.util.enlivenObjects(
 					[receiveObj],
 					(enlivenedObjects: fabric.Object[]) => {
@@ -76,6 +84,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 										toJSON.call(this),
 										{
 											id: this.id,
+											superType: this.superType
 										}
 									);
 								};
@@ -86,6 +95,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 					'fabric'
 				);
 			} else {
+				// remove object on sync
 				if (receiveObj.removed) {
 					canvas.current.remove(existingObj);
 				}
@@ -114,11 +124,13 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			// obj.originY = 'center';
 
 			if (!obj.id) {
+				// new object added not from sync
 				obj.set('id', uuid());
 				obj.toJSON = (function (toJSON) {
 					return function () {
 						return fabric.util.object.extend(toJSON.call(this), {
 							id: this.id,
+							superType: this.superType
 						});
 					};
 				})(obj.toJSON);
@@ -153,11 +165,24 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 					top,
 				};
 			});
+			lastObjectPositions = positions;
 
-			socket.emit('edit-client', {
-				id: design.id,
-				data: positions,
-			});
+			if (emitObjectMoving){
+				emitObjectMoving = false;
+				socket.emit('edit-client', {
+					id: design.id,
+					data: positions,
+				});
+
+				setTimeout(() => {
+					emitObjectMoving = true;
+
+					socket.emit('edit-client', {
+						id: design.id,
+						data: lastObjectPositions,
+					});
+				}, 50);
+			}
 		}
 
 		function onModifyObjectHandler(opt: fabric.IEvent): void {
@@ -206,7 +231,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			});
 		}
 
-		function onObjectRemoveHandler(opt: fabric.IEvent): void {
+		function onRemoveObjectHandler(opt: fabric.IEvent): void {
 			console.log('[x] Object removed: ', opt.target);
 
 			const obj = opt.target as CanvasObject;
@@ -229,6 +254,10 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				data: obj,
 				cacheObjects: canvas.current.getObjects(),
 			});
+		}
+
+		function onSelectObjectHandler(opt: fabric.IEvent){
+			dispatch(setObjectType(opt.selected[0].superType));		
 		}
 
 		// for canvas
@@ -284,7 +313,9 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		canvas.current.on('object:added', onAddNewObjectHandler);
 		canvas.current.on('object:moving', onMovingObjectHandler);
 		canvas.current.on('object:modified', onModifyObjectHandler);
-		canvas.current.on('object:removed', onObjectRemoveHandler);
+		canvas.current.on('object:removed', onRemoveObjectHandler);
+		canvas.current.on('selection:updated', onSelectObjectHandler);
+		canvas.current.on('selection:created', onSelectObjectHandler);
 
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
@@ -297,7 +328,9 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			canvas.current.off('object:added', onAddNewObjectHandler);
 			canvas.current.off('object:moving', onMovingObjectHandler);
 			canvas.current.off('object:modified', onModifyObjectHandler);
-			canvas.current.off('object:removed', onObjectRemoveHandler);
+			canvas.current.off('object:removed', onRemoveObjectHandler);
+			canvas.current.off('selection:updated', onSelectObjectHandler);
+			canvas.current.off('selection:created', onSelectObjectHandler);
 
 			canvas.current.off('mouse:wheel', zoomHandler);
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
@@ -323,6 +356,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 									{
 										id: this.id,
 										remove: this.remove,
+										superType: this.superType
 									}
 								);
 							};

@@ -1,13 +1,28 @@
 import React, { useContext, useState, useEffect } from 'react';
+import {connect} from 'react-redux';
 import { fabric } from 'fabric';
+import { toast } from 'react-toastify';
+
+import { Flex, Box } from 'theme-ui';
+
 
 import FabricCanvasContext from '../canvas/CanvasContext';
+import { useAppSelector } from '../../store/hooks';
+import { RootState } from '../../store/store';
+
+import ShapeTool from './ShapeTool';
+import ImageTool from './ImageTool';
+import TextTool from './TextTool';
 
 interface CanvasRefProps {
 	current: fabric.Canvas
 }
 
-const Toolkit: React.FC = () => {
+interface ToolboxProps {
+	selectedObjectType: string;
+}
+
+const Toolbox: React.FC<ToolboxProps> = ({selectedObjectType}) => {
 	const [color, setColor] = useState<string>('#35363a');
 	const [fillColor, setFillColor] = useState<string>('#ffffff');
 
@@ -111,33 +126,39 @@ const Toolkit: React.FC = () => {
 		console.log(canvas);
 	};
 
-	return (
-		<div>
-			<button onClick={onResetPosition}>Reset position</button>
+	const objectType = useAppSelector(state => state.canvas.objectType);
+	const logType = () => {
+		toast(objectType);
+		console.log(selectedObjectType);
+	}
 
-			<button>Clear all</button>
-			<button onClick={onDelete}>Delete</button>
-			<button>Crop Image</button>
-			<button onClick={onExport}>Export</button>
-			<button onClick={exportCanvasAsSVG}>Export SVG</button>
-			<button onClick={exportCanvasAsJSON}>Export JSON</button>
-			<button onClick={logObject}>logObject</button>
-			<label>
-				<input
-					type='color'
-					value={color}
-					onChange={(e) => setColor(e.target.value)}
-				/>
-			</label>
-			<label>
-				<input
-					type='color'
-					value={fillColor}
-					onChange={(e) => setFillColor(e.target.value)}
-				/>
-			</label>
-		</div>
+	let displayTool: JSX.Element;
+	switch (selectedObjectType) {
+		case 'shape':
+			displayTool = <ShapeTool />
+			break;
+		case 'image':
+			displayTool = <ImageTool />
+			break;
+		case 'textbox':
+			displayTool = <TextTool />
+			break;
+
+		default:
+			break;
+	}
+
+	return (
+		<Flex padding={10} bg='#fff' sx={{alignItems: 'center', justifyContent: 'space-around', height: '50px'}}>
+			{displayTool}
+		</Flex>
 	);
 };
 
-export default Toolkit;
+const mapStateToProps = (state: RootState) => {
+	return {
+		selectedObjectType: state.canvas.objectType,
+	}
+}
+
+export default connect(mapStateToProps)(Toolbox);

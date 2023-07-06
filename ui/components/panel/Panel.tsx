@@ -93,6 +93,7 @@ const Panel: React.FC = () => {
 			fontWeight: 700,
 			textAlign: 'center',
 			width: 300,
+			superType: 'textbox'
 		});
 
 		console.log('Adding heading text: ', headingText);
@@ -110,6 +111,7 @@ const Panel: React.FC = () => {
 			fontWeight: 500,
 			textAlign: 'center',
 			width: 300,
+			superType: 'textbox'
 		});
 
 		console.log('Adding sub heading text: ', subHeadingText);
@@ -127,6 +129,7 @@ const Panel: React.FC = () => {
 			fontWeight: 300,
 			textAlign: 'center',
 			width: 300,
+			superType: 'textbox'
 		});
 
 		console.log('Adding body text: ', bodyText);
@@ -163,6 +166,7 @@ const Panel: React.FC = () => {
 			originX: 'top',
 			originY: 'left',
 			stroke: '',
+			superType: 'shape'
 		};
 		let shape: fabric.Object = null;
 		switch (type) {
@@ -232,6 +236,7 @@ const Panel: React.FC = () => {
 					top: canvas.current.height / 2,
 					originX: 'center',
 					originY: 'center',
+					superType: 'image'
 				});
 				img.scaleToWidth(200);
 				canvas.current.add(img);
