@@ -43,7 +43,7 @@ const ShapeTool:React.FC<ShapeToolProps> = ({}) => {
 	return (
 		<Flex sx={{ flex: 1, alignItems: 'center', justifyContent: 'space-evenly' }}>
 			<Box>
-				<ColorPicker activeObjects={activeObjects} />
+				<ColorPicker activeObjects={activeObjects} objectKey='fill'/>
 			</Box>
 
 			<Box>

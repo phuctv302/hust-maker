@@ -260,6 +260,10 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			dispatch(setObjectType(opt.selected[0].superType));		
 		}
 
+		function onDeselectObjectHandler(){
+			dispatch(setObjectType(null));
+		}
+
 		// for canvas
 		const zoomHandler = (opt: fabric.IEvent<WheelEvent>): void => {
 			var delta = opt.e.deltaY; // > 0 (zoom in); < 0 (zoom out)
@@ -316,6 +320,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		canvas.current.on('object:removed', onRemoveObjectHandler);
 		canvas.current.on('selection:updated', onSelectObjectHandler);
 		canvas.current.on('selection:created', onSelectObjectHandler);
+		canvas.current.on('selection:cleared', onDeselectObjectHandler);
 
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
@@ -331,6 +336,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			canvas.current.off('object:removed', onRemoveObjectHandler);
 			canvas.current.off('selection:updated', onSelectObjectHandler);
 			canvas.current.off('selection:created', onSelectObjectHandler);
+			canvas.current.off('selection:cleared', onDeselectObjectHandler);
 
 			canvas.current.off('mouse:wheel', zoomHandler);
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));

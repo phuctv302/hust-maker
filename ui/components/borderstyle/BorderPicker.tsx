@@ -20,6 +20,7 @@ import { Box, Flex } from 'theme-ui';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Slider from '@mui/material/Slider';
+import ColorPicker from '../colorpicker/ColorPicker';
 
 interface BorderPickerProps {
 	activeObjects: fabric.Object[];
@@ -133,8 +134,9 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 			<CDropdownToggle color='light'>
 				<LineWeightIcon />
 			</CDropdownToggle>
+
 			<CDropdownMenu>
-				<CDropdownItem style={{backgroundColor: 'transparent', color: '#000'}}>
+				<CDropdownItem style={{backgroundColor: 'transparent', color: '#000', cursor: 'unset'}}>
 					<ToggleButtonGroup
 						size='small'
 						value={borderType}
@@ -169,7 +171,7 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 					</ToggleButtonGroup>
 				</CDropdownItem>
 
-				<CDropdownItem style={{backgroundColor: 'transparent', color: '#000'}}>
+				<CDropdownItem style={{backgroundColor: 'transparent', color: '#000', cursor: 'unset'}}>
 					<Box padding={10} title='Border weight'>
 						<div>Border weight</div>
 						<Slider
@@ -182,6 +184,13 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 						/>
 					</Box>
 				</CDropdownItem>
+
+				{borderWeight && (<CDropdownItem style={{backgroundColor: 'transparent', color: '#000', cursor: 'unset'}}>
+					<Box padding='0 10px' title='Border color'>
+						<ColorPicker activeObjects={activeObjects} objectKey='stroke'/>
+					</Box>
+				</CDropdownItem>)}
+				
 			</CDropdownMenu>
 		</CDropdown>
 	);

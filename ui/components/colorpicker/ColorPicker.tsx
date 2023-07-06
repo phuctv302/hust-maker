@@ -6,13 +6,14 @@ import { Gradient, Pattern } from 'fabric/fabric-impl';
 import FabricCanvasContext from '../canvas/CanvasContext';
 
 interface ColorPickerProps {
-	activeObjects: fabric.Object[]
+	activeObjects: fabric.Object[],
+	objectKey: keyof fabric.Object
 }
 
-let changeFill = true;
-let lastFill = '';
+let changeColor = true;
+let lastColor = '';
 
-const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects}) => {
+const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects, objectKey}) => {
 	const [showPicker, setShowPicker] = useState(false);
 	const [color, setColor] = useState<string | Pattern | Gradient>('#fff');
 	console.log(color);
@@ -24,7 +25,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects}) => {
 			return;
 		}
 
-		setColor(activeObjects[0].fill);
+		setColor(activeObjects[0][objectKey]);
 	}, [activeObjects]);
 	
 
@@ -39,19 +40,19 @@ const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects}) => {
 	const handleChange: ColorChangeHandler = (newColor) => {
 		
 		setColor(newColor.hex);
-		lastFill = newColor.hex;
+		lastColor = newColor.hex;
 		
-		if (changeFill && activeObjects){
-			changeFill = false;
-			activeObjects[0].set('fill', newColor.hex);
-			canvas.current.fire('object:modified', {fill: newColor});
+		if (changeColor && activeObjects){
+			changeColor = false;
+			activeObjects[0].set(objectKey, newColor.hex);
+			canvas.current.fire('object:modified');
 			canvas.current.requestRenderAll();
 
 			setTimeout(() => {
-				changeFill = true;
+				changeColor = true;
 
-				activeObjects[0].set('fill', newColor.hex);
-				canvas.current.fire('object:modified', {fill: lastFill});
+				activeObjects[0].set(objectKey, newColor.hex);
+				canvas.current.fire('object:modified');
 				canvas.current.requestRenderAll();
 			}, 100);
 		}
