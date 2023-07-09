@@ -1,13 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
-import type { PayloadAction } from "@reduxjs/toolkit";
-import type { RootState } from "../../store/store";
+
 
 interface CanvasState {
-	objectType: string
+	objectType: string;
+	activeObjects: fabric.Object[] & fabric.Textbox[]
 }
 
 const initialState: CanvasState = {
-	objectType: null
+	objectType: null,
+	activeObjects: null
 }
 
 export const canvasSlice = createSlice({
@@ -19,10 +20,14 @@ export const canvasSlice = createSlice({
 		},
 		removeObjectType: (state) => {
 			state.objectType = null;
+		},
+
+		setActiveObjects: (state, action) => {
+			state.activeObjects = action.payload
 		}
 	}
 });
 
-export const {setObjectType, removeObjectType} = canvasSlice.actions;
+export const {setObjectType, removeObjectType, setActiveObjects} = canvasSlice.actions;
 
 export default canvasSlice.reducer;

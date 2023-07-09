@@ -8,37 +8,11 @@ import { Gradient, Pattern } from 'fabric/fabric-impl';
 import BorderPicker from '../borderstyle/BorderPicker';
 
 interface ShapeToolProps {
-
+	activeObjects: fabric.Object[]
 }
 
-const ShapeTool:React.FC<ShapeToolProps> = ({}) => {
+const ShapeTool:React.FC<ShapeToolProps> = ({activeObjects}) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
-
-	const [activeObjects, setActiveObjects] = useState<fabric.Object[]>(canvas.current?.getActiveObjects());
-
-	useEffect(() => {
-		if (!canvas.current){
-			return;
-		}
-
-		function onSelectObjectHandler(opt: fabric.IEvent){
-			setActiveObjects(opt.selected);
-		}
-
-		function onDeselectObjectHandler(opt: fabric.IEvent){
-			setActiveObjects(null);
-		}
-		
-		canvas.current.on('selection:created', onSelectObjectHandler);
-		canvas.current.on('selection:updated', onSelectObjectHandler);
-		canvas.current.on('selection:cleared', onDeselectObjectHandler);
-
-		return () => {
-			canvas.current.off('selection:created', onSelectObjectHandler);
-			canvas.current.off('selection:updated', onSelectObjectHandler);
-			canvas.current.off('selection:cleared', onDeselectObjectHandler);
-		}
-	}, [canvas.current]);
 
 	return (
 		<Flex sx={{ flex: 1, alignItems: 'center', justifyContent: 'space-evenly' }}>
@@ -48,9 +22,6 @@ const ShapeTool:React.FC<ShapeToolProps> = ({}) => {
 
 			<Box>
 				<BorderPicker activeObjects={activeObjects} />
-			</Box>
-			<Box bg='green'>
-				<button onClick={() => canvas.current.remove(...canvas.current.getObjects())}>Remove all</button>
 			</Box>
 		</Flex>
 	)

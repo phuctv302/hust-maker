@@ -21,6 +21,8 @@ import { Layout, theme } from 'antd';
 
 import Panel from '../../components/panel/Panel';
 
+import FabricCanvasContext from '../../components/canvas/CanvasContext';
+
 const { Header, Content, Sider } = Layout;
 
 interface TemplateProps {
@@ -305,7 +307,10 @@ const TemplateCreate: React.FC = () => {
 	}
 
 	return (
-		<Layout style={{ height: '100vh', width: '100vw' }}>
+		<FabricCanvasContext.Provider
+				value={React.createRef<fabric.Canvas>(null)}
+			>
+<Layout style={{ height: '100vh', width: '100vw' }}>
 			<Header
 				className='header'
 				style={{ height: 'fit-content', padding: 0 }}
@@ -414,6 +419,8 @@ const TemplateCreate: React.FC = () => {
 				</Layout>
 			</Layout>
 		</Layout>
+			</FabricCanvasContext.Provider>
+		
 	);
 };
 

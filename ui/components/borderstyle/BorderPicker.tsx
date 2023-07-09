@@ -36,7 +36,7 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 		event: React.MouseEvent<HTMLElement>,
 		newBorderType: string | null
 	) => {
-		if (newBorderType) {
+		if (newBorderType && newBorderType !== borderType) {
 			setBorderType(newBorderType);
 
 			switch (newBorderType) {
@@ -47,7 +47,6 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 					});
 
 					canvas.current.fire('object:modified');
-
 					canvas.current.requestRenderAll();
 					break;
 				case 'solid':

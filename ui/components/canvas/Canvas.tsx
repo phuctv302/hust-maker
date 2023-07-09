@@ -1,5 +1,4 @@
 import React, { useContext, useCallback, useEffect } from 'react';
-import axios from 'axios';
 import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
 import { v4 as uuid } from 'uuid';
@@ -7,12 +6,10 @@ import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setObjectType, removeObjectType } from './CanvasSlice';
+import { setObjectType, removeObjectType, setActiveObjects } from './CanvasSlice';
 
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
-import CanvasUtil from '../../utils/canvas';
-import { CustomRotateIcon } from './CanvasIcons';
 
 interface CanvasProps {
 	design: any;
@@ -48,6 +45,27 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 	const socket: Socket = useContext(SocketContext);
 	const dispatch = useAppDispatch();
 
+	const onResetPosition = () => {
+
+		const container = canvas.current.wrapperEl.parentNode;
+		const containerWidth = container.offsetWidth;
+		const containerHeight = container.offsetHeight;
+		const canvasWidth = canvas.current.width;
+		const canvasHeight = canvas.current.height;
+
+		// Calculate the position to center the canvas horizontally
+		const horizontalOffset = (containerWidth - canvasWidth) / 2;
+
+		// Calculate the position to center the canvas vertically
+		const verticalOffset = (containerHeight - canvasHeight) / 2;
+
+		// Set the canvas position
+		canvas.current.setZoom(1);
+		canvas.current.absolutePan(
+			new fabric.Point(horizontalOffset, verticalOffset)
+		);
+	};
+
 	// collaborative sync
 	useEffect(() => {
 		if (!socket) {
@@ -76,7 +94,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				// create new object on sync
 				fabric.util.enlivenObjects(
 					[receiveObj],
-					(enlivenedObjects: fabric.Object[]) => {
+					(enlivenedObjects: fabric.Object[] & fabric.Textbox[]) => {
 						enlivenedObjects.forEach((object) => {
 							object.toJSON = (function (toJSON) {
 								return function () {
@@ -84,7 +102,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 										toJSON.call(this),
 										{
 											id: this.id,
-											superType: this.superType
+											superType: this.superType,
 										}
 									);
 								};
@@ -140,6 +158,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 					id: design.id,
 					cacheObjects: canvas.current.getObjects(),
 					data: obj,
+					thumbnail: canvas.current.toDataURL({withoutTransform: true})
 				});
 			}
 		}
@@ -205,13 +224,6 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 					scaleY,
 				} = fabric.util.qrDecompose(matrix);
 
-				// let newObj = {
-				// 	...el.toObject(['id']),
-				// 	left: el.left + opt.target.left + opt.target.width / 2,
-				// 	top: el.top + +opt.target.top + opt.target.height / 2,
-				// 	angle: el.angle + (el.group ? el.group.angle : 0),
-				// };
-
 				let newObj = {
 					...el.toObject(['id']),
 					left,
@@ -228,6 +240,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				id: design.id,
 				data: updatedObjs,
 				cacheObjects: canvas.current.getObjects(),
+				thumbnail: canvas.current.toDataURL({withoutTransform: true})
 			});
 		}
 
@@ -253,15 +266,18 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				id: design.id,
 				data: obj,
 				cacheObjects: canvas.current.getObjects(),
+				thumbnail: canvas.current.toDataURL({withoutTransform: true})
 			});
 		}
 
 		function onSelectObjectHandler(opt: fabric.IEvent){
-			dispatch(setObjectType(opt.selected[0].superType));		
+			dispatch(setObjectType(opt.selected[0].superType));
+			dispatch(setActiveObjects(opt.selected));
 		}
 
 		function onDeselectObjectHandler(){
 			dispatch(setObjectType(null));
+			dispatch(setActiveObjects(null));
 		}
 
 		// for canvas
@@ -448,6 +464,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		fabric.Object.prototype.centeredRotation = true;
 		fabric.Path.prototype.originX = 'center';
 		fabric.Path.prototype.originY = 'center';
+		fabric.Textbox.prototype.fontFamily = 'Roboto'
 
 		const originalControl = fabric.Object.prototype.controls.mtr;
 

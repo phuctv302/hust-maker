@@ -23,6 +23,7 @@ import FabricCanvasContext from '../canvas/CanvasContext';
 
 import styles from './Panel.module.css';
 
+
 interface PanelSidebarProps {
 	children: React.ReactNode;
 	value: number;
@@ -93,6 +94,7 @@ const Panel: React.FC = () => {
 			fontWeight: 700,
 			textAlign: 'center',
 			width: 300,
+			lineHeight: 1.16,
 			superType: 'textbox'
 		});
 
@@ -111,6 +113,7 @@ const Panel: React.FC = () => {
 			fontWeight: 500,
 			textAlign: 'center',
 			width: 300,
+			lineHeight: 1.16,
 			superType: 'textbox'
 		});
 
@@ -129,6 +132,7 @@ const Panel: React.FC = () => {
 			fontWeight: 300,
 			textAlign: 'center',
 			width: 300,
+			lineHeight: 1.16,
 			superType: 'textbox'
 		});
 

@@ -4,17 +4,23 @@
 
 import { CookiesProvider } from 'react-cookie';
 import { ToastContainer } from 'react-toastify';
+import Head from 'next/head';
+
 import 'react-toastify/dist/ReactToastify.css';
 import '../node_modules/bootstrap/dist/css/bootstrap.min.css';
 
 import './common.css';
+import '../global.css';
 import 'bootstrap/dist/css/bootstrap.css';
 
 function MyApp({ Component, pageProps }) {
 	return (
 		<CookiesProvider>
+			<Head>
+				
+			</Head>
 			<Component {...pageProps} />
-			<ToastContainer 
+			<ToastContainer
 				position='top-center'
 				autoClose={3000}
 				closeOnClick

@@ -15,19 +15,9 @@ let lastColor = '';
 
 const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects, objectKey}) => {
 	const [showPicker, setShowPicker] = useState(false);
-	const [color, setColor] = useState<string | Pattern | Gradient>('#fff');
-	console.log(color);
+	const [color, setColor] = useState<string | Pattern | Gradient>(activeObjects[0][objectKey]);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
-
-	useEffect(() => {
-		if (!activeObjects){
-			return;
-		}
-
-		setColor(activeObjects[0][objectKey]);
-	}, [activeObjects]);
-	
 
 	const handleClick = () => {
 		setShowPicker(!showPicker);
@@ -38,6 +28,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects, objectKey}) => 
 	};
 
 	const handleChange: ColorChangeHandler = (newColor) => {
+
+		if (newColor.hex === color){
+			return;
+		}
 		
 		setColor(newColor.hex);
 		lastColor = newColor.hex;

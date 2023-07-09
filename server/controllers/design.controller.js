@@ -1,3 +1,5 @@
+const fs = require('fs');
+
 const Design = require('../models/design.model');
 const Product = require('../models/product.model');
 const AppError = require('../utils/app.error');
@@ -26,5 +28,29 @@ exports.createDesign = catchAsync(async (req, res, next) => {
 });
 exports.getDesign = factory.getOne(Design);
 exports.getAllDesigns = factory.getAll(Design);
-exports.updateDesign = factory.updateOne(Design);
+exports.updateDesign = catchAsync(async (req, res, next) => {
+	const {id} = req.params;
+
+	const {thumbnail} = req.body;
+	const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
+	const bufferData = Buffer.from(base64Data, 'base64');
+
+	const filename = `${id}-update.png`;
+	const filePath = `images/designs/${filename}`;
+	fs.writeFileSync(`public/${filePath}`, bufferData);
+
+	req.body.thumbnail = filename;
+
+	const updatedDesign = await Design.findByIdAndUpdate(id, req.body, {
+		new: true,
+		runValidators: true
+	});
+
+	req.status(200).json({
+		status: 'success',
+		data: {
+			doc: updatedDesign
+		}
+	})
+});
 exports.deleteDesign = factory.deleteOne(Design);
