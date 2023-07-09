@@ -40,38 +40,28 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 		canvas.current.requestRenderAll();
 	};
 	const onResetPosition = () => {
-		const container = canvas.current.wrapperEl.parentNode;
-		const containerWidth = container.offsetWidth;
-		const containerHeight = container.offsetHeight;
-		const canvasWidth = canvas.current.width;
-		const canvasHeight = canvas.current.height;
-
-		// Calculate the position to center the canvas horizontally
-		const horizontalOffset = (containerWidth - canvasWidth) / 2;
-
-		// Calculate the position to center the canvas vertically
-		const verticalOffset = (containerHeight - canvasHeight) / 2;
-
-		// Set the canvas position
-		canvas.current.setZoom(1);
-		canvas.current.absolutePan(
-			new fabric.Point(horizontalOffset, verticalOffset)
-		);
+		const zoom = canvas.current.getZoom();
+		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+		canvas.current.renderAll();
 	};
 	const onExport = () => {
-		onResetPosition();
-
-		canvas.current.width = canvas.current.width * canvas.current.getZoom();
-		canvas.current.height =
-			canvas.current.height * canvas.current.getZoom();
+		const zoom = canvas.current.getZoom();
+		const transform = canvas.current.viewportTransform.slice();
+		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
 		let image = new Image();
 		image.crossOrigin = 'anonymous';
-		image.src = canvas.current.toDataURL({ withoutTransform: true });
+		image.src = canvas.current.toDataURL();
 		let w = window.open('');
 		w.document.write(image.outerHTML);
+
+		canvas.current.viewportTransform = transform;
 	};
 	function exportCanvasAsSVG() {
+		const zoom = canvas.current.getZoom();
+		const transform = canvas.current.viewportTransform.slice();
+		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+
 		// Export the canvas as SVG
 		const svgData = canvas.current.toSVG();
 
@@ -82,8 +72,14 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 		)}`;
 		downloadLink.download = 'canvas.svg';
 		downloadLink.click();
+
+		canvas.current.viewportTransform = transform;
 	}
 	function exportCanvasAsJSON() {
+		const zoom = canvas.current.getZoom();
+		const transform = canvas.current.viewportTransform.slice();
+		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+
 		// Export the canvas as JSON
 		const jsonData = JSON.stringify(canvas.current.toJSON(), null, 2);
 
@@ -94,6 +90,8 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 		)}`;
 		downloadLink.download = 'canvas.json';
 		downloadLink.click();
+
+		canvas.current.viewportTransform = transform;
 	}
 	const logObject = () => {
 		// const object = canvas.current.getActiveObject();
@@ -159,6 +157,15 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 						}}
 					>
 						Download JSON
+					</CDropdownItem>
+
+					<CDropdownItem
+						onClick={onResetPosition}
+						style={{
+							color: '#000',
+						}}
+					>
+						Reset position
 					</CDropdownItem>
 				</CDropdownMenu>
 			</CDropdown>
