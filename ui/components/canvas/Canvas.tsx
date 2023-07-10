@@ -25,6 +25,7 @@ interface CanvasObject extends fabric.Object {
 	path: fabric.Point[];
 	value: string;
 	removed: boolean;
+	superType: string;
 }
 
 interface dataProps {
@@ -115,6 +116,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			} else {
 				// remove object on sync
 				if (receiveObj.removed) {
+					existingObj.removed = true;
 					canvas.current.remove(existingObj);
 				}
 			}
@@ -148,7 +150,8 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 					return function () {
 						return fabric.util.object.extend(toJSON.call(this), {
 							id: this.id,
-							superType: this.superType
+							superType: this.superType,
+							removed: this.removed
 						});
 					};
 				})(obj.toJSON);
@@ -256,7 +259,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				return function () {
 					return fabric.util.object.extend(toJSON.call(this), {
 						id: this.id,
-						removed: this.removed,
+						removed: this.removed
 					});
 				};
 			})(obj.toJSON);
@@ -266,8 +269,9 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				id: design.id,
 				data: obj,
 				cacheObjects: canvas.current.getObjects(),
-				thumbnail: canvas.current.toDataURL({withoutTransform: true})
+				thumbnail: canvas.current.toDataURL()
 			});
+			canvas.current.discardActiveObject();
 		}
 
 		function onSelectObjectHandler(opt: fabric.IEvent){
@@ -377,7 +381,6 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 									toJSON.call(this),
 									{
 										id: this.id,
-										remove: this.remove,
 										superType: this.superType
 									}
 								);
@@ -464,6 +467,8 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		fabric.Object.prototype.centeredRotation = true;
 		fabric.Path.prototype.originX = 'center';
 		fabric.Path.prototype.originY = 'center';
+		fabric.ActiveSelection.prototype.originX = 'center';
+		fabric.ActiveSelection.prototype.originY = 'center';
 		fabric.Textbox.prototype.fontFamily = 'Roboto'
 
 		const originalControl = fabric.Object.prototype.controls.mtr;

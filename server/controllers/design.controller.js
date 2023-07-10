@@ -46,7 +46,7 @@ exports.updateDesign = catchAsync(async (req, res, next) => {
 		runValidators: true
 	});
 
-	req.status(200).json({
+	res.status(200).json({
 		status: 'success',
 		data: {
 			doc: updatedDesign

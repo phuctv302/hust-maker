@@ -22,10 +22,13 @@ import TextTool from './TextTool';
 
 interface ToolboxProps {
 	selectedObjectType: string;
-	activeObjects: fabric.Object[] & fabric.Textbox[]
+	activeObjects: fabric.Object[] & fabric.Textbox[];
 }
 
-const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) => {
+const Toolbox: React.FC<ToolboxProps> = ({
+	selectedObjectType,
+	activeObjects,
+}) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
 	const onDelete = () => {
@@ -40,12 +43,18 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 		canvas.current.requestRenderAll();
 	};
 	const onResetPosition = () => {
-		const zoom = canvas.current.getZoom();
+		let zoom = canvas.current.getZoom();
+		if (zoom > 1){
+			zoom = 1;
+		}
 		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 		canvas.current.renderAll();
 	};
 	const onExport = () => {
-		const zoom = canvas.current.getZoom();
+		let zoom = canvas.current.getZoom();
+		if (zoom > 1){
+			zoom = 1;
+		}
 		const transform = canvas.current.viewportTransform.slice();
 		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
@@ -58,7 +67,10 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 		canvas.current.viewportTransform = transform;
 	};
 	function exportCanvasAsSVG() {
-		const zoom = canvas.current.getZoom();
+		let zoom = canvas.current.getZoom();
+		if (zoom > 1){
+			zoom = 1;
+		}
 		const transform = canvas.current.viewportTransform.slice();
 		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
@@ -76,7 +88,10 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 		canvas.current.viewportTransform = transform;
 	}
 	function exportCanvasAsJSON() {
-		const zoom = canvas.current.getZoom();
+		let zoom = canvas.current.getZoom();
+		if (zoom > 1){
+			zoom = 1;
+		}
 		const transform = canvas.current.viewportTransform.slice();
 		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
@@ -93,14 +108,28 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 
 		canvas.current.viewportTransform = transform;
 	}
-	const logObject = () => {
-		// const object = canvas.current.getActiveObject();
-		// console.log('[x] Log object: ', object);
 
-		// navigator.clipboard.writeText(JSON.stringify(object, null, '\t'));
+	// NOTE: this should be put in menu context
+	function handleGroup(){
+		const activeSelection = canvas.current.getActiveObject() as fabric.ActiveSelection;
+		if (!activeSelection || activeSelection.type !== 'activeSelection'){
+			return;
+		}
+	
+		activeSelection.toGroup();
+		canvas.current.requestRenderAll();
+	}
 
-		console.log(canvas);
-	};
+	function handleUngroup(){
+		const activeSelection = canvas.current.getActiveObject() as fabric.ActiveSelection;
+		if (!activeSelection || activeSelection.type !== 'group'){
+			return;
+		}
+
+		activeSelection.toActiveSelection();
+		canvas.current.requestRenderAll();
+	}
+
 
 	let displayTool: JSX.Element;
 	switch (selectedObjectType) {
@@ -111,7 +140,7 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 			displayTool = <ImageTool />;
 			break;
 		case 'textbox':
-			displayTool = <TextTool activeObjects={activeObjects}/>;
+			displayTool = <TextTool activeObjects={activeObjects} />;
 			break;
 
 		default:
@@ -128,6 +157,30 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 				height: '50px',
 			}}
 		>
+			<CDropdown autoClose='outside'>
+				<CDropdownToggle color='light'>Group</CDropdownToggle>
+
+				<CDropdownMenu>
+					<CDropdownItem
+						onClick={handleGroup}
+						style={{
+							color: '#000',
+						}}
+					>
+						Group
+					</CDropdownItem>
+
+					<CDropdownItem
+						onClick={handleUngroup}
+						style={{
+							color: '#000',
+						}}
+					>
+						Ungroup
+					</CDropdownItem>
+				</CDropdownMenu>
+			</CDropdown>
+
 			<CDropdown autoClose='outside'>
 				<CDropdownToggle color='light'>Export</CDropdownToggle>
 
@@ -181,7 +234,6 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 				>
 					Remove all
 				</Button>
-				
 			</Box>
 
 			{displayTool}
@@ -192,7 +244,7 @@ const Toolbox: React.FC<ToolboxProps> = ({ selectedObjectType, activeObjects }) 
 const mapStateToProps = (state: RootState) => {
 	return {
 		selectedObjectType: state.canvas.objectType,
-		activeObjects: state.canvas.activeObjects
+		activeObjects: state.canvas.activeObjects,
 	};
 };
 
