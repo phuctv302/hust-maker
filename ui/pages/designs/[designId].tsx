@@ -17,14 +17,16 @@ import styles from './design.module.css';
 import Panel from '../../components/panel/Panel';
 import MyHeader from '../../layouts/Header';
 import FabricCanvasContext from '../../components/canvas/CanvasContext';
+import DesignContext from './DesignContext';
 import Canvas from '../../components/canvas/Canvas';
 import Toolbox from '../../components/toolbox/Toolbox';
+import Toolbar from '../../components/toolbar/Toolbar';
 import { Flex } from 'theme-ui';
 
 import { Provider } from 'react-redux';
 import store from '../../store/store';
 
-const { Content, Sider } = Layout;
+const { Content, Sider, Footer } = Layout;
 
 const SocketContext = React.createContext(null);
 export { SocketContext };
@@ -139,53 +141,62 @@ const Design: React.FC = () => {
 			<FabricCanvasContext.Provider
 				value={React.createRef<fabric.Canvas>(null)}
 			>
-				<SocketContext.Provider value={socket?.current}>
-					<Layout style={{ height: '100vh', width: '100vw' }}>
-						<MyHeader user={user} design={design} />
+				<DesignContext.Provider value={design}>
+					<SocketContext.Provider value={socket?.current}>
+						<Layout style={{ height: '100vh', width: '100vw' }}>
+							<MyHeader user={user} design={design} />
 
-						<Layout>
-							<Sider
-								width='fit-content'
-								style={{ background: colorBgContainer }}
-							>
-								<Panel />
-							</Sider>
+							<Layout>
+								<Sider
+									width='fit-content'
+									style={{ background: colorBgContainer }}
+								>
+									<Panel />
+								</Sider>
 
-							<Flex
-								backgroundColor='#f5f5f5'
-								sx={{
-									flexDirection: 'column',
-									flex: 1,
-									overflow: 'auto',
-								}}
-							>
-								<Toolbox />
-
-								<Content
-									onMouseEnter={(e) => {
-										const target = e.target as HTMLElement;
-										target.style.outline =
-											'2px solid green';
-									}}
-									onMouseLeave={(e) => {
-										const target = e.target as HTMLElement;
-										target.style.outline = 'none';
-									}}
-									style={{
-										padding: 0,
-										margin: '0 auto',
-										marginTop: 20,
-										marginBottom: 20,
-										background: '#f5f5f5',
+								<Flex
+									backgroundColor='#f5f5f5'
+									sx={{
+										flexDirection: 'column',
 										flex: 1,
+										overflow: 'auto',
 									}}
 								>
-									<Canvas design={design} />
-								</Content>
-							</Flex>
+									<Toolbox />
+
+									<Content
+										onMouseEnter={(e) => {
+											const target =
+												e.target as HTMLElement;
+											target.style.outline =
+												'2px solid green';
+										}}
+										onMouseLeave={(e) => {
+											const target =
+												e.target as HTMLElement;
+											target.style.outline = 'none';
+										}}
+										style={{
+											padding: 0,
+											margin: '0 auto',
+											marginTop: 20,
+											marginBottom: 20,
+											background: '#f5f5f5',
+											flex: 1,
+											position: 'relative',
+										}}
+									>
+										<Canvas design={design} />
+									</Content>
+
+									<Footer style={{ background: '#fff' }}>
+										<Toolbar />
+									</Footer>
+								</Flex>
+							</Layout>
 						</Layout>
-					</Layout>
-				</SocketContext.Provider>
+					</SocketContext.Provider>
+				</DesignContext.Provider>
 			</FabricCanvasContext.Provider>
 		</Provider>
 	);

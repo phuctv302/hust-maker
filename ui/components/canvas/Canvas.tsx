@@ -6,7 +6,7 @@ import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setObjectType, removeObjectType, setActiveObjects } from './CanvasSlice';
+import { setObjectType, saveHistory, setActiveObjects } from './CanvasSlice';
 
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
@@ -81,45 +81,71 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			const receiveObj = data.data;
 
 			if (Array.isArray(receiveObj)) {
+				let existed = false;
 				receiveObj.forEach((obj) => {
 					const existingObj = objects.find((el) => el.id === obj.id);
 					if (existingObj) {
+						existed = true;
 						existingObj.set(obj);
 						existingObj.setCoords();
 					}
 				});
-			}
 
-			const existingObj = objects.find((el) => el.id === receiveObj.id);
-			if (!existingObj && !receiveObj.removed) {
-				// create new object on sync
-				fabric.util.enlivenObjects(
-					[receiveObj],
-					(enlivenedObjects: fabric.Object[] & fabric.Textbox[]) => {
-						enlivenedObjects.forEach((object) => {
-							object.toJSON = (function (toJSON) {
-								return function () {
-									return fabric.util.object.extend(
-										toJSON.call(this),
-										{
-											id: this.id,
-											superType: this.superType,
-										}
-									);
-								};
-							})(object.toJSON);
-							canvas.current.add(object);
-						});
-					},
-					'fabric'
-				);
+				if (!existed){
+					fabric.util.enlivenObjects(
+						receiveObj,
+						(enlivenedObjects: fabric.Object[] & fabric.Textbox[]) => {
+							enlivenedObjects.forEach((object) => {
+								object.toJSON = (function (toJSON) {
+									return function () {
+										return fabric.util.object.extend(
+											toJSON.call(this),
+											{
+												id: this.id,
+												superType: this.superType,
+											}
+										);
+									};
+								})(object.toJSON);
+								canvas.current.add(object);
+							});
+						},
+						'fabric'
+					);
+				}
 			} else {
-				// remove object on sync
-				if (receiveObj.removed) {
-					existingObj.removed = true;
-					canvas.current.remove(existingObj);
+				const existingObj = objects.find((el) => el.id === receiveObj.id);
+				if (!existingObj && !receiveObj.removed) {
+					// create new object on sync
+					fabric.util.enlivenObjects(
+						[receiveObj],
+						(enlivenedObjects: fabric.Object[] & fabric.Textbox[]) => {
+							enlivenedObjects.forEach((object) => {
+								object.toJSON = (function (toJSON) {
+									return function () {
+										return fabric.util.object.extend(
+											toJSON.call(this),
+											{
+												id: this.id,
+												superType: this.superType,
+											}
+										);
+									};
+								})(object.toJSON);
+								canvas.current.add(object);
+							});
+						},
+						'fabric'
+					);
+				} else {
+					// remove object on sync
+					if (receiveObj.removed) {
+						existingObj.removed = true;
+						canvas.current.remove(existingObj);
+					}
 				}
 			}
+
 			canvas.current.renderAll();
 		}
 		socket.on('sendDataServer', onReceiveFromSocketServer);
@@ -155,6 +181,12 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 						});
 					};
 				})(obj.toJSON);
+
+				// save history to redux store
+				dispatch(saveHistory({
+					old: null,
+					new: [obj]
+				}));
 
 				console.log('[x] Syncing to all client');
 				socket.emit('edit-client', {
@@ -207,9 +239,41 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			}
 		}
 
+		function onBeforeTransformObject(opt: fabric.IEvent): void {
+			console.log('[x] Before transforming object: ', opt.transform);
+			const _activeObjs = canvas.current.getActiveObjects();
+			const activeObjs = _activeObjs.map((el) => {
+				// calc actual left, top and angle
+				el.set({
+					originX: 'center',
+					originY: 'center',
+				});
+				const matrix = el.calcTransformMatrix();
+				let {
+					translateX: left,
+					translateY: top,
+					angle,
+					scaleX,
+					scaleY,
+				} = fabric.util.qrDecompose(matrix);
+
+				let newObj = {
+					...el.toObject(['id']),
+					left,
+					top,
+					angle,
+					scaleX,
+					scaleY,
+				};
+
+				return newObj;
+			});
+			dispatch(setActiveObjects(activeObjs));
+		}
+
 		function onModifyObjectHandler(opt: fabric.IEvent): void {
 			console.log('[x] Object modified: ', opt.target);
-
+			
 			let selectedObjs = canvas.current.getActiveObjects();
 			let updatedObjs = [];
 			updatedObjs = selectedObjs.map((el) => {
@@ -239,6 +303,12 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				return newObj;
 			});
 
+			// save history to redux store
+			dispatch(saveHistory({
+				old: 'active_objects',
+				new: updatedObjs
+			}))
+
 			socket.emit('edit-client', {
 				id: design.id,
 				data: updatedObjs,
@@ -263,6 +333,14 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 					});
 				};
 			})(obj.toJSON);
+			
+			// save history into redux
+			if (!obj.undo){
+				dispatch(saveHistory({
+					old: [obj],
+					new: null
+				}));
+			}
 
 			// sync
 			socket.emit('edit-client', {
@@ -341,12 +419,13 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		canvas.current.on('selection:updated', onSelectObjectHandler);
 		canvas.current.on('selection:created', onSelectObjectHandler);
 		canvas.current.on('selection:cleared', onDeselectObjectHandler);
-
+		canvas.current.on('before:transform', onBeforeTransformObject);
+		
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
 		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
-
+		
 		// canvas.current.renderAll();
 		return () => {
 			canvas.current.off('object:modified', onModifyObjectHandler);
@@ -357,6 +436,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			canvas.current.off('selection:updated', onSelectObjectHandler);
 			canvas.current.off('selection:created', onSelectObjectHandler);
 			canvas.current.off('selection:cleared', onDeselectObjectHandler);
+			canvas.current.off('before:transform', onBeforeTransformObject);
 
 			canvas.current.off('mouse:wheel', zoomHandler);
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
