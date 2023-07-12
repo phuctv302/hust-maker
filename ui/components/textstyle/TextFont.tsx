@@ -5,10 +5,14 @@ import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
+import styled from '@emotion/styled';
 
 import FabricCanvasContext from '../canvas/CanvasContext';
 import { toast } from 'react-toastify';
 
+const FontContainer = (font: string) => (
+	<div style={{fontFamily: font}}>{font}</div>
+);
 interface TextFontProps {
 	activeObjects: fabric.Object[] & fabric.Textbox[];
 }
@@ -76,9 +80,10 @@ const TextFont: React.FC<TextFontProps> = ({ activeObjects }) => {
 				id='demo-select-small'
 				value={font}
 				onChange={handleChange}
+				sx={{fontFamily: font}}
 			>
 				{fonts.map((el, index) => (
-					<MenuItem key={index} value={el}>
+					<MenuItem sx={{fontFamily: el}} key={index} value={el}>
 						{el}
 					</MenuItem>
 				))}
