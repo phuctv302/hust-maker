@@ -21,7 +21,9 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	const [color, setColor] = useState<string | Pattern | Gradient>(
 		activeObjects[0][objectKey]
 	);
-	const [originalColor, setOriginalColor] = useState<string | Pattern | Gradient>(activeObjects[0][objectKey]);
+	const [originalColor, setOriginalColor] = useState<
+		string | Pattern | Gradient
+	>(activeObjects[0][objectKey]);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
@@ -47,10 +49,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 			activeObjects[0].set(objectKey, newColor.hex);
 			canvas.current.fire('object:modified');
 			canvas.current.requestRenderAll();
-			
+
 			setTimeout(() => {
 				changeColor = true;
-				
+
 				activeObjects[0].set(objectKey, newColor.hex);
 				canvas.current.fire('object:modified');
 				canvas.current.requestRenderAll();
@@ -59,23 +61,27 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	};
 
 	const handleChangeComplete: ColorChangeHandler = (newColor, event) => {
-		if (newColor.hex === originalColor){
+		if (newColor.hex === originalColor) {
 			return;
 		}
 
 		canvas.current.fire('object:modified:history', {
-			originals: [{
-				id: activeObjects[0].id,
-				[objectKey]: originalColor
-			}],
-			target: [{
-				id: activeObjects[0].id,
-				[objectKey]: newColor.hex
-			}]
-		})
+			originals: [
+				{
+					id: activeObjects[0].id,
+					[objectKey]: originalColor,
+				},
+			],
+			target: [
+				{
+					id: activeObjects[0].id,
+					[objectKey]: newColor.hex,
+				},
+			],
+		});
 
 		setOriginalColor(newColor.hex);
-	}
+	};
 
 	const styles = reactCSS({
 		default: {
@@ -115,7 +121,11 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 			{showPicker && (
 				<div style={styles.popover}>
 					<div style={styles.cover} onClick={handleClose} />
-					<SketchPicker color={color} onChange={handleChange} onChangeComplete={handleChangeComplete}/>
+					<SketchPicker
+						color={color}
+						onChange={handleChange}
+						onChangeComplete={handleChangeComplete}
+					/>
 				</div>
 			)}
 		</div>

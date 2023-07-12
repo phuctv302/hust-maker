@@ -6,7 +6,7 @@ import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setObjectType, saveHistory, setActiveObjects } from './CanvasSlice';
+import { setObjectType, saveHistory, setActiveObjects, removeObjectType, removeActiveObjects } from './CanvasSlice';
 
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
@@ -148,6 +148,10 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			const obj = opt.target as CanvasObject;
 			// obj.originX = 'center';
 			// obj.originY = 'center';
+
+			if (!obj.superType && obj.type === 'path'){
+				obj.superType = 'path';
+			}
 
 			if (!obj.id) {
 				// new object added not from sync
@@ -371,8 +375,8 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		}
 
 		function onDeselectObjectHandler(){
-			dispatch(setObjectType(null));
-			dispatch(setActiveObjects(null));
+			dispatch(removeObjectType());
+			dispatch(removeActiveObjects());
 		}
 
 		// for canvas

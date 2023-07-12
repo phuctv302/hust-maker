@@ -18,7 +18,9 @@ import FormatColorTextIcon from '@mui/icons-material/FormatColorText';
 import DrawIcon from '@mui/icons-material/Draw';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
 
+
 import Upload from '../../components/Upload/Upload';
+import Pencils from '../pencil/Pencil';
 import FabricCanvasContext from '../canvas/CanvasContext';
 
 import styles from './Panel.module.css';
@@ -169,7 +171,8 @@ const Panel: React.FC = () => {
 			top: canvas.current.height / 2,
 			originX: 'top',
 			originY: 'left',
-			stroke: '',
+			stroke: null,
+			strokeWidth: 0,
 			superType: 'shape'
 		};
 		let shape: fabric.Object = null;
@@ -250,18 +253,7 @@ const Panel: React.FC = () => {
 	};
 
 	// 4. Draw
-	const onToggleDraw = () => {
-		fabric.PencilBrush.prototype.originX = 'center';
-		fabric.PencilBrush.prototype.originY = 'center';
-		const pencilBrush = new fabric.PencilBrush(canvas.current);
-		
-		canvas.current.isDrawingMode = canvas.current.isDrawingMode ? false : pencilBrush;
-	};
-	const onToggleBrush = () => {
-		canvas.current.freeDrawingBrush.width === 12
-			? (canvas.current.freeDrawingBrush.width = 1)
-			: (canvas.current.freeDrawingBrush.width = 12);
-	};
+	
 
 	// 5. templates
 	const [templates, setTemplates] = useState([]);
@@ -608,10 +600,9 @@ const Panel: React.FC = () => {
 						</Button>
 					</Flex>
 
-					<Grid sx={{ gridTemplateRows: 'repeat(2, 30px)' }}>
-						<button onClick={onToggleDraw}>Toggle Draw</button>
-						<button onClick={onToggleBrush}>Toggle Brush</button>
-					</Grid>
+					<Box>
+						<Pencils />
+					</Box>
 				</Box>
 			</PanelSidebar>
 		</Box>

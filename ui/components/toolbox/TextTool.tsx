@@ -15,11 +15,6 @@ interface TextToolProps {
 
 const TextTool: React.FC<TextToolProps> = ({ activeObjects }) => {
 
-
-	const logText = () => {
-		console.log(activeObjects[0]);
-	}
-	
 	return (
 		<Flex
 			sx={{

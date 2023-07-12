@@ -62,7 +62,7 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 						stroke: null,
 						strokeWidth: 0,
 					});
-
+					
 					canvas.current.fire('object:modified');
 					canvas.current.requestRenderAll();
 					break;
@@ -117,6 +117,7 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 
 	const handleBorderWeightChange = (newBorderWeight: number) => {
 		setOriginalStates(activeObjects);
+
 		if (newBorderWeight === 0) {
 			setBorderType('none');
 

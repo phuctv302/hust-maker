@@ -24,13 +24,17 @@ const CustomSlider: React.FC<CustomSliderProps> = ({
 	step,
 	...other
 }) => {
-	const [originalValue, setOriginalValue] = useState<number>();
+	const [originalValue, setOriginalValue] = useState<number>(value);
+
+	// useEffect(() => {
+	// 	setOriginalValue(value);
+	// }, []);
 
 	useEffect(() => {
-		setOriginalValue(value);
-	}, []);
-
-	useEffect(() => {
+		if (originalValue === value){
+			return;
+		}
+		
 		handleOnChange(value);
 	}, [value]);
 

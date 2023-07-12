@@ -1,20 +1,20 @@
-import { createSlice, current } from "@reduxjs/toolkit";
-import {fabric} from "fabric";
+import { createSlice, current } from '@reduxjs/toolkit';
+import { fabric } from 'fabric';
 
 interface Action {
-	old: fabric.Object[],
-	new: fabric.Object[]
+	old: fabric.Object[];
+	new: fabric.Object[];
 }
 
 interface HistoryState {
-	past: Array<Action>,
-	future: Array<Action>,
+	past: Array<Action>;
+	future: Array<Action>;
 }
 
 interface CanvasState {
 	objectType: string;
-	activeObjects: fabric.Object[] & fabric.Textbox[],
-	history: HistoryState
+	activeObjects: fabric.Object[] & fabric.Textbox[];
+	history: HistoryState;
 }
 
 const initialState: CanvasState = {
@@ -22,9 +22,9 @@ const initialState: CanvasState = {
 	activeObjects: null,
 	history: {
 		past: [],
-		future: []
-	}
-}
+		future: [],
+	},
+};
 
 export const canvasSlice = createSlice({
 	name: 'canvas',
@@ -38,7 +38,10 @@ export const canvasSlice = createSlice({
 		},
 
 		setActiveObjects: (state, action) => {
-			state.activeObjects = action.payload
+			state.activeObjects = action.payload;
+		},
+		removeActiveObjects: (state) => {
+			state.activeObjects = null;
 		},
 
 		saveHistory: (state, action) => {
@@ -56,10 +59,18 @@ export const canvasSlice = createSlice({
 			state.history.past.push(present);
 
 			action.payload.callback(current(present));
-		}
-	}
+		},
+	},
 });
 
-export const {setObjectType, removeObjectType, setActiveObjects, saveHistory, undo, redo} = canvasSlice.actions;
+export const {
+	setObjectType,
+	removeObjectType,
+	setActiveObjects,
+	removeActiveObjects,
+	saveHistory,
+	undo,
+	redo,
+} = canvasSlice.actions;
 
 export default canvasSlice.reducer;

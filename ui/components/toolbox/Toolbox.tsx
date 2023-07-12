@@ -19,6 +19,7 @@ import { RootState } from '../../store/store';
 import ShapeTool from './ShapeTool';
 import ImageTool from './ImageTool';
 import TextTool from './TextTool';
+import PathTool from './PathTool';
 
 interface ToolboxProps {
 	selectedObjectType: string;
@@ -142,7 +143,9 @@ const Toolbox: React.FC<ToolboxProps> = ({
 		case 'textbox':
 			displayTool = <TextTool activeObjects={activeObjects} />;
 			break;
-
+		case 'path':
+			displayTool = <PathTool activeObjects={activeObjects} />
+			break;
 		default:
 			break;
 	}
