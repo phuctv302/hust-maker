@@ -46,26 +46,6 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 	const socket: Socket = useContext(SocketContext);
 	const dispatch = useAppDispatch();
 
-	const onResetPosition = () => {
-
-		const container = canvas.current.wrapperEl.parentNode;
-		const containerWidth = container.offsetWidth;
-		const containerHeight = container.offsetHeight;
-		const canvasWidth = canvas.current.width;
-		const canvasHeight = canvas.current.height;
-
-		// Calculate the position to center the canvas horizontally
-		const horizontalOffset = (containerWidth - canvasWidth) / 2;
-
-		// Calculate the position to center the canvas vertically
-		const verticalOffset = (containerHeight - canvasHeight) / 2;
-
-		// Set the canvas position
-		canvas.current.setZoom(1);
-		canvas.current.absolutePan(
-			new fabric.Point(horizontalOffset, verticalOffset)
-		);
-	};
 
 	// collaborative sync
 	useEffect(() => {
@@ -241,6 +221,8 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 		function onBeforeTransformObject(opt: fabric.IEvent): void {
 			console.log('[x] Before transforming object: ', opt.transform);
+			console.log(opt);
+
 			const _activeObjs = canvas.current.getActiveObjects();
 			const activeObjs = _activeObjs.map((el) => {
 				// calc actual left, top and angle
@@ -268,11 +250,13 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 				return newObj;
 			});
-			dispatch(setActiveObjects(activeObjs));
+			opt.transform.originals = activeObjs;
+			opt.originals = activeObjs;
+
 		}
 
 		function onModifyObjectHandler(opt: fabric.IEvent): void {
-			console.log('[x] Object modified: ', opt.target);
+			console.log('[x] Object modified: ', opt);
 			
 			let selectedObjs = canvas.current.getActiveObjects();
 			let updatedObjs = [];
@@ -304,16 +288,45 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			});
 
 			// save history to redux store
-			dispatch(saveHistory({
-				old: 'active_objects',
-				new: updatedObjs
-			}))
+			if (opt.transform){
+				dispatch(saveHistory({
+					old: opt.transform.originals,
+					new: updatedObjs
+				}))
+			}
 
 			socket.emit('edit-client', {
 				id: design.id,
 				data: updatedObjs,
 				cacheObjects: canvas.current.getObjects(),
 				thumbnail: canvas.current.toDataURL({withoutTransform: true})
+			});
+		}
+
+		function onChangeText(opt: fabric.IEvent){
+			const obj = opt.target as fabric.Textbox;
+
+			dispatch(saveHistory({
+				old: [{
+					id: obj.id,
+					text: obj._textBeforeEdit
+				}],
+				new: [{
+					id: obj.id,
+					text: obj.text
+				}]
+			}))
+		}
+
+		function onModifyObjectHistoryHandler(opt: any){
+			dispatch(saveHistory({
+				old: opt.originals,
+				new: opt.target
+			}));
+
+			console.log('[x] Saved to history: ', {
+				old: opt.originals,
+				new: opt.target
 			});
 		}
 
@@ -368,7 +381,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			var zoom = canvas.current.getZoom();
 			zoom *= 0.999 ** delta;
 			if (zoom > 5) zoom = 5;
-			if (zoom < 1) zoom = 1;
+			if (zoom < 0.5) zoom = 0.5;
 
 			canvas.current.zoomToPoint(
 				{ x: opt.e.offsetX, y: opt.e.offsetY },
@@ -415,11 +428,13 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		canvas.current.on('object:added', onAddNewObjectHandler);
 		canvas.current.on('object:moving', onMovingObjectHandler);
 		canvas.current.on('object:modified', onModifyObjectHandler);
+		canvas.current.on('object:modified:history', onModifyObjectHistoryHandler);
 		canvas.current.on('object:removed', onRemoveObjectHandler);
 		canvas.current.on('selection:updated', onSelectObjectHandler);
 		canvas.current.on('selection:created', onSelectObjectHandler);
 		canvas.current.on('selection:cleared', onDeselectObjectHandler);
 		canvas.current.on('before:transform', onBeforeTransformObject);
+		canvas.current.on('text:editing:exited', onChangeText);
 		
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
@@ -432,12 +447,14 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			canvas.current.off('object:added', onAddNewObjectHandler);
 			canvas.current.off('object:moving', onMovingObjectHandler);
 			canvas.current.off('object:modified', onModifyObjectHandler);
+			canvas.current.off('object:modified:history', onModifyObjectHistoryHandler);
 			canvas.current.off('object:removed', onRemoveObjectHandler);
 			canvas.current.off('selection:updated', onSelectObjectHandler);
 			canvas.current.off('selection:created', onSelectObjectHandler);
 			canvas.current.off('selection:cleared', onDeselectObjectHandler);
 			canvas.current.off('before:transform', onBeforeTransformObject);
-
+			canvas.current.off('text:editing:exited', onChangeText);
+			
 			canvas.current.off('mouse:wheel', zoomHandler);
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
 			canvas.current.off('mouse:move', dragHandler.bind(canvas.current));

@@ -1,55 +1,94 @@
-import React, {useState, useEffect, RefObject, useContext} from 'react';
+import React, { useState, useEffect, RefObject, useContext } from 'react';
 
-import Button from '@mui/material/Button';
-import ButtonGroup from '@mui/material/ButtonGroup';
+import { TextField, Button, ButtonGroup } from '@mui/material';
 
 import FabricCanvasContext from '../canvas/CanvasContext';
 
 interface TextSizeProps {
-	activeObjects: fabric.Textbox[]
+	activeObjects: fabric.Textbox[];
 }
 
-
-const TextSize:React.FC<TextSizeProps> = ({activeObjects}) => {
+const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 	const [fontSize, setFontSize] = useState<number>(activeObjects[0].fontSize);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
 	// handler function for FONT SIZE
 	const handleDecrement = () => {
-		if (fontSize === 1){
+		if (fontSize === 1) {
 			return;
 		}
 
-		setFontSize(fontSize => fontSize - 1);
-
-		activeObjects[0].set({
-			fontSize: fontSize + 1
+		const originals = activeObjects.map((el: fabric.Textbox) => {
+			return {
+				id: el.id,
+				fontSize: el.fontSize,
+			};
 		});
 
-		canvas.current.fire('object:modified');
+		setFontSize((fontSize) => fontSize - 1);
+
+		activeObjects[0].set({
+			fontSize: fontSize + 1,
+		});
+
+		canvas.current.fire('object:modified', { transform: { originals } });
 		canvas.current.requestRenderAll();
-	}
+	};
 
 	const handleIncrement = () => {
-		if (fontSize >= 40){
+		if (fontSize >= 40) {
 			return;
 		}
 
-		setFontSize(fontSize => fontSize + 1);
-
-		activeObjects[0].set({
-			fontSize: fontSize + 1
+		const originals = activeObjects.map((el: fabric.Textbox) => {
+			return {
+				id: el.id,
+				fontSize: el.fontSize,
+			};
 		});
 
-		canvas.current.fire('object:modified');
-		canvas.current.requestRenderAll();
-	}
+		setFontSize((fontSize) => fontSize + 1);
 
+		activeObjects[0].set({
+			fontSize: fontSize + 1,
+		});
+
+		canvas.current.fire('object:modified', { transform: { originals } });
+		canvas.current.requestRenderAll();
+	};
+
+	const handleEditFontSize = (
+		event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
+	) => {
+		let newFontSize = parseInt(event.target.value) as number;
+
+		if (newFontSize <= 1) {
+			newFontSize = 1;
+		}
+		if (newFontSize >= 40) {
+			newFontSize = 40;
+		}
+
+		const originals = activeObjects.map((el: fabric.Textbox) => {
+			return {
+				id: el.id,
+				fontSize: el.fontSize,
+			};
+		});
+
+		activeObjects[0].set({
+			fontSize: newFontSize,
+		});
+
+		setFontSize(newFontSize);
+		canvas.current.fire('object:modified', { transform: { originals } });
+		canvas.current.requestRenderAll();
+	};
 
 	// init displaying font size
 	useEffect(() => {
-		if (!activeObjects || fontSize === activeObjects[0].fontSize){
+		if (!activeObjects || fontSize === activeObjects[0].fontSize) {
 			return;
 		}
 
@@ -58,12 +97,46 @@ const TextSize:React.FC<TextSizeProps> = ({activeObjects}) => {
 
 	return (
 		<ButtonGroup size='small'>
-					<Button disabled={fontSize === 1} onClick={handleDecrement}>-</Button>
-					<Button disabled sx={{color: '#000 !important'}}>{fontSize}</Button>
-					<Button disabled={fontSize >= 40} onClick={handleIncrement}>+</Button>
-				</ButtonGroup>
-	)
-}
-
+			<Button disabled={fontSize === 1} onClick={handleDecrement}>
+				-
+			</Button>
+			<TextField
+				type='tel'
+				size='small'
+				sx={{
+					width: '60px',
+					fontSize: '10px',
+					textAlign: 'center',
+					'& input': {
+						textAlign: 'center',
+					},
+				}}
+				value={fontSize}
+				onBlur={handleEditFontSize}
+				onChange={(event) => {
+					if (!event.target.value) {
+						event.target.value = '0';
+					}
+					let newFontSize = parseInt(event.target.value);
+					if (newFontSize <= 0) {
+						newFontSize = 0;
+					}
+					if (newFontSize >= 40) {
+						newFontSize = 40;
+					}
+					setFontSize(newFontSize);
+				}}
+				onKeyDown={(event) => {
+					if (event.key === 'Enter') {
+						event.target.blur();
+					}
+				}}
+			/>
+			<Button disabled={fontSize >= 40} onClick={handleIncrement}>
+				+
+			</Button>
+		</ButtonGroup>
+	);
+};
 
 export default TextSize;

@@ -21,14 +21,31 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Slider from '@mui/material/Slider';
 import ColorPicker from '../colorpicker/ColorPicker';
+import CustomSlider from '../slider/CustomSlider';
 
 interface BorderPickerProps {
 	activeObjects: fabric.Object[];
 }
 
+let originalStates = [];
+function setOriginalStates(newStates: Array<any>) {
+	originalStates = newStates.map((el) => {
+		return {
+			id: el.id,
+			stroke: el.stroke,
+			strokeWidth: el.strokeWidth,
+			strokeDashArray: el.strokeDashArray,
+		};
+	});
+}
+
 const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
-	const [borderType, setBorderType] = useState<string | null>('none');
-	const [borderWeight, setBorderWeight] = useState<number | number[]>(0);
+	const [borderType, setBorderType] = useState<string | null>(
+		getBorderType(activeObjects)
+	);
+	const [borderWeight, setBorderWeight] = useState<number>(
+		activeObjects[0].strokeWidth
+	);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
@@ -37,13 +54,13 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 		newBorderType: string | null
 	) => {
 		if (newBorderType && newBorderType !== borderType) {
-			setBorderType(newBorderType);
+			setOriginalStates(activeObjects);
 
 			switch (newBorderType) {
 				case 'none':
 					activeObjects[0].set({
 						stroke: null,
-						strokeWidth: 0
+						strokeWidth: 0,
 					});
 
 					canvas.current.fire('object:modified');
@@ -81,24 +98,34 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 					canvas.current.requestRenderAll();
 					break;
 			}
+
+			setBorderType(newBorderType);
+
+			canvas.current.fire('object:modified:history', {
+				originals: originalStates,
+				target: [
+					{
+						id: activeObjects[0].id,
+						stroke: activeObjects[0].stroke,
+						strokeWidth: activeObjects[0].strokeWidth,
+						strokeDashArray: activeObjects[0].strokeDashArray,
+					},
+				],
+			});
 		}
 	};
 
-	const handleBorderWeightChange = (
-		event: Event,
-		newBorderWeight: number
-	) => {
-		setBorderWeight(newBorderWeight);
-
-		if (newBorderWeight === 0){
+	const handleBorderWeightChange = (newBorderWeight: number) => {
+		setOriginalStates(activeObjects);
+		if (newBorderWeight === 0) {
 			setBorderType('none');
+
 			activeObjects[0].set({
 				stroke: null,
-				strokeWidth: 0
+				strokeWidth: 0,
 			});
 
 			canvas.current.fire('object:modified');
-
 			canvas.current.requestRenderAll();
 		} else {
 			setBorderType(borderType === 'none' ? 'solid' : borderType);
@@ -111,11 +138,34 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 			});
 
 			canvas.current.fire('object:modified');
-
 			canvas.current.requestRenderAll();
 		}
-	}
+	};
 
+	const handleBorderWeightCommitted = (
+		originalValue: number,
+		newValue: number
+	) => {
+		const originals = originalStates.map((el) => {
+			el.strokeWidth = originalValue;
+			if (originalValue === 0) {
+				el.stroke = null;
+			}
+
+			return el;
+		});
+
+		canvas.current.fire('object:modified:history', {
+			originals,
+			target: [
+				{
+					id: activeObjects[0].id,
+					stroke: activeObjects[0].stroke,
+					strokeWidth: newValue,
+				},
+			],
+		});
+	};
 
 	// Initialize border state when selecting object
 	useEffect(() => {
@@ -135,7 +185,13 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 			</CDropdownToggle>
 
 			<CDropdownMenu>
-				<CDropdownItem style={{backgroundColor: 'transparent', color: '#000', cursor: 'unset'}}>
+				<CDropdownItem
+					style={{
+						backgroundColor: 'transparent',
+						color: '#000',
+						cursor: 'unset',
+					}}
+				>
 					<ToggleButtonGroup
 						size='small'
 						value={borderType}
@@ -170,26 +226,39 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 					</ToggleButtonGroup>
 				</CDropdownItem>
 
-				<CDropdownItem style={{backgroundColor: 'transparent', color: '#000', cursor: 'unset'}}>
-					<Box padding={10} title='Border weight'>
-						<div>Border weight</div>
-						<Slider
-							size='small'
-							defaultValue={activeObjects?.[0].strokeWidth || 0}
-							value={borderWeight}
-							aria-label='Small'
-							valueLabelDisplay='auto'
-							onChange={handleBorderWeightChange}
-						/>
-					</Box>
+				<CDropdownItem
+					style={{
+						backgroundColor: 'transparent',
+						color: '#000',
+						cursor: 'unset',
+					}}
+				>
+					<CustomSlider
+						title='Border weight'
+						value={borderWeight}
+						setValue={setBorderWeight}
+						handleOnChange={handleBorderWeightChange}
+						handleOnChangeCommitted={handleBorderWeightCommitted}
+						step={1}
+					/>
 				</CDropdownItem>
 
-				{borderWeight && (<CDropdownItem style={{backgroundColor: 'transparent', color: '#000', cursor: 'unset'}}>
-					<Box padding='0 10px' title='Border color'>
-						<ColorPicker activeObjects={activeObjects} objectKey='stroke'/>
-					</Box>
-				</CDropdownItem>)}
-				
+				{borderWeight && (
+					<CDropdownItem
+						style={{
+							backgroundColor: 'transparent',
+							color: '#000',
+							cursor: 'unset',
+						}}
+					>
+						<Box padding='0 10px' title='Border color'>
+							<ColorPicker
+								activeObjects={activeObjects}
+								objectKey='stroke'
+							/>
+						</Box>
+					</CDropdownItem>
+				)}
 			</CDropdownMenu>
 		</CDropdown>
 	);

@@ -1,6 +1,11 @@
 import React, { useState, RefObject, useContext, useEffect } from 'react';
 
-import { AlignCenterIcon, AlignLeftIcon, AlignJustifyIcon, AlignRightIcon } from './TextIcon';
+import {
+	AlignCenterIcon,
+	AlignLeftIcon,
+	AlignJustifyIcon,
+	AlignRightIcon,
+} from './TextIcon';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import FabricCanvasContext from '../canvas/CanvasContext';
@@ -12,36 +17,41 @@ interface TextStyleProps {
 const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 	const [textAlign, setTextAlign] = useState(activeObjects[0].textAlign);
 
-	
 	useEffect(() => {
-		if (!activeObjects && textAlign === activeObjects[0].textAlign){
+		if (!activeObjects && textAlign === activeObjects[0].textAlign) {
 			return;
 		}
 
 		setTextAlign(activeObjects[0].fontFamily);
-
 	}, [activeObjects]);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
 	const handleTextAlign = (event: React.MouseEvent, newAlign: string) => {
-		if (!newAlign){
+		if (!newAlign) {
 			return;
 		}
+
+		const originals = activeObjects.map((el) => {
+			return {
+				id: el.id,
+				textAlign: textAlign,
+			};
+		});
 
 		setTextAlign(newAlign);
 
 		activeObjects[0].set({
-			textAlign: newAlign
+			textAlign: newAlign,
 		});
-		
-		canvas.current.fire('object:modified');
+
+		canvas.current.fire('object:modified', { transform: { originals } });
 		canvas.current.requestRenderAll();
 	};
 
 	// init option display
 	useEffect(() => {
-		if (!activeObjects){
+		if (!activeObjects) {
 			return;
 		}
 

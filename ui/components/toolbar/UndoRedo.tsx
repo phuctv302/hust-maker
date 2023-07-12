@@ -61,6 +61,7 @@ const handleUndo = (present: Action, canvas: fabric.Canvas, socket: Socket, desi
 		present.old.forEach(oldObj => {
 			const curObj = canvas.getObjects().find(el => el.id === oldObj.id);
 			if (curObj){
+				console.log('set: ', oldObj);
 				curObj.set(oldObj);
 			}
 		});

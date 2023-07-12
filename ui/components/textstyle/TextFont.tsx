@@ -53,10 +53,17 @@ const TextFont: React.FC<TextFontProps> = ({ activeObjects }) => {
 		setFont(newFont);
 
 		loadAndUse(newFont, () => {
+			const originals = activeObjects.map((el: fabric.Textbox) => {
+				return {
+					id: el.id,
+					fontFamily: el.fontFamily
+				}
+			})
+
 			activeObjects[0].set({
 				fontFamily: newFont,
 			});
-			canvas.current.fire('object:modified');
+			canvas.current.fire('object:modified', {transform: {originals}});
 			canvas.current.renderAll();
 		});
 

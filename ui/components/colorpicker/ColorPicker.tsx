@@ -6,16 +6,22 @@ import { Gradient, Pattern } from 'fabric/fabric-impl';
 import FabricCanvasContext from '../canvas/CanvasContext';
 
 interface ColorPickerProps {
-	activeObjects: fabric.Object[],
-	objectKey: keyof fabric.Object
+	activeObjects: fabric.Object[];
+	objectKey: keyof fabric.Object;
 }
 
 let changeColor = true;
 let lastColor = '';
 
-const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects, objectKey}) => {
+const ColorPicker: React.FC<ColorPickerProps> = ({
+	activeObjects,
+	objectKey,
+}) => {
 	const [showPicker, setShowPicker] = useState(false);
-	const [color, setColor] = useState<string | Pattern | Gradient>(activeObjects[0][objectKey]);
+	const [color, setColor] = useState<string | Pattern | Gradient>(
+		activeObjects[0][objectKey]
+	);
+	const [originalColor, setOriginalColor] = useState<string | Pattern | Gradient>(activeObjects[0][objectKey]);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
@@ -28,29 +34,48 @@ const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects, objectKey}) => 
 	};
 
 	const handleChange: ColorChangeHandler = (newColor) => {
-
-		if (newColor.hex === color){
+		if (newColor.hex === color) {
 			return;
 		}
-		
+
 		setColor(newColor.hex);
 		lastColor = newColor.hex;
-		
-		if (changeColor && activeObjects){
+
+		if (changeColor && activeObjects) {
 			changeColor = false;
+			// canvas.current
 			activeObjects[0].set(objectKey, newColor.hex);
 			canvas.current.fire('object:modified');
 			canvas.current.requestRenderAll();
-
+			
 			setTimeout(() => {
 				changeColor = true;
-
+				
 				activeObjects[0].set(objectKey, newColor.hex);
 				canvas.current.fire('object:modified');
 				canvas.current.requestRenderAll();
 			}, 100);
 		}
 	};
+
+	const handleChangeComplete: ColorChangeHandler = (newColor, event) => {
+		if (newColor.hex === originalColor){
+			return;
+		}
+
+		canvas.current.fire('object:modified:history', {
+			originals: [{
+				id: activeObjects[0].id,
+				[objectKey]: originalColor
+			}],
+			target: [{
+				id: activeObjects[0].id,
+				[objectKey]: newColor.hex
+			}]
+		})
+
+		setOriginalColor(newColor.hex);
+	}
 
 	const styles = reactCSS({
 		default: {
@@ -90,7 +115,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({activeObjects, objectKey}) => 
 			{showPicker && (
 				<div style={styles.popover}>
 					<div style={styles.cover} onClick={handleClose} />
-					<SketchPicker color={color} onChange={handleChange} />
+					<SketchPicker color={color} onChange={handleChange} onChangeComplete={handleChangeComplete}/>
 				</div>
 			)}
 		</div>

@@ -42,13 +42,6 @@ export const canvasSlice = createSlice({
 		},
 
 		saveHistory: (state, action) => {
-			if (action.payload.old === 'active_objects'){
-				const active = current(state.activeObjects);
-				console.log(active);
-				
-
-				action.payload.old = active;
-			}
 			state.history.past.push(action.payload);
 			state.history.future = [];
 		},

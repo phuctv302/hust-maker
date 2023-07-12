@@ -1,4 +1,4 @@
-import React, { SetStateAction, useEffect } from 'react';
+import React, { SetStateAction, useEffect, useState } from 'react';
 
 import { Box, Flex } from 'theme-ui';
 import { Slider, TextField } from '@mui/material';
@@ -7,21 +7,29 @@ import type {SliderProps} from '@mui/material/Slider';
 interface CustomSliderProps extends SliderProps{
 	title: string;
 	handleOnChange: (newValue: number) => void;
-	inputField: boolean;
+	handleOnChangeCommitted?: (originalValue: number, newValue: number) => void;
+	inputField?: boolean;
 	value: number;
 	setValue: React.Dispatch<SetStateAction<number>>;
-	step: number
+	step?: number
 }
 
 const CustomSlider: React.FC<CustomSliderProps> = ({
 	title,
 	handleOnChange,
+	handleOnChangeCommitted,
 	inputField,
 	value,
 	setValue,
 	step,
 	...other
 }) => {
+	const [originalValue, setOriginalValue] = useState<number>();
+
+	useEffect(() => {
+		setOriginalValue(value);
+	}, []);
+
 	useEffect(() => {
 		handleOnChange(value);
 	}, [value]);
@@ -49,7 +57,6 @@ const CustomSlider: React.FC<CustomSliderProps> = ({
 									newValue = other.max
 								}
 
-								console.log('set value in text field', newValue);
 								setValue(newValue);
 							}
 						}
@@ -71,6 +78,20 @@ const CustomSlider: React.FC<CustomSliderProps> = ({
 					}
 					
 					setValue(newValue);
+				}}
+				onChangeCommitted={(event, newValue: number) => {
+					if (other.min && newValue < other.min){
+						newValue = other.min
+					}
+					if (other.max && newValue > other.max){
+						newValue = other.max
+					}
+
+					if (handleOnChangeCommitted){
+						handleOnChangeCommitted(originalValue, newValue);
+						setOriginalValue(newValue);
+					}
+
 				}}
 				step={step}
 				{...other}

@@ -14,11 +14,11 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 
 	// init displaying text styles
 	useEffect(() => {
-		if (!activeObjects){
+		if (!activeObjects) {
 			return;
 		}
 		const styles = getTextStyles(activeObjects);
-		if (compareArrays(styles, textStyles)){
+		if (compareArrays(styles, textStyles)) {
 			return;
 		}
 
@@ -27,10 +27,22 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
-	const handleTextStyle = (event: React.MouseEvent, newStyles: Array<string>) => {
+	const handleTextStyle = (
+		event: React.MouseEvent,
+		newStyles: Array<string>
+	) => {
+		const originals = activeObjects.map((el) => {
+			return {
+				id: el.id,
+				fontWeight: el.fontWeight,
+				fontStyle: el.fontStyle,
+				underline: el.underline,
+			};
+		});
+
 		setTextStyles(newStyles);
 
-		if (newStyles.includes('bold')){
+		if (newStyles.includes('bold')) {
 			activeObjects[0].set({
 				fontWeight: 'bold',
 			});
@@ -40,7 +52,7 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 			});
 		}
 
-		if (newStyles.includes('italic')){
+		if (newStyles.includes('italic')) {
 			activeObjects[0].set({
 				fontStyle: 'italic',
 			});
@@ -50,7 +62,7 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 			});
 		}
 
-		if (newStyles.includes('underline')){
+		if (newStyles.includes('underline')) {
 			activeObjects[0].set({
 				underline: true,
 			});
@@ -59,8 +71,8 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 				underline: false,
 			});
 		}
-		
-		canvas.current.fire('object:modified');
+
+		canvas.current.fire('object:modified', { transform: { originals } });
 		canvas.current.requestRenderAll();
 	};
 
@@ -84,16 +96,16 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 	);
 };
 
-function getTextStyles(activeObjects: fabric.Textbox[]): Array<string>{
+function getTextStyles(activeObjects: fabric.Textbox[]): Array<string> {
 	const styles = [];
 
-	if (activeObjects[0].underline){
+	if (activeObjects[0].underline) {
 		styles.push('underline');
 	}
-	if (activeObjects[0].fontStyle === 'italic'){
+	if (activeObjects[0].fontStyle === 'italic') {
 		styles.push('italic');
 	}
-	if (activeObjects[0].fontWeight === 'bold'){
+	if (activeObjects[0].fontWeight === 'bold') {
 		styles.push('bold');
 	}
 
@@ -104,9 +116,9 @@ function compareArrays(array1: string[], array2: string[]): boolean {
 	// Sort the arrays
 	const sortedArray1 = array1.slice().sort();
 	const sortedArray2 = array2.slice().sort();
-  
+
 	// Compare the sorted arrays
 	return JSON.stringify(sortedArray1) === JSON.stringify(sortedArray2);
-  }
+}
 
 export default TextStyle;
