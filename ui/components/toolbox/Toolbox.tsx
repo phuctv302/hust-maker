@@ -20,10 +20,11 @@ import ShapeTool from './ShapeTool';
 import ImageTool from './ImageTool';
 import TextTool from './TextTool';
 import PathTool from './PathTool';
+import GeneralTool from './generaltool/GeneralTool';
 
 interface ToolboxProps {
 	selectedObjectType: string;
-	activeObjects: fabric.Object[] & fabric.Textbox[];
+	activeObjects: fabric.Object[] & fabric.Textbox[] & fabric.Path[];
 }
 
 const Toolbox: React.FC<ToolboxProps> = ({
@@ -156,10 +157,13 @@ const Toolbox: React.FC<ToolboxProps> = ({
 			bg='#fff'
 			sx={{
 				alignItems: 'center',
-				justifyContent: 'space-around',
+				justifyContent: 'flex-start',
 				height: '50px',
+				columnGap: '10px'
 			}}
 		>
+			<GeneralTool activeObjects={activeObjects} />
+
 			<CDropdown autoClose='outside'>
 				<CDropdownToggle color='light'>Group</CDropdownToggle>
 

@@ -6,7 +6,13 @@ import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setObjectType, saveHistory, setActiveObjects, removeObjectType, removeActiveObjects } from './CanvasSlice';
+import {
+	setObjectType,
+	saveHistory,
+	setActiveObjects,
+	removeObjectType,
+	removeActiveObjects,
+} from './CanvasSlice';
 
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
@@ -46,7 +52,6 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 	const socket: Socket = useContext(SocketContext);
 	const dispatch = useAppDispatch();
 
-
 	// collaborative sync
 	useEffect(() => {
 		if (!socket) {
@@ -71,10 +76,12 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 					}
 				});
 
-				if (!existed){
+				if (!existed) {
 					fabric.util.enlivenObjects(
 						receiveObj,
-						(enlivenedObjects: fabric.Object[] & fabric.Textbox[]) => {
+						(
+							enlivenedObjects: fabric.Object[] & fabric.Textbox[]
+						) => {
 							enlivenedObjects.forEach((object) => {
 								object.toJSON = (function (toJSON) {
 									return function () {
@@ -94,12 +101,16 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 					);
 				}
 			} else {
-				const existingObj = objects.find((el) => el.id === receiveObj.id);
+				const existingObj = objects.find(
+					(el) => el.id === receiveObj.id
+				);
 				if (!existingObj && !receiveObj.removed) {
 					// create new object on sync
 					fabric.util.enlivenObjects(
 						[receiveObj],
-						(enlivenedObjects: fabric.Object[] & fabric.Textbox[]) => {
+						(
+							enlivenedObjects: fabric.Object[] & fabric.Textbox[]
+						) => {
 							enlivenedObjects.forEach((object) => {
 								object.toJSON = (function (toJSON) {
 									return function () {
@@ -149,7 +160,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			// obj.originX = 'center';
 			// obj.originY = 'center';
 
-			if (!obj.superType && obj.type === 'path'){
+			if (!obj.superType && obj.type === 'path') {
 				obj.superType = 'path';
 			}
 
@@ -161,23 +172,33 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 						return fabric.util.object.extend(toJSON.call(this), {
 							id: this.id,
 							superType: this.superType,
-							removed: this.removed
+							removed: this.removed,
 						});
 					};
 				})(obj.toJSON);
 
 				// save history to redux store
-				dispatch(saveHistory({
-					old: null,
-					new: [obj]
-				}));
+				dispatch(
+					saveHistory({
+						old: null,
+						new: [obj],
+					})
+				);
 
 				console.log('[x] Syncing to all client');
+				let zoom = canvas.current.getZoom();
+				if (zoom > 1) {
+					zoom = 1;
+				}
+				const transform = canvas.current.viewportTransform.slice();
+				canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+				const thumbnail = canvas.current.toDataURL();
+				canvas.current.viewportTransform = transform;
 				socket.emit('edit-client', {
 					id: design.id,
 					cacheObjects: canvas.current.getObjects(),
 					data: obj,
-					thumbnail: canvas.current.toDataURL({withoutTransform: true})
+					thumbnail,
 				});
 			}
 		}
@@ -205,7 +226,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			});
 			lastObjectPositions = positions;
 
-			if (emitObjectMoving){
+			if (emitObjectMoving) {
 				emitObjectMoving = false;
 				socket.emit('edit-client', {
 					id: design.id,
@@ -256,12 +277,11 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			});
 			opt.transform.originals = activeObjs;
 			opt.originals = activeObjs;
-
 		}
 
 		function onModifyObjectHandler(opt: fabric.IEvent): void {
 			console.log('[x] Object modified: ', opt);
-			
+
 			let selectedObjs = canvas.current.getActiveObjects();
 			let updatedObjs = [];
 			updatedObjs = selectedObjs.map((el) => {
@@ -292,45 +312,64 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			});
 
 			// save history to redux store
-			if (opt.transform){
-				dispatch(saveHistory({
-					old: opt.transform.originals,
-					new: updatedObjs
-				}))
+			if (opt.transform) {
+				dispatch(
+					saveHistory({
+						old: opt.transform.originals,
+						new: updatedObjs,
+					})
+				);
 			}
 
+			// sync to other clients
+			let zoom = canvas.current.getZoom();
+			if (zoom > 1) {
+				zoom = 1;
+			}
+			const transform = canvas.current.viewportTransform.slice();
+			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			const thumbnail = canvas.current.toDataURL();
+			canvas.current.viewportTransform = transform;
 			socket.emit('edit-client', {
 				id: design.id,
 				data: updatedObjs,
 				cacheObjects: canvas.current.getObjects(),
-				thumbnail: canvas.current.toDataURL({withoutTransform: true})
+				thumbnail,
 			});
 		}
 
-		function onChangeText(opt: fabric.IEvent){
+		function onChangeText(opt: fabric.IEvent) {
 			const obj = opt.target as fabric.Textbox;
 
-			dispatch(saveHistory({
-				old: [{
-					id: obj.id,
-					text: obj._textBeforeEdit
-				}],
-				new: [{
-					id: obj.id,
-					text: obj.text
-				}]
-			}))
+			dispatch(
+				saveHistory({
+					old: [
+						{
+							id: obj.id,
+							text: obj._textBeforeEdit,
+						},
+					],
+					new: [
+						{
+							id: obj.id,
+							text: obj.text,
+						},
+					],
+				})
+			);
 		}
 
-		function onModifyObjectHistoryHandler(opt: any){
-			dispatch(saveHistory({
-				old: opt.originals,
-				new: opt.target
-			}));
+		function onModifyObjectHistoryHandler(opt: any) {
+			dispatch(
+				saveHistory({
+					old: opt.originals,
+					new: opt.target,
+				})
+			);
 
 			console.log('[x] Saved to history: ', {
 				old: opt.originals,
-				new: opt.target
+				new: opt.target,
 			});
 		}
 
@@ -346,35 +385,45 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				return function () {
 					return fabric.util.object.extend(toJSON.call(this), {
 						id: this.id,
-						removed: this.removed
+						removed: this.removed,
 					});
 				};
 			})(obj.toJSON);
-			
+
 			// save history into redux
-			if (!obj.undo){
-				dispatch(saveHistory({
-					old: [obj],
-					new: null
-				}));
+			if (!obj.undo) {
+				dispatch(
+					saveHistory({
+						old: [obj],
+						new: null,
+					})
+				);
 			}
 
-			// sync
+			// sync to other clients
+			let zoom = canvas.current.getZoom();
+			if (zoom > 1) {
+				zoom = 1;
+			}
+			const transform = canvas.current.viewportTransform.slice();
+			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			const thumbnail = canvas.current.toDataURL();
+			canvas.current.viewportTransform = transform;
 			socket.emit('edit-client', {
 				id: design.id,
 				data: obj,
 				cacheObjects: canvas.current.getObjects(),
-				thumbnail: canvas.current.toDataURL()
+				thumbnail,
 			});
 			canvas.current.discardActiveObject();
 		}
 
-		function onSelectObjectHandler(opt: fabric.IEvent){
+		function onSelectObjectHandler(opt: fabric.IEvent) {
 			dispatch(setObjectType(opt.selected[0].superType));
 			dispatch(setActiveObjects(opt.selected));
 		}
 
-		function onDeselectObjectHandler(){
+		function onDeselectObjectHandler() {
 			dispatch(removeObjectType());
 			dispatch(removeActiveObjects());
 		}
@@ -432,33 +481,39 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		canvas.current.on('object:added', onAddNewObjectHandler);
 		canvas.current.on('object:moving', onMovingObjectHandler);
 		canvas.current.on('object:modified', onModifyObjectHandler);
-		canvas.current.on('object:modified:history', onModifyObjectHistoryHandler);
+		canvas.current.on(
+			'object:modified:history',
+			onModifyObjectHistoryHandler
+		);
 		canvas.current.on('object:removed', onRemoveObjectHandler);
 		canvas.current.on('selection:updated', onSelectObjectHandler);
 		canvas.current.on('selection:created', onSelectObjectHandler);
 		canvas.current.on('selection:cleared', onDeselectObjectHandler);
 		canvas.current.on('before:transform', onBeforeTransformObject);
 		canvas.current.on('text:editing:exited', onChangeText);
-		
+
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
 		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
-		
+
 		// canvas.current.renderAll();
 		return () => {
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:added', onAddNewObjectHandler);
 			canvas.current.off('object:moving', onMovingObjectHandler);
 			canvas.current.off('object:modified', onModifyObjectHandler);
-			canvas.current.off('object:modified:history', onModifyObjectHistoryHandler);
+			canvas.current.off(
+				'object:modified:history',
+				onModifyObjectHistoryHandler
+			);
 			canvas.current.off('object:removed', onRemoveObjectHandler);
 			canvas.current.off('selection:updated', onSelectObjectHandler);
 			canvas.current.off('selection:created', onSelectObjectHandler);
 			canvas.current.off('selection:cleared', onDeselectObjectHandler);
 			canvas.current.off('before:transform', onBeforeTransformObject);
 			canvas.current.off('text:editing:exited', onChangeText);
-			
+
 			canvas.current.off('mouse:wheel', zoomHandler);
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
 			canvas.current.off('mouse:move', dragHandler.bind(canvas.current));
@@ -482,7 +537,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 									toJSON.call(this),
 									{
 										id: this.id,
-										superType: this.superType
+										superType: this.superType,
 									}
 								);
 							};
@@ -566,11 +621,13 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		fabric.Object.prototype.cornerStrokeColor = '#666';
 		fabric.Object.prototype.transparentCorners = false;
 		fabric.Object.prototype.centeredRotation = true;
+		fabric.Object.prototype.strokeUniform = true;
+		fabric.Object.prototype.noScaleCache = false;
 		fabric.Path.prototype.originX = 'center';
 		fabric.Path.prototype.originY = 'center';
 		fabric.ActiveSelection.prototype.originX = 'center';
 		fabric.ActiveSelection.prototype.originY = 'center';
-		fabric.Textbox.prototype.fontFamily = 'Roboto'
+		fabric.Textbox.prototype.fontFamily = 'Roboto';
 
 		const originalControl = fabric.Object.prototype.controls.mtr;
 

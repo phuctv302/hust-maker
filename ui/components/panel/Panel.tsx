@@ -163,7 +163,7 @@ const Panel: React.FC = () => {
 	];
 
 	const onAddShape = (type: string) => {
-		const options = {
+		const options: fabric.Object = {
 			width: 100,
 			height: 100,
 			fill: '#878787',
@@ -172,8 +172,9 @@ const Panel: React.FC = () => {
 			originX: 'top',
 			originY: 'left',
 			stroke: null,
-			strokeWidth: 0,
-			superType: 'shape'
+			superType: 'shape',
+			strokeUniform: true,
+			noScaleCache: false
 		};
 		let shape: fabric.Object = null;
 		switch (type) {

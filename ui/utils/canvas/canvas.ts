@@ -19,8 +19,5 @@ class CanvasUtil {
 	}
 }
 
-class Handler {
-	
-}
 
 export default CanvasUtil;
