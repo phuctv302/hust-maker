@@ -3,13 +3,14 @@ import React, { useState, useEffect, RefObject, useContext } from 'react';
 import { TextField, Button, ButtonGroup } from '@mui/material';
 
 import FabricCanvasContext from '../canvas/CanvasContext';
+import { ActiveObjects } from '../canvas/CanvasSlice';
 
 interface TextSizeProps {
-	activeObjects: fabric.Textbox[];
+	activeObjects: ActiveObjects;
 }
 
 const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
-	const [fontSize, setFontSize] = useState<number>(activeObjects[0].fontSize);
+	const [fontSize, setFontSize] = useState<number>(getFirstTextboxObj(activeObjects.objects).fontSize);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
@@ -19,7 +20,7 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 			return;
 		}
 
-		const originals = activeObjects.map((el: fabric.Textbox) => {
+		const originals = activeObjects.objects.map((el: fabric.Textbox) => {
 			return {
 				id: el.id,
 				fontSize: el.fontSize,
@@ -28,8 +29,10 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 
 		setFontSize((fontSize) => fontSize - 1);
 
-		activeObjects[0].set({
-			fontSize: fontSize + 1,
+		activeObjects.objects.forEach((el: fabric.Textbox) => {
+			el.set({
+				fontSize: fontSize - 1,
+			});
 		});
 
 		canvas.current.fire('object:modified', { transform: { originals } });
@@ -41,7 +44,7 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 			return;
 		}
 
-		const originals = activeObjects.map((el: fabric.Textbox) => {
+		const originals = activeObjects.objects.map((el: fabric.Textbox) => {
 			return {
 				id: el.id,
 				fontSize: el.fontSize,
@@ -50,8 +53,10 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 
 		setFontSize((fontSize) => fontSize + 1);
 
-		activeObjects[0].set({
-			fontSize: fontSize + 1,
+		activeObjects.objects.forEach((el: fabric.Textbox) => {
+			el.set({
+				fontSize: fontSize + 1,
+			});
 		});
 
 		canvas.current.fire('object:modified', { transform: { originals } });
@@ -70,15 +75,17 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 			newFontSize = 40;
 		}
 
-		const originals = activeObjects.map((el: fabric.Textbox) => {
+		const originals = activeObjects.objects.map((el: fabric.Textbox) => {
 			return {
 				id: el.id,
 				fontSize: el.fontSize,
 			};
 		});
 
-		activeObjects[0].set({
-			fontSize: newFontSize,
+		activeObjects.objects.forEach((el: fabric.Textbox) => {
+			el.set({
+				fontSize: newFontSize,
+			});
 		});
 
 		setFontSize(newFontSize);
@@ -88,11 +95,11 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 
 	// init displaying font size
 	useEffect(() => {
-		if (!activeObjects || fontSize === activeObjects[0].fontSize) {
+		if (!activeObjects || fontSize === getFirstTextboxObj(activeObjects.objects).fontSize) {
 			return;
 		}
 
-		setFontSize(activeObjects[0].fontSize);
+		setFontSize(getFirstTextboxObj(activeObjects.objects).fontSize);
 	}, [activeObjects]);
 
 	return (
@@ -138,5 +145,9 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 		</ButtonGroup>
 	);
 };
+
+function getFirstTextboxObj(objects: fabric.Textbox[]): fabric.Textbox{
+	return objects.find(el => el.superType === 'textbox');
+}
 
 export default TextSize;

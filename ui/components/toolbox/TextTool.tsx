@@ -8,9 +8,10 @@ import TextSpacing from '../textstyle/TextSpacing';
 import TextFont from '../textstyle/TextFont';
 import TextSize from '../textstyle/TextSize';
 
+import { ActiveObjects } from '../canvas/CanvasSlice';
 
 interface TextToolProps {
-	activeObjects: fabric.Object[] & fabric.Textbox[]
+	activeObjects: ActiveObjects
 }
 
 const TextTool: React.FC<TextToolProps> = ({ activeObjects }) => {

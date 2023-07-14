@@ -8,21 +8,24 @@ import {
 } from './TextIcon';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+
 import FabricCanvasContext from '../canvas/CanvasContext';
+import { ActiveObjects } from '../canvas/CanvasSlice';
 
 interface TextStyleProps {
-	activeObjects: fabric.Textbox[];
+	activeObjects: ActiveObjects;
 }
 
 const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
-	const [textAlign, setTextAlign] = useState(activeObjects[0].textAlign);
+	const [textAlign, setTextAlign] = useState(getFirstTextboxObj(activeObjects.objects).textAlign);
 
+	// INIT DISPLAYING TEXT STYLE OPTIONS
 	useEffect(() => {
-		if (!activeObjects && textAlign === activeObjects[0].textAlign) {
+		if (!activeObjects && textAlign === getFirstTextboxObj(activeObjects.objects).textAlign) {
 			return;
 		}
 
-		setTextAlign(activeObjects[0].fontFamily);
+		setTextAlign(getFirstTextboxObj(activeObjects.objects).textAlign);
 	}, [activeObjects]);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
@@ -32,7 +35,7 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 			return;
 		}
 
-		const originals = activeObjects.map((el) => {
+		const originals = activeObjects.objects.map((el: fabric.Textbox) => {
 			return {
 				id: el.id,
 				textAlign: textAlign,
@@ -41,22 +44,16 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 
 		setTextAlign(newAlign);
 
-		activeObjects[0].set({
-			textAlign: newAlign,
-		});
+		activeObjects.objects.forEach((el: fabric.Textbox) => {
+			el.set({
+				textAlign: newAlign,
+			});
+		})
 
 		canvas.current.fire('object:modified', { transform: { originals } });
 		canvas.current.requestRenderAll();
 	};
 
-	// init option display
-	useEffect(() => {
-		if (!activeObjects) {
-			return;
-		}
-
-		setTextAlign(activeObjects[0].textAlign);
-	}, [activeObjects]);
 
 	return (
 		<ToggleButtonGroup
@@ -81,5 +78,10 @@ const TextStyle: React.FC<TextStyleProps> = ({ activeObjects }) => {
 		</ToggleButtonGroup>
 	);
 };
+
+// TODO: consider moving this to utils
+function getFirstTextboxObj(objects: fabric.Textbox[]): fabric.Textbox{
+	return objects.find(el => el.superType === 'textbox');
+}
 
 export default TextStyle;

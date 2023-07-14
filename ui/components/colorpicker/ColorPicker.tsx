@@ -5,8 +5,10 @@ import { Gradient, Pattern } from 'fabric/fabric-impl';
 
 import FabricCanvasContext from '../canvas/CanvasContext';
 
+import { ActiveObjects } from '../canvas/CanvasSlice';
+
 interface ColorPickerProps {
-	activeObjects: fabric.Object[];
+	activeObjects: ActiveObjects;
 	objectKey: keyof fabric.Object;
 }
 
@@ -19,11 +21,11 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 }) => {
 	const [showPicker, setShowPicker] = useState(false);
 	const [color, setColor] = useState<string | Pattern | Gradient>(
-		activeObjects[0][objectKey]
+		activeObjects.objects[0][objectKey]
 	);
 	const [originalColor, setOriginalColor] = useState<
 		string | Pattern | Gradient
-	>(activeObjects[0][objectKey]);
+	>(activeObjects.objects[0][objectKey]);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
@@ -43,17 +45,21 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 		setColor(newColor.hex);
 		lastColor = newColor.hex;
 
-		if (changeColor && activeObjects) {
+		if (changeColor && activeObjects.objects) {
 			changeColor = false;
 			// canvas.current
-			activeObjects[0].set(objectKey, newColor.hex);
+			activeObjects.objects.forEach(el => {
+				el.set(objectKey, newColor.hex);
+			});
 			canvas.current.fire('object:modified');
 			canvas.current.requestRenderAll();
 
 			setTimeout(() => {
 				changeColor = true;
 
-				activeObjects[0].set(objectKey, newColor.hex);
+				activeObjects.objects.forEach(el => {
+					el.set(objectKey, newColor.hex);
+				});
 				canvas.current.fire('object:modified');
 				canvas.current.requestRenderAll();
 			}, 100);
@@ -65,19 +71,23 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 			return;
 		}
 
-		canvas.current.fire('object:modified:history', {
-			originals: [
-				{
-					id: activeObjects[0].id,
-					[objectKey]: originalColor,
-				},
-			],
-			target: [
-				{
-					id: activeObjects[0].id,
-					[objectKey]: newColor.hex,
-				},
-			],
+		const originals = activeObjects.objects.map(el => {
+			return {
+				id: el.id,
+				[objectKey]: originalColor
+			}
+		});
+
+		const target = activeObjects.objects.map(el => {
+			return {
+				id: el.id,
+				[objectKey]: newColor
+			}
+		});
+
+		canvas.current.fire('history:updated', {
+			originals,
+			target,
 		});
 
 		setOriginalColor(newColor.hex);

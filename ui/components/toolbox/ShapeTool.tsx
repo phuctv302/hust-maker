@@ -7,13 +7,13 @@ import ColorPicker from '../colorpicker/ColorPicker';
 import { Gradient, Pattern } from 'fabric/fabric-impl';
 import BorderPicker from '../borderstyle/BorderPicker';
 
+import { ActiveObjects } from '../canvas/CanvasSlice';
+
 interface ShapeToolProps {
-	activeObjects: fabric.Object[]
+	activeObjects: ActiveObjects
 }
 
 const ShapeTool:React.FC<ShapeToolProps> = ({activeObjects}) => {
-	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
-
 	return (
 		<Flex sx={{ flex: 1, alignItems: 'center', justifyContent: 'space-evenly' }}>
 			<Box>

@@ -12,41 +12,47 @@ import { TextField, Slider } from '@mui/material';
 import CustomSlider from '../slider/CustomSlider';
 
 import FabricCanvasContext from '../canvas/CanvasContext';
+import { ActiveObjects } from '../canvas/CanvasSlice';
 
 interface TextSpacingProps {
-	activeObjects: fabric.Textbox[];
+	activeObjects: ActiveObjects;
 }
 
 let originalStates = [];
-function setOriginalStates(newStates: Array<any>){
-	originalStates = newStates.map(el => {
+function setOriginalStates(newStates: Array<any>) {
+	originalStates = newStates.map((el) => {
 		return {
 			id: el.id,
 			charSpacing: el.charSpacing,
-			lineHeight: el.lineHeight
-		}
-	})
+			lineHeight: el.lineHeight,
+		};
+	});
 }
 
 const TextSpacing: React.FC<TextSpacingProps> = ({ activeObjects }) => {
 	const [letterSpacing, setLetterSpacing] = useState(
-		activeObjects[0].charSpacing
+		getFirstTextboxObj(activeObjects.objects).charSpacing
 	);
-	const [lineSpacing, setLineSpacing] = useState(activeObjects[0].lineHeight);
+	const [lineSpacing, setLineSpacing] = useState(
+		getFirstTextboxObj(activeObjects.objects).lineHeight
+	);
 
+	// INIT DISPLAYING OPTION
 	useEffect(() => {
 		if (!activeObjects) {
 			return;
 		}
 
-		if (letterSpacing !== activeObjects[0].charSpacing) {
-			setLetterSpacing(activeObjects[0].charSpacing);
+		const firstTextboxObj = getFirstTextboxObj(activeObjects.objects);
+
+		if (letterSpacing !== firstTextboxObj.charSpacing) {
+			setLetterSpacing(firstTextboxObj.charSpacing);
 		}
 
-		if (lineSpacing !== activeObjects[0].lineHeight) {
-			setLineSpacing(activeObjects[0].lineHeight);
+		if (lineSpacing !== firstTextboxObj.lineHeight) {
+			setLineSpacing(firstTextboxObj.lineHeight);
 		}
-	}, activeObjects);
+	}, [activeObjects]);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
@@ -56,13 +62,17 @@ const TextSpacing: React.FC<TextSpacingProps> = ({ activeObjects }) => {
 			return;
 		}
 
-		if (newValue === activeObjects[0].charSpacing) {
+		if (
+			newValue === getFirstTextboxObj(activeObjects.objects).charSpacing
+		) {
 			return;
 		}
 
-		setOriginalStates(activeObjects);
+		setOriginalStates(activeObjects.objects);
 
-		activeObjects[0].set({ charSpacing: newValue });
+		activeObjects.objects.forEach((el: fabric.Textbox) => {
+			el.set({ charSpacing: newValue });
+		});
 
 		canvas.current.fire('object:modified');
 		canvas.current.requestRenderAll();
@@ -73,49 +83,65 @@ const TextSpacing: React.FC<TextSpacingProps> = ({ activeObjects }) => {
 			return;
 		}
 
-		if (newValue === activeObjects[0].lineHeight) {
+		if (newValue === getFirstTextboxObj(activeObjects.objects).lineHeight) {
 			return;
 		}
 
-		setOriginalStates(activeObjects);
+		setOriginalStates(activeObjects.objects);
 
-		activeObjects[0].set({ lineHeight: newValue });
+		activeObjects.objects.forEach((el: fabric.Textbox) => {
+			el.set({ lineHeight: newValue });
+		});
 
 		canvas.current.fire('object:modified');
 		canvas.current.requestRenderAll();
 	};
 
-	const handleLetterSpacingCommitted = (originalValue: number, newValue: number) => {
-		const originals = originalStates.map(el => {
+	const handleLetterSpacingCommitted = (
+		originalValue: number,
+		newValue: number
+	) => {
+		const originals = originalStates.map((el) => {
 			el.charSpacing = originalValue;
 
 			return el;
-		})
+		});
 
-		canvas.current.fire('object:modified:history', {
+		const target = activeObjects.objects.map((el: fabric.Textbox) => {
+			return {
+				id: el.id,
+				charSpacing: newValue,
+			};
+		});
+
+		canvas.current.fire('history:updated', {
 			originals,
-			target: [{
-				id: activeObjects[0].id,
-				charSpacing: newValue
-			}]
-		})
-	}
+			target,
+		});
+	};
 
-	const handleLineSpacingCommitted = (originalValue: number, newValue: number) => {
-		const originals = originalStates.map(el => {
+	const handleLineSpacingCommitted = (
+		originalValue: number,
+		newValue: number
+	) => {
+		const originals = originalStates.map((el) => {
 			el.lineHeight = originalValue;
 
 			return el;
-		})
+		});
 
-		canvas.current.fire('object:modified:history', {
+		const target = activeObjects.objects.map((el: fabric.Textbox) => {
+			return {
+				id: el.id,
+				lineHeight: newValue,
+			};
+		});
+
+		canvas.current.fire('history:updated', {
 			originals,
-			target: [{
-				id: activeObjects[0].id,
-				lineHeight: newValue
-			}]
-		})
-	}
+			target,
+		});
+	};
 
 	return (
 		<CDropdown autoClose='outside'>
@@ -167,5 +193,10 @@ const TextSpacing: React.FC<TextSpacingProps> = ({ activeObjects }) => {
 		</CDropdown>
 	);
 };
+
+// TODO: consider moving this to utils
+function getFirstTextboxObj(objects: fabric.Textbox[]): fabric.Textbox {
+	return objects.find((el) => el.superType === 'textbox');
+}
 
 export default TextSpacing;

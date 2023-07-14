@@ -9,12 +9,10 @@ import styled from '@emotion/styled';
 
 import FabricCanvasContext from '../canvas/CanvasContext';
 import { toast } from 'react-toastify';
+import { ActiveObjects } from '../canvas/CanvasSlice';
 
-const FontContainer = (font: string) => (
-	<div style={{fontFamily: font}}>{font}</div>
-);
 interface TextFontProps {
-	activeObjects: fabric.Object[] & fabric.Textbox[];
+	activeObjects: ActiveObjects;
 }
 
 const fonts = [
@@ -35,16 +33,17 @@ const fonts = [
 ];
 
 const TextFont: React.FC<TextFontProps> = ({ activeObjects }) => {
-	const [font, setFont] = useState(activeObjects[0].fontFamily);
+	const [font, setFont] = useState(
+		getFirstTextboxObject(activeObjects.objects).fontFamily
+	);
 
 	useEffect(() => {
-		if (!activeObjects && font === activeObjects[0].fontFamily){
+		if (!activeObjects && font === getFirstTextboxObject(activeObjects.objects).fontFamily) {
 			return;
 		}
 
-		setFont(activeObjects[0].fontFamily);
-
-	}, activeObjects);
+		setFont(getFirstTextboxObject(activeObjects.objects).fontFamily);
+	}, [activeObjects]);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
@@ -57,20 +56,24 @@ const TextFont: React.FC<TextFontProps> = ({ activeObjects }) => {
 		setFont(newFont);
 
 		loadAndUse(newFont, () => {
-			const originals = activeObjects.map((el: fabric.Textbox) => {
+			const originals = activeObjects.objects.map((el: fabric.Textbox) => {
 				return {
 					id: el.id,
-					fontFamily: el.fontFamily
-				}
+					fontFamily: el.fontFamily,
+				};
+			});
+
+			activeObjects.objects.forEach((el: fabric.Textbox) => {
+				el.set({
+					fontFamily: newFont,
+				});
 			})
 
-			activeObjects[0].set({
-				fontFamily: newFont,
+			canvas.current.fire('object:modified', {
+				transform: { originals },
 			});
-			canvas.current.fire('object:modified', {transform: {originals}});
 			canvas.current.renderAll();
 		});
-
 	};
 
 	return (
@@ -80,10 +83,10 @@ const TextFont: React.FC<TextFontProps> = ({ activeObjects }) => {
 				id='demo-select-small'
 				value={font}
 				onChange={handleChange}
-				sx={{fontFamily: font}}
+				sx={{ fontFamily: font }}
 			>
 				{fonts.map((el, index) => (
-					<MenuItem sx={{fontFamily: el}} key={index} value={el}>
+					<MenuItem sx={{ fontFamily: el }} key={index} value={el}>
 						{el}
 					</MenuItem>
 				))}
@@ -92,15 +95,23 @@ const TextFont: React.FC<TextFontProps> = ({ activeObjects }) => {
 	);
 };
 
-function loadAndUse(font:string, callback: () => void) {
+function loadAndUse(font: string, callback: () => void) {
 	const myFont = new FontFaceObserver(font);
-	myFont.load().then(function(){
-		// when font is loaded, use it
-		callback();
-	}).catch(function(e){
-		console.log(e);
-		toast.error('Error loading font: ' + font);
-	})
+	myFont
+		.load()
+		.then(function () {
+			// when font is loaded, use it
+			callback();
+		})
+		.catch(function (e) {
+			console.log(e);
+			toast.error('Error loading font: ' + font);
+		});
+}
+
+
+function getFirstTextboxObject(objects: fabric.Textbox[]): fabric.Textbox {
+	return objects.find(({superType}) => superType === 'textbox');
 }
 
 export default TextFont;

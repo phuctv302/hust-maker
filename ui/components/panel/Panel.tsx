@@ -174,6 +174,7 @@ const Panel: React.FC = () => {
 			stroke: null,
 			superType: 'shape',
 			strokeUniform: true,
+			strokeWidth: 0,
 			noScaleCache: false
 		};
 		let shape: fabric.Object = null;

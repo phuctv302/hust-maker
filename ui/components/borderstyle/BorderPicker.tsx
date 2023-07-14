@@ -23,13 +23,15 @@ import Slider from '@mui/material/Slider';
 import ColorPicker from '../colorpicker/ColorPicker';
 import CustomSlider from '../slider/CustomSlider';
 
+import { ActiveObjects } from '../canvas/CanvasSlice';
+
 interface BorderPickerProps {
-	activeObjects: fabric.Object[];
+	activeObjects: ActiveObjects;
 }
 
 let originalStates = [];
-function setOriginalStates(newStates: Array<any>) {
-	originalStates = newStates.map((el) => {
+function setOriginalStates(objects: Array<fabric.Object>) {
+	originalStates = objects.map((el) => {
 		return {
 			id: el.id,
 			stroke: el.stroke,
@@ -41,10 +43,11 @@ function setOriginalStates(newStates: Array<any>) {
 
 const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 	const [borderType, setBorderType] = useState<string | null>(
-		getBorderType(activeObjects)
+		getBorderType(activeObjects.objects)
 	);
 	const [borderWeight, setBorderWeight] = useState<number>(
-		activeObjects[0].strokeWidth
+		activeObjects.objects.find(({ superType }) => superType === 'shape')
+			.strokeWidth || 0
 	);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
@@ -54,45 +57,63 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 		newBorderType: string | null
 	) => {
 		if (newBorderType && newBorderType !== borderType) {
-			setOriginalStates(activeObjects);
+			setOriginalStates(activeObjects.objects);
 
 			switch (newBorderType) {
 				case 'none':
-					activeObjects[0].set({
-						stroke: null,
-						strokeWidth: 0,
+					activeObjects.objects.forEach((el) => {
+						el.set({
+							stroke: null,
+							strokeWidth: 0,
+						});
 					});
-					
+
+					if (activeObjects.group) {
+						activeObjects.group.addWithUpdate();
+					}
+					if (activeObjects.activeSelection) {
+						activeObjects.activeSelection.addWithUpdate();
+					}
+
 					canvas.current.fire('object:modified');
 					canvas.current.requestRenderAll();
 					break;
 				case 'solid':
-					activeObjects[0].set({
-						stroke: activeObjects[0].stroke
-							? activeObjects[0].stroke
-							: '#000',
-						strokeWidth: activeObjects[0].strokeWidth
-							? activeObjects[0].strokeWidth
-							: 1,
-						strokeDashArray: [],
+					activeObjects.objects.forEach((el) => {
+						el.set({
+							stroke: el.stroke ? el.stroke : '#000',
+							strokeWidth: el.strokeWidth ? el.strokeWidth : 1,
+							strokeDashArray: [],
+						});
 					});
 
-					canvas.current.fire('object:modified');
+					if (activeObjects.group) {
+						activeObjects.group.addWithUpdate();
+					}
+					if (activeObjects.activeSelection) {
+						activeObjects.activeSelection.addWithUpdate();
+					}
 
+					canvas.current.fire('object:modified');
 					canvas.current.requestRenderAll();
 					break;
 				default:
-					activeObjects[0].set({
-						stroke: activeObjects[0].stroke
-							? activeObjects[0].stroke
-							: '#000',
-						strokeWidth: activeObjects[0].strokeWidth
-							? activeObjects[0].strokeWidth
-							: 1,
-						strokeDashArray: newBorderType
-							.split(' ')
-							.map((el: any) => Number(el)),
+					activeObjects.objects.forEach((el) => {
+						el.set({
+							stroke: el.stroke ? el.stroke : '#000',
+							strokeWidth: el.strokeWidth ? el.strokeWidth : 1,
+							strokeDashArray: newBorderType
+								.split(' ')
+								.map((el: any) => Number(el)),
+						});
 					});
+
+					if (activeObjects.group) {
+						activeObjects.group.addWithUpdate();
+					}
+					if (activeObjects.activeSelection) {
+						activeObjects.activeSelection.addWithUpdate();
+					}
 
 					canvas.current.fire('object:modified');
 					canvas.current.requestRenderAll();
@@ -101,43 +122,60 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 
 			setBorderType(newBorderType);
 
-			canvas.current.fire('object:modified:history', {
+			const target = activeObjects.objects.map((el) => {
+				return {
+					id: el.id,
+					stroke: el.stroke,
+					strokeWidth: el.strokeWidth,
+					strokeDashArray: el.strokeDashArray,
+				};
+			});
+			canvas.current.fire('history:updated', {
 				originals: originalStates,
-				target: [
-					{
-						id: activeObjects[0].id,
-						stroke: activeObjects[0].stroke,
-						strokeWidth: activeObjects[0].strokeWidth,
-						strokeDashArray: activeObjects[0].strokeDashArray,
-					},
-				],
+				target,
 			});
 		}
 	};
 
 	const handleBorderWeightChange = (newBorderWeight: number) => {
-		setOriginalStates(activeObjects);
+		setOriginalStates(activeObjects.objects);
 
 		if (newBorderWeight === 0) {
 			setBorderType('none');
 
-			activeObjects[0].set({
-				stroke: null,
-				strokeWidth: 0,
+			activeObjects.objects.forEach((el) => {
+				el.set({
+					stroke: null,
+					strokeWidth: 0,
+				});
 			});
+
+			if (activeObjects.activeSelection) {
+				activeObjects.activeSelection.addWithUpdate();
+			}
+			if (activeObjects.group) {
+				activeObjects.group.addWithUpdate();
+			}
 
 			canvas.current.fire('object:modified');
 			canvas.current.requestRenderAll();
 		} else {
 			setBorderType(borderType === 'none' ? 'solid' : borderType);
 
-			activeObjects[0].set({
-				stroke: activeObjects[0].stroke
-					? activeObjects[0].stroke
-					: '#000',
-				strokeWidth: newBorderWeight,
+			activeObjects.objects.forEach((el) => {
+				el.set({
+					stroke: el.stroke ? el.stroke : '#000',
+					strokeWidth: newBorderWeight,
+				});
 			});
 
+			if (activeObjects.activeSelection) {
+				activeObjects.activeSelection.addWithUpdate();
+			}
+			if (activeObjects.group) {
+				activeObjects.group.addWithUpdate();
+			}
+			
 			canvas.current.fire('object:modified');
 			canvas.current.requestRenderAll();
 		}
@@ -156,27 +194,32 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 			return el;
 		});
 
-		canvas.current.fire('object:modified:history', {
+		const target = activeObjects.objects.map((el) => {
+			return {
+				id: el.id,
+				stroke: el.stroke,
+				strokeWidth: newValue,
+			};
+		});
+
+		canvas.current.fire('history:updated', {
 			originals,
-			target: [
-				{
-					id: activeObjects[0].id,
-					stroke: activeObjects[0].stroke,
-					strokeWidth: newValue,
-				},
-			],
+			target,
 		});
 	};
 
 	// Initialize border state when selecting object
 	useEffect(() => {
-		if (!activeObjects) {
+		if (!activeObjects.objects) {
 			return;
 		}
 
-		const curBorderType = getBorderType(activeObjects);
+		const curBorderType = getBorderType(activeObjects.objects);
 		setBorderType(curBorderType);
-		setBorderWeight(activeObjects[0].strokeWidth);
+		setBorderWeight(
+			activeObjects.objects.find(({ superType }) => superType === 'shape')
+				.strokeWidth || 0
+		);
 	}, [activeObjects]);
 
 	return (
@@ -266,19 +309,21 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 };
 
 function getBorderType(activeObjects: fabric.Object[]): string {
-	if (!activeObjects[0].stroke) {
+	const shapeObjects = activeObjects.filter((el) => el.superType === 'shape');
+
+	if (!shapeObjects[0].stroke) {
 		return 'none';
 	}
 
 	if (
-		Array.isArray(activeObjects[0].strokeDashArray) &&
-		activeObjects[0].strokeDashArray.length === 0
+		Array.isArray(shapeObjects[0].strokeDashArray) &&
+		shapeObjects[0].strokeDashArray.length === 0
 	) {
 		return 'solid';
 	}
 
-	return activeObjects[0].strokeDashArray
-		? activeObjects[0].strokeDashArray.join(' ')
+	return shapeObjects[0].strokeDashArray
+		? shapeObjects[0].strokeDashArray.join(' ')
 		: 'solid';
 }
 

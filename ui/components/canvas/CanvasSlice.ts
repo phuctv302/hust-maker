@@ -1,19 +1,30 @@
-import { createSlice, current } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 import { fabric } from 'fabric';
 
 interface Action {
+	actionType?: string,
 	old: fabric.Object[];
 	new: fabric.Object[];
 }
 
 interface HistoryState {
-	past: Array<Action>;
-	future: Array<Action>;
+	past: Action[];
+	future: Action[];
 }
+
+interface ActiveObjects {
+	activeSelection?: fabric.ActiveSelection;
+	objects: fabric.Object[] &
+		fabric.Textbox[] &
+		fabric.Path[] &
+		fabric.Image[];
+	group?: fabric.Group;
+}
+export type { ActiveObjects };
 
 interface CanvasState {
 	objectType: string;
-	activeObjects: fabric.Object[] & fabric.Textbox[];
+	activeObjects: ActiveObjects;
 	history: HistoryState;
 }
 
@@ -31,46 +42,71 @@ export const canvasSlice = createSlice({
 	initialState,
 	reducers: {
 		setObjectType: (state, action) => {
-			state.objectType = action.payload;
-		},
-		removeObjectType: (state) => {
-			state.objectType = null;
+			const { payload } = action;
+			state.objectType = payload;
 		},
 
 		setActiveObjects: (state, action) => {
-			state.activeObjects = action.payload;
+			const { payload } = action;
+			state.activeObjects = payload;
 		},
-		removeActiveObjects: (state) => {
+
+		removeActive: (state) => {
 			state.activeObjects = null;
+			state.objectType = null;
 		},
 
-		saveHistory: (state, action) => {
-			state.history.past.push(action.payload);
-			state.history.future = [];
-		},
-		undo: (state, action) => {
-			const present = state.history.past.pop();
-			state.history.future.push(present);
+		saveHistory: {
+			reducer: (state, action) => {
+				const { payload } = action;
 
-			action.payload.callback(current(present));
-		},
-		redo: (state, action) => {
-			const present = state.history.future.pop();
-			state.history.past.push(present);
+				if (!payload.actionType) {
+					payload.actionType = 'object';
+				}
 
-			action.payload.callback(current(present));
+				state.history.past.push(payload);
+				state.history.future = [];
+			},
+			prepare: (data: Action) => {
+				return { payload: data };
+			},
+		},
+
+		undo: {
+			reducer: (state, action) => {
+				const { callback } = action.payload;
+
+				const present =
+					state.history.past[state.history.past.length - 1];
+				state.history.future.push(present);
+				state.history.past.pop();
+
+				callback(present);
+			},
+			prepare: (data) => {
+				return { payload: data };
+			},
+		},
+		redo: {
+			reducer: (state, action) => {
+				const { callback } = action.payload;
+
+				const present =
+					state.history.future[state.history.future.length - 1];
+				state.history.past.push(present);
+				state.history.future.pop();
+
+				callback(present);
+			},
+			prepare: (data) => {
+				return { payload: data };
+			},
 		},
 	},
 });
 
-export const {
-	setObjectType,
-	removeObjectType,
-	setActiveObjects,
-	removeActiveObjects,
-	saveHistory,
-	undo,
-	redo,
-} = canvasSlice.actions;
+export const { setObjectType, setActiveObjects, removeActive, saveHistory, undo, redo } =
+	canvasSlice.actions;
+
 
 export default canvasSlice.reducer;

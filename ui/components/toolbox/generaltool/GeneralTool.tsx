@@ -5,8 +5,10 @@ import PositionTool from './PositionTool';
 import LayerTool from './LayerTool';
 import TransparencyTool from './TransparencyTool';
 
+import { ActiveObjects } from '../../canvas/CanvasSlice';
+
 interface GeneralToolProps {
-	activeObjects: fabric.Object[]
+	activeObjects: ActiveObjects
 }
 
 const GeneralTool: React.FC<GeneralToolProps> = ({activeObjects}) => {

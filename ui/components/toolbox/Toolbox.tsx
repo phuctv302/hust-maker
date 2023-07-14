@@ -15,6 +15,7 @@ import { Flex, Box } from 'theme-ui';
 import FabricCanvasContext from '../canvas/CanvasContext';
 import { useAppSelector } from '../../store/hooks';
 import { RootState } from '../../store/store';
+import { ActiveObjects } from '../canvas/CanvasSlice';
 
 import ShapeTool from './ShapeTool';
 import ImageTool from './ImageTool';
@@ -24,7 +25,7 @@ import GeneralTool from './generaltool/GeneralTool';
 
 interface ToolboxProps {
 	selectedObjectType: string;
-	activeObjects: fabric.Object[] & fabric.Textbox[] & fabric.Path[];
+	activeObjects: ActiveObjects;
 }
 
 const Toolbox: React.FC<ToolboxProps> = ({
@@ -33,17 +34,6 @@ const Toolbox: React.FC<ToolboxProps> = ({
 }) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
-	const onDelete = () => {
-		const objs = canvas.current.getActiveObjects();
-
-		objs.forEach((el) => {
-			canvas.current.remove(el);
-		});
-
-		// clear the selection
-		canvas.current.discardActiveObject();
-		canvas.current.requestRenderAll();
-	};
 	const onResetPosition = () => {
 		let zoom = canvas.current.getZoom();
 		if (zoom > 1){
@@ -128,7 +118,10 @@ const Toolbox: React.FC<ToolboxProps> = ({
 			return;
 		}
 
-		activeSelection.toActiveSelection();
+		const group = activeSelection.toActiveSelection();
+		if (group.id){
+			delete group.id;
+		}
 		canvas.current.requestRenderAll();
 	}
 

@@ -10,8 +10,8 @@ import {
 	setObjectType,
 	saveHistory,
 	setActiveObjects,
-	removeObjectType,
-	removeActiveObjects,
+	ActiveObjects,
+	removeActive,
 } from './CanvasSlice';
 
 import FabricCanvasContext from './CanvasContext';
@@ -21,22 +21,31 @@ interface CanvasProps {
 	design: any;
 }
 
-interface CanvasObject extends fabric.Object {
+interface CustomObject {
 	id: string;
-	src: string;
-	x1: number;
-	x2: number;
-	y1: number;
-	y2: number;
-	path: fabric.Point[];
-	value: string;
-	removed: boolean;
 	superType: string;
+	undo: boolean;
+	removed: boolean;
+}
+declare module 'fabric' {
+	namespace fabric {
+		interface Object extends CustomObject {}
+	}
 }
 
 interface dataProps {
 	id: string;
-	data: CanvasObject;
+	data: fabric.Object;
+}
+
+interface LayerProps {
+	id: string;
+	index: number;
+}
+
+interface DataLayerProps {
+	id: string;
+	data: LayerProps[];
 }
 
 interface CanvasRefProps {
@@ -62,7 +71,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		function onReceiveFromSocketServer(data: dataProps) {
 			console.log('Some clients are editing: ', data);
 
-			const objects = canvas.current.getObjects() as CanvasObject[];
+			const objects = canvas.current.getObjects();
 			const receiveObj = data.data;
 
 			if (Array.isArray(receiveObj)) {
@@ -139,10 +148,31 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 			canvas.current.renderAll();
 		}
+
+		function onUpdatedLayer(data: DataLayerProps) {
+			console.log('[x] New layer from other client: ', data.data);
+
+			const newLayer = data.data;
+
+			newLayer.forEach((layer) => {
+				const curObj = canvas.current
+					.getObjects()
+					.find((el) => el.id === layer.id);
+				if (curObj) {
+					canvas.current.moveTo(curObj, layer.index);
+				}
+			});
+
+			canvas.current.renderAll();
+		}
+
+		// listen event
 		socket.on('sendDataServer', onReceiveFromSocketServer);
+		socket.on('updated-layer', onUpdatedLayer);
 
 		return () => {
 			socket.off('sendDataServer', onReceiveFromSocketServer);
+			socket.off('updated-layer', onUpdatedLayer);
 		};
 	}, [socket]);
 
@@ -154,14 +184,19 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 		// for objects
 		function onAddNewObjectHandler(opt: fabric.IEvent<MouseEvent>): void {
-			console.log('[+] New object added');
+			console.log('[+] New object added', opt.target);
 
-			const obj = opt.target as CanvasObject;
-			// obj.originX = 'center';
-			// obj.originY = 'center';
+			const obj = opt.target;
+			console.log(JSON.parse(JSON.stringify(obj)));
 
 			if (!obj.superType && obj.type === 'path') {
 				obj.superType = 'path';
+			}
+
+			if (obj.id && obj.removed) {
+				// this mean users have ungroup
+				delete obj.removed;
+				delete obj.id;
 			}
 
 			if (!obj.id) {
@@ -172,16 +207,25 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 						return fabric.util.object.extend(toJSON.call(this), {
 							id: this.id,
 							superType: this.superType,
-							removed: this.removed,
 						});
 					};
 				})(obj.toJSON);
+
+				const matrix = obj.calcTransformMatrix();
+				let absolutePosition = fabric.util.qrDecompose(matrix);
+				absolutePosition.left = absolutePosition.translateX;
+				absolutePosition.top = absolutePosition.translateY;
 
 				// save history to redux store
 				dispatch(
 					saveHistory({
 						old: null,
-						new: [obj],
+						new: [
+							{
+								...obj.toObject(['id', 'superType']),
+								...absolutePosition,
+							},
+						],
 					})
 				);
 
@@ -197,7 +241,10 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				socket.emit('edit-client', {
 					id: design.id,
 					cacheObjects: canvas.current.getObjects(),
-					data: obj,
+					data: {
+						...obj.toObject(['id', 'superType']),
+						...absolutePosition,
+					},
 					thumbnail,
 				});
 			}
@@ -205,7 +252,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 		function onMovingObjectHandler(opt: fabric.IEvent): void {
 			const selectedObjs = canvas.current.getActiveObjects();
-			const positions = selectedObjs.map((el: CanvasObject) => {
+			const positions = selectedObjs.map((el: fabric.Object) => {
 				// calc actual left, top and angle
 				el.set({
 					originX: 'center',
@@ -359,20 +406,6 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			);
 		}
 
-		function onModifyObjectHistoryHandler(opt: any) {
-			dispatch(
-				saveHistory({
-					old: opt.originals,
-					new: opt.target,
-				})
-			);
-
-			console.log('[x] Saved to history: ', {
-				old: opt.originals,
-				new: opt.target,
-			});
-		}
-
 		function onRemoveObjectHandler(opt: fabric.IEvent): void {
 			console.log('[x] Object removed: ', opt.target);
 
@@ -419,13 +452,61 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		}
 
 		function onSelectObjectHandler(opt: fabric.IEvent) {
-			dispatch(setObjectType(opt.selected[0].superType));
-			dispatch(setActiveObjects(opt.selected));
+			// get selection type
+			let selectedType = '';
+			let selectedObject: ActiveObjects = {
+				group: null,
+				activeSelection: null,
+				objects: null,
+			};
+
+			const activeObject =
+				canvas.current.getActiveObject() as fabric.ActiveSelection &
+					fabric.Group &
+					fabric.Object;
+
+			if (
+				activeObject.type === 'group' ||
+				activeObject.type === 'activeSelection'
+			) {
+				// user choose group of multiple objects
+				let types = [];
+				const objects = activeObject.getObjects();
+				const activeTypes = objects.map(
+					(el) => el.superType || el.type
+				);
+				if (activeTypes.includes('path')) {
+					types.push('path');
+				}
+				if (activeTypes.includes('shape')) {
+					types.push('shape');
+				}
+				if (activeTypes.includes('textbox')) {
+					types.push('textbox');
+				}
+
+				selectedType = types.join(':');
+
+				selectedObject.objects = objects as fabric.Object[] &
+					fabric.Textbox[] &
+					fabric.Path[] &
+					fabric.Image[];
+				selectedObject[activeObject.type] = activeObject;
+			} else {
+				// user choose only one object
+				selectedType = activeObject.superType || activeObject.type;
+				selectedObject.objects = [activeObject];
+			}
+
+			dispatch(setObjectType(selectedType));
+			dispatch(setActiveObjects(selectedObject));
 		}
 
 		function onDeselectObjectHandler() {
-			dispatch(removeObjectType());
-			dispatch(removeActiveObjects());
+			// use setTimeout to handle side effect in redux reducers
+			setTimeout(() => {
+				dispatch(removeActive());
+			}, 200);
 		}
 
 		// for canvas
@@ -478,13 +559,59 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			this.selection = true;
 		}
 
+		// CUSTOM EVENT
+		function onModifyObjectHistoryHandler(opt: any) {
+			dispatch(
+				saveHistory({
+					old: opt.originals,
+					new: opt.target,
+				})
+			);
+
+			console.log('[x] Saved to history: ', {
+				old: opt.originals,
+				new: opt.target,
+			});
+		}
+
+		function onUpdateLayer(opt: any) {
+			console.log('[x] Update layer: ', opt.target);
+
+			const newLayer = opt.target as fabric.Object[];
+			const originals = opt.transform.originals as fabric.Object[];
+
+			// sync to other clients
+			let zoom = canvas.current.getZoom();
+			if (zoom > 1) {
+				zoom = 1;
+			}
+			const transform = canvas.current.viewportTransform.slice();
+			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			const thumbnail = canvas.current.toDataURL();
+			canvas.current.viewportTransform = transform;
+
+			// save to history
+			if (originals){
+				dispatch(
+					saveHistory({
+						actionType: 'layer',
+						old: originals,
+						new: newLayer,
+					})
+				);
+			}
+
+			socket.emit('update-layer', {
+				id: design.id,
+				data: newLayer,
+				cacheObjects: canvas.current.getObjects(),
+				thumbnail,
+			});
+		}
+
 		canvas.current.on('object:added', onAddNewObjectHandler);
 		canvas.current.on('object:moving', onMovingObjectHandler);
 		canvas.current.on('object:modified', onModifyObjectHandler);
-		canvas.current.on(
-			'object:modified:history',
-			onModifyObjectHistoryHandler
-		);
 		canvas.current.on('object:removed', onRemoveObjectHandler);
 		canvas.current.on('selection:updated', onSelectObjectHandler);
 		canvas.current.on('selection:created', onSelectObjectHandler);
@@ -497,16 +624,14 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
 		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
 
-		// canvas.current.renderAll();
+		canvas.current.on('history:updated', onModifyObjectHistoryHandler);
+		canvas.current.on('layer:updated', onUpdateLayer);
+
 		return () => {
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:added', onAddNewObjectHandler);
 			canvas.current.off('object:moving', onMovingObjectHandler);
 			canvas.current.off('object:modified', onModifyObjectHandler);
-			canvas.current.off(
-				'object:modified:history',
-				onModifyObjectHistoryHandler
-			);
 			canvas.current.off('object:removed', onRemoveObjectHandler);
 			canvas.current.off('selection:updated', onSelectObjectHandler);
 			canvas.current.off('selection:created', onSelectObjectHandler);
@@ -518,6 +643,12 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
 			canvas.current.off('mouse:move', dragHandler.bind(canvas.current));
 			canvas.current.off('mouse:up', releaseHandler.bind(canvas.current));
+
+			canvas.current.off(
+				'history:modified',
+				onModifyObjectHistoryHandler
+			);
+			canvas.current.off('layer:updated', onUpdateLayer);
 		};
 	}, [canvas.current]);
 
@@ -627,8 +758,25 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		fabric.Path.prototype.originY = 'center';
 		fabric.ActiveSelection.prototype.originX = 'center';
 		fabric.ActiveSelection.prototype.originY = 'center';
+		fabric.Group.prototype.originX = 'center';
+		fabric.Group.prototype.originY = 'center';
 		fabric.Textbox.prototype.fontFamily = 'Roboto';
+		// this code help to keep custom attributes when grouping, loading from JSON
+		fabric.Object.prototype.toObject = (function (toObject) {
+			return function (propertiesToInclude) {
+			  const objectData = toObject.call(this, propertiesToInclude);
+			  const customAttributes = {
+				id: this.id || '',
+				superType: this.superType || '',
+				removed: this.removed || '',
+				undo: this.undo || '',
+			  };
+		  
+			  return fabric.util.object.extend(objectData, customAttributes);
+			};
+		  })(fabric.Object.prototype.toObject);
 
+		// Custom rotation
 		const originalControl = fabric.Object.prototype.controls.mtr;
 
 		var rotateIcon =
@@ -738,6 +886,7 @@ const useFabricCanvas = () => {
 
 		canvas.current = new fabric.Canvas(element, {
 			backgroundColor: '#eee',
+			preserveObjectStacking: true,
 		});
 	}, []);
 

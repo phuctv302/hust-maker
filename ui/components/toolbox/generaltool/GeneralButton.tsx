@@ -29,9 +29,15 @@ const ButtonContainer = styled.button({
 	minHeight: '40px',
 	border: 'none',
 	transition: 'all 0.3s ease',
+	'&.disabled': {
+		color: '#666',
+		cursor: 'default'
+	}
 });
 
-interface ButtonProps extends React.HTMLAttributes<HTMLButtonElement> {}
+interface ButtonProps extends React.HTMLAttributes<HTMLButtonElement> {
+	disabled?: boolean
+}
 
 export const TopButton: React.FC<ButtonProps> = ({ ...props }) => {
 	return (
@@ -99,9 +105,9 @@ export const RightButton: React.FC<ButtonProps> = ({ ...props }) => {
 		</ButtonContainer>
 	);
 };
-export const ForwardButton: React.FC<ButtonProps> = ({ ...props }) => {
+export const ForwardButton: React.FC<ButtonProps> = ({ disabled,...props }) => {
 	return (
-		<ButtonContainer {...props}>
+		<ButtonContainer className={disabled ? 'disabled' : ''} {...props}>
 			<Flex sx={{columnGap: '10px', alignItems: 'center', justifyContent: 'flex-start'}}>
 				<ForwardIcon />
 
@@ -110,9 +116,9 @@ export const ForwardButton: React.FC<ButtonProps> = ({ ...props }) => {
 		</ButtonContainer>
 	);
 };
-export const BackwardButton: React.FC<ButtonProps> = ({ ...props }) => {
+export const BackwardButton: React.FC<ButtonProps> = ({ disabled, ...props }) => {
 	return (
-		<ButtonContainer {...props}>
+		<ButtonContainer  className={disabled ? 'disabled' : ''} {...props}>
 			<Flex sx={{columnGap: '10px', alignItems: 'center', justifyContent: 'flex-start'}}>
 				<BackwardIcon />
 
@@ -121,9 +127,9 @@ export const BackwardButton: React.FC<ButtonProps> = ({ ...props }) => {
 		</ButtonContainer>
 	);
 };
-export const ToFrontButton: React.FC<ButtonProps> = ({ ...props }) => {
+export const ToFrontButton: React.FC<ButtonProps> = ({ disabled,...props }) => {
 	return (
-		<ButtonContainer {...props}>
+		<ButtonContainer  className={disabled ? 'disabled' : ''} {...props}>
 			<Flex sx={{columnGap: '10px', alignItems: 'center', justifyContent: 'flex-start'}}>
 				<ToFrontIcon />
 
@@ -132,9 +138,9 @@ export const ToFrontButton: React.FC<ButtonProps> = ({ ...props }) => {
 		</ButtonContainer>
 	);
 };
-export const ToBackButton: React.FC<ButtonProps> = ({ ...props }) => {
+export const ToBackButton: React.FC<ButtonProps> = ({ disabled,...props }) => {
 	return (
-		<ButtonContainer {...props}>
+		<ButtonContainer  className={disabled ? 'disabled' : ''} {...props}>
 			<Flex sx={{columnGap: '10px', alignItems: 'center', justifyContent: 'flex-start'}}>
 				<ToBackIcon />
 
