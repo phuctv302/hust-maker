@@ -13,6 +13,7 @@ import {
 	BackwardIcon,
 	ToFrontIcon,
 	ToBackIcon,
+	MoreIcon,
 } from './GeneralIcon';
 
 const ButtonContainer = styled.button({
@@ -149,3 +150,13 @@ export const ToBackButton: React.FC<ButtonProps> = ({ disabled,...props }) => {
 		</ButtonContainer>
 	);
 };
+
+export const MoreButton: React.FC<ButtonProps> = ({...props}) => {
+	return (
+		<ButtonContainer {...props}>
+			<Flex sx={{alignItems:'center', justifyContent: 'center'}}>
+				<MoreIcon />
+			</Flex>
+		</ButtonContainer>
+	)
+}

@@ -15,12 +15,12 @@ interface ShapeToolProps {
 
 const ShapeTool:React.FC<ShapeToolProps> = ({activeObjects}) => {
 	return (
-		<Flex sx={{ flex: 1, alignItems: 'center', justifyContent: 'space-evenly' }}>
-			<Box>
-				<ColorPicker activeObjects={activeObjects} objectKey='fill'/>
+		<Flex sx={{ alignItems: 'center', justifyContent: 'space-evenly', columnGap: '10px' }}>
+			<Box title='Fill color'>
+				<ColorPicker activeObjects={activeObjects} objectKey='fill' forTypes={['shape', 'path']}/>
 			</Box>
 
-			<Box>
+			<Box title='Border style'>
 				<BorderPicker activeObjects={activeObjects} />
 			</Box>
 		</Flex>

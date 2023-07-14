@@ -145,7 +145,7 @@ const BorderPicker: React.FC<BorderPickerProps> = ({ activeObjects }) => {
 
 			activeObjects.objects.forEach((el) => {
 				el.set({
-					stroke: null,
+					stroke: el.stroke,
 					strokeWidth: 0,
 				});
 			});

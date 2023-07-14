@@ -68,6 +68,11 @@ const handleUndo = (
 	socket: Socket,
 	design: any
 ) => {
+	const activeObject = canvas.getActiveObject();
+	if (activeObject && activeObject.type === 'activeSelection'){
+		canvas.discardActiveObject();
+	}
+
 	switch (present.actionType) {
 		case 'layer':
 			const preLayer = present.old;
@@ -105,7 +110,7 @@ const handleUndo = (
 						canvas.remove(curObj);
 					}
 				});
-				canvas.requestRenderAll();
+				canvas.renderAll();
 			}
 
 			if (present.old && present.new) {
@@ -121,19 +126,28 @@ const handleUndo = (
 				});
 				canvas.renderAll();
 
+				// sync to other clients
+				let zoom = canvas.getZoom();
+				if (zoom > 1) {
+					zoom = 1;
+				}
+				const transform = canvas.viewportTransform.slice();
+				canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+				const thumbnail = canvas.toDataURL();
+				canvas.viewportTransform = transform;
 				socket.emit('edit-client', {
 					id: design.id,
 					cacheObjects: canvas.getObjects(),
 					data: present.old,
-					thumbnail: canvas.toDataURL({ withoutTransform: true }),
+					thumbnail: thumbnail,
 				});
 			}
 
 			if (!present.new) {
 				// add new object removed
 				const newObjs = present.old.map((el) => {
-					delete el.removed;
-					delete el.undo;
+					if(el.removed) delete el.removed;
+					if(el.undo) delete el.undo;
 
 					return el;
 				});
@@ -141,11 +155,20 @@ const handleUndo = (
 				canvas.add(...newObjs);
 				canvas.renderAll();
 
+				// sync to other clients
+				let zoom = canvas.getZoom();
+				if (zoom > 1) {
+					zoom = 1;
+				}
+				const transform = canvas.viewportTransform.slice();
+				canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+				const thumbnail = canvas.toDataURL();
+				canvas.viewportTransform = transform;
 				socket.emit('edit-client', {
 					id: design.id,
 					cacheObjects: canvas.getObjects(),
 					data: newObjs,
-					thumbnail: canvas.toDataURL({ withoutTransform: true }),
+					thumbnail: thumbnail,
 				});
 			}
 			break;
@@ -161,6 +184,13 @@ const handleRedo = (
 	socket: Socket,
 	design: any
 ) => {
+
+	// discard activeSelection to set the right position of object
+	const activeSelection = canvas.getActiveObject();
+	if (activeSelection && activeSelection.type === 'activeSelection'){
+		canvas.discardActiveObject();
+	}
+
 	switch (present.actionType) {
 		case 'layer':
 			const newLayer = present.new;
@@ -191,8 +221,8 @@ const handleRedo = (
 			if (!present.old) {
 				// add new object removed
 				const newObjs = present.new.map((el) => {
-					delete el.undo;
-					delete el.removed;
+					if (el.undo) delete el.undo;
+					if (el.removed) delete el.removed;
 
 					return el;
 				});
@@ -214,11 +244,20 @@ const handleRedo = (
 					'fabric'
 				);
 
+				// sync to other clients
+				let zoom = canvas.getZoom();
+				if (zoom > 1) {
+					zoom = 1;
+				}
+				const transform = canvas.viewportTransform.slice();
+				canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+				const thumbnail = canvas.toDataURL();
+				canvas.viewportTransform = transform;
 				socket.emit('edit-client', {
 					id: design.id,
 					cacheObjects: canvas.getObjects(),
 					data: newObjs,
-					thumbnail: canvas.toDataURL({ withoutTransform: true }),
+					thumbnail: thumbnail,
 				});
 			}
 
@@ -234,11 +273,21 @@ const handleRedo = (
 				});
 				canvas.renderAll();
 
+
+				// sync to other clients
+				let zoom = canvas.getZoom();
+				if (zoom > 1) {
+					zoom = 1;
+				}
+				const transform = canvas.viewportTransform.slice();
+				canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+				const thumbnail = canvas.toDataURL();
+				canvas.viewportTransform = transform;
 				socket.emit('edit-client', {
 					id: design.id,
 					cacheObjects: canvas.getObjects(),
 					data: present.new,
-					thumbnail: canvas.toDataURL({ withoutTransform: true }),
+					thumbnail: thumbnail,
 				});
 			}
 
@@ -256,6 +305,7 @@ const handleRedo = (
 		default:
 			break;
 	}
+
 };
 
 const mapDispatchToProps = (dispatch: AppDispatch) => {

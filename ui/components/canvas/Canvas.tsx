@@ -504,9 +504,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 		function onDeselectObjectHandler() {
 			// use setTimeout to handle side effect in redux reducers
-			setTimeout(() => {
 				dispatch(removeActive());
-			}, 200);
 		}
 
 		// for canvas

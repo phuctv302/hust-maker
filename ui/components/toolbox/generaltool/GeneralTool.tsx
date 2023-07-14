@@ -14,10 +14,12 @@ interface GeneralToolProps {
 const GeneralTool: React.FC<GeneralToolProps> = ({activeObjects}) => {
 	return (
 		<Flex
+			padding='0 11px'
 			sx={{
 				flex: 1,
 				alignItems: 'center',
 				justifyContent: 'space-evenly',
+				columnGap: '10px'
 			}}
 		>
 			<Box>

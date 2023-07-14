@@ -21,7 +21,8 @@ const TextTool: React.FC<TextToolProps> = ({ activeObjects }) => {
 			sx={{
 				flex: 1,
 				alignItems: 'center',
-				justifyContent: 'space-evenly',
+				justifyContent: 'flex-start',
+				columnGap: '10px'
 			}}
 		>
 
@@ -33,8 +34,8 @@ const TextTool: React.FC<TextToolProps> = ({ activeObjects }) => {
 				<TextSize activeObjects={activeObjects} />
 			</Box>
 
-			<Box>
-				<ColorPicker activeObjects={activeObjects} objectKey='fill' />
+			<Box title='Text color'>
+				<ColorPicker activeObjects={activeObjects} objectKey='fill' forTypes={['textbox']} />
 			</Box>
 
 			<Box>
