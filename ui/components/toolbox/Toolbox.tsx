@@ -83,17 +83,19 @@ const Toolbox: React.FC<ToolboxProps> = ({
 				},
 			}}
 		>
-			<Box>
-				<CDropdown autoClose='outside'>
-					<CDropdownToggle color='light'>
-						<MoreHorizIcon />
-					</CDropdownToggle>
+			{selectedObjectType && (
+				<Box>
+					<CDropdown autoClose='outside'>
+						<CDropdownToggle color='light'>
+							<MoreHorizIcon />
+						</CDropdownToggle>
 
-					<CDropdownMenu>
-						<GeneralTool activeObjects={activeObjects} />
-					</CDropdownMenu>
-				</CDropdown>
-			</Box>
+						<CDropdownMenu>
+							<GeneralTool activeObjects={activeObjects} />
+						</CDropdownMenu>
+					</CDropdown>
+				</Box>
+			)}
 
 			{displayTools &&
 				displayTools.map((tool, index) => {

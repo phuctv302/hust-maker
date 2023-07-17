@@ -16,9 +16,11 @@ import {
 
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
+import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
 
 interface CanvasProps {
 	design: any;
+	user: any;
 }
 
 interface CustomObject {
@@ -55,11 +57,23 @@ interface CanvasRefProps {
 let emitObjectMoving = true;
 let lastObjectPositions = {};
 
-const Canvas: React.FC<CanvasProps> = ({ design }) => {
+let emitCursor = true;
+let lastCursorPosition;
+
+const Canvas: React.FC<CanvasProps> = ({ design, user }) => {
 	const fabricRef = useFabricCanvas();
 	const canvas: CanvasRefProps = useContext(FabricCanvasContext);
 	const socket: Socket = useContext(SocketContext);
 	const dispatch = useAppDispatch();
+
+	// dispose canvas on unmount
+	// useEffect(() => {
+	// 	const canvasRef = canvas.current;
+
+	// 	return () => {
+	// 		canvasRef.dispose();
+	// 	}
+	// }, []);
 
 	// collaborative sync
 	useEffect(() => {
@@ -169,10 +183,18 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		// listen event
 		socket.on('sendDataServer', onReceiveFromSocketServer);
 		socket.on('updated-layer', onUpdatedLayer);
+		// socket.on("update-cursor-position", (cursorData) => {
+		// 	dispatch(updateCursorPosition(cursorData));
+		//   });
+		//   socket.on("user-disconnected", (disconnectedUserId) => {
+		// 	dispatch(removeCursorPosition(disconnectedUserId));
+		//   });
 
 		return () => {
 			socket.off('sendDataServer', onReceiveFromSocketServer);
 			socket.off('updated-layer', onUpdatedLayer);
+			// socket.off("cursor-position")
+			socket.off("user-disconnected")
 		};
 	}, [socket]);
 
@@ -504,7 +526,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 
 		function onDeselectObjectHandler() {
 			// use setTimeout to handle side effect in redux reducers
-				dispatch(removeActive());
+			dispatch(removeActive());
 		}
 
 		// for canvas
@@ -545,6 +567,30 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 				this.requestRenderAll();
 				this.lastPosX = e.clientX;
 				this.lastPosY = e.clientY;
+			}
+		}
+
+		const emitCursorPosition = (cursorData) => {
+			socket.emit("cursor-position", cursorData);
+		  };
+
+		// move cursor => sync
+		function onMouseMove(opt: fabric.IEvent<MouseEvent>){
+			const {clientX, clientY} = opt.e;
+
+			lastCursorPosition = {  id: design.id, x: clientX, y: clientY, userId: user.id, userName: user.name };
+			if (emitCursor) {
+			emitCursorPosition({ id: design.id, x: clientX, y: clientY, userId: user.id, userName: user.name });
+			emitCursor = false;
+			
+			console.log("sending-position");
+			
+			setTimeout(() => {
+				emitCursor = true;
+			
+					// this to make sure we send the latest position to other user
+				emitCursorPosition(lastCursorPosition);
+			}, 50);
 			}
 		}
 
@@ -589,7 +635,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			canvas.current.viewportTransform = transform;
 
 			// save to history
-			if (originals){
+			if (originals) {
 				dispatch(
 					saveHistory({
 						actionType: 'layer',
@@ -620,6 +666,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
+		canvas.current.on('mouse:move', onMouseMove);
 		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
 
 		canvas.current.on('history:updated', onModifyObjectHistoryHandler);
@@ -631,6 +678,7 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 			canvas.current.off('object:moving', onMovingObjectHandler);
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:removed', onRemoveObjectHandler);
+			canvas.current.off('mouse:move', onMouseMove);
 			canvas.current.off('selection:updated', onSelectObjectHandler);
 			canvas.current.off('selection:created', onSelectObjectHandler);
 			canvas.current.off('selection:cleared', onDeselectObjectHandler);
@@ -762,17 +810,17 @@ const Canvas: React.FC<CanvasProps> = ({ design }) => {
 		// this code help to keep custom attributes when grouping, loading from JSON
 		fabric.Object.prototype.toObject = (function (toObject) {
 			return function (propertiesToInclude) {
-			  const objectData = toObject.call(this, propertiesToInclude);
-			  const customAttributes = {
-				id: this.id || '',
-				superType: this.superType || '',
-				removed: this.removed || '',
-				undo: this.undo || '',
-			  };
-		  
-			  return fabric.util.object.extend(objectData, customAttributes);
+				const objectData = toObject.call(this, propertiesToInclude);
+				const customAttributes = {
+					id: this.id || '',
+					superType: this.superType || '',
+					removed: this.removed || '',
+					undo: this.undo || '',
+				};
+
+				return fabric.util.object.extend(objectData, customAttributes);
 			};
-		  })(fabric.Object.prototype.toObject);
+		})(fabric.Object.prototype.toObject);
 
 		// Custom rotation
 		const originalControl = fabric.Object.prototype.controls.mtr;
@@ -886,6 +934,7 @@ const useFabricCanvas = () => {
 			backgroundColor: '#eee',
 			preserveObjectStacking: true,
 		});
+
 	}, []);
 
 	return fabricRef;

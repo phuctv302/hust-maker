@@ -25,6 +25,7 @@ import { Flex } from 'theme-ui';
 
 import { Provider } from 'react-redux';
 import store from '../../store/store';
+import CursorOverlay from '../../components/cursor/CursorOverlay';
 
 const { Content, Sider, Footer } = Layout;
 
@@ -186,7 +187,9 @@ const Design: React.FC = () => {
 											position: 'relative',
 										}}
 									>
-										<Canvas design={design} />
+										<Canvas user={user} design={design} />
+										
+										<CursorOverlay />
 									</Content>
 
 									<Footer style={{ background: '#fff' }}>
