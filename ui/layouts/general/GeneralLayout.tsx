@@ -20,14 +20,13 @@ import { Flex, Box } from 'theme-ui';
 // custom
 import CustomSider from '../../components/sider/CustomSider';
 import CustomMenu from '../../components/menu/CustomMenu';
-import {MenuItem, getMenuItem} from '../../components/menu/CustomMenu';
+import { MenuItem, getMenuItem } from '../../components/menu/CustomMenu';
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
 
-
 interface GeneralLayoutProps {
-	children: React.ReactNode
+	children: React.ReactNode;
 }
 
 // MENU
@@ -36,7 +35,6 @@ const items: MenuItem[] = [
 	getMenuItem('Projects', '/projects', <ProjectOutlined />),
 	getMenuItem('Templates', '/template', <AntDesignOutlined />),
 ];
-
 
 // HEADER
 export function Logo() {
@@ -81,18 +79,16 @@ export function HeaderAction() {
 }
 
 export function HeaderIcon() {
-
 	return (
-		<Flex sx={{alignItems: 'center', justifyContent: 'center'}}>
+		<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
 			<Box>
 				<NotificationsIcon />
 			</Box>
 		</Flex>
-	)
+	);
 }
 
-
-const GeneralLayout:React.FC<GeneralLayoutProps> = ({children}) => {
+const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 	const {
 		token: { colorBgContainer },
 	} = theme.useToken();
@@ -164,7 +160,7 @@ const GeneralLayout:React.FC<GeneralLayoutProps> = ({children}) => {
 					</Flex>
 				</Flex>
 			</Header>
-			
+
 			<Layout>
 				<CustomSider
 					collapsible
@@ -175,7 +171,9 @@ const GeneralLayout:React.FC<GeneralLayoutProps> = ({children}) => {
 						padding='8px 10px 15px'
 						sx={{
 							alignItems: 'center',
-							justifyContent: `${collapsed ? 'center': 'flex-start'}`,
+							justifyContent: `${
+								collapsed ? 'center' : 'flex-start'
+							}`,
 						}}
 					>
 						<Box
@@ -220,7 +218,11 @@ const GeneralLayout:React.FC<GeneralLayoutProps> = ({children}) => {
 					/>
 				</CustomSider>
 				<Layout
-					style={{ overflow: 'auto', background: colorBgContainer }}
+					style={{
+						overflow: 'auto',
+						background: colorBgContainer,
+						scrollbarGutter: 'stable',
+					}}
 				>
 					<Content
 						style={{
@@ -235,7 +237,6 @@ const GeneralLayout:React.FC<GeneralLayoutProps> = ({children}) => {
 			</Layout>
 		</Layout>
 	);
-}
-
+};
 
 export default GeneralLayout;

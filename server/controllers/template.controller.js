@@ -6,6 +6,7 @@ const handlerFactory = require('./handler.factory');
 
 const catchAsync = require('../utils/catch.async');
 const AppError = require('../utils/app.error');
+const APIFeatures = require('../utils/api.features');
 
 exports.createTemplate = catchAsync(async(req, res, next) => {
 	const {thumbnail} = req.body;
@@ -54,5 +55,24 @@ exports.updateTemplate = catchAsync(async(req, res, next) => {
 		}
 	})
 });
+
+exports.getMines  = catchAsync(async (req, res, next) => {
+	const features = new APIFeatures(Template.find({user: req.user.id}), req.query)
+			.filter()
+			.sort()
+			.limitFields()
+			.paginate();
+
+		const myTemplates = await features.query;
+		const total = await Template.count({user: req.user.id});
+
+		// SEND RESPONSE
+		res.status(200).json({
+			status: 'success',
+			result: myTemplates.length,
+			total,
+			data: myTemplates
+		});
+})
 
 exports.getAllTemplates = handlerFactory.getAll(Template);

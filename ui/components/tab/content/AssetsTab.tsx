@@ -13,31 +13,21 @@ import { SettingOutlined, EyeOutlined } from '@ant-design/icons';
 import { TabContentProps } from './TabContentProps';
 import AppEmpty from '../../empty/AppEmpty';
 import CustomPagination from '../../pagination/CustomPagination';
+import { Pagination } from 'antd';
 
 dayjs.extend(relativeTome);
 
-const AssetsTab: React.FC<TabContentProps> = ({ filterBy, filterValue }) => {
+const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [assets, setAssets] = useState([]);
 	const [total, setTotal] = useState(0);
 	const [page, setPage] = useState<number>(1);
-
-	const router = useRouter();
-	const [cookies] = useCookies(['jwt']);
-
-	useEffect(() => {
-		if (!router.isReady || page === parseInt(router.query.page as string) || 1) {
-			return;
-		}
-
-
-		setPage(parseInt(router.query.page as string) || 1);
-	}, [router.isReady]);
-
 	const [loading, setLoading] = useState(false);
+
+	const [cookies] = useCookies(['jwt']);
 
 	const fetchData = async (curPage?: number) => {
 		setLoading(true);
-		const response = await getData(filterBy, filterValue, {
+		const response = await getData(filters, {
 			page: curPage || page,
 			cookies,
 		});
@@ -45,9 +35,16 @@ const AssetsTab: React.FC<TabContentProps> = ({ filterBy, filterValue }) => {
 		setTotal(response.total);
 		setLoading(false);
 	};
+
+	// fetch right data when tab is changed
 	useEffect(() => {
+		if (tabKey !== '2'){
+			return;
+		}
+		
 		fetchData(1);
-	}, [filterBy, filterValue]);
+		setPage(1);
+	}, [filters]);
 
 
 	let Assets: React.ReactNode;
@@ -83,10 +80,11 @@ const AssetsTab: React.FC<TabContentProps> = ({ filterBy, filterValue }) => {
 				</Grid>
 
 				<Box>
-					<CustomPagination
+					<Pagination
+						current={page}
 						total={total}
-						pageSize={6}
-						onChangePage={(page, size) => {
+						pageSize={2}
+						onChange={(page, size) => {
 							setPage(page);
 							fetchData(page);
 						}}
@@ -98,26 +96,34 @@ const AssetsTab: React.FC<TabContentProps> = ({ filterBy, filterValue }) => {
 
 	return <>{loading ? <div>Loading data</div> : Assets}</>;
 };
-
-async function getData(filterBy: string, filterValue: string, options: any) {
+async function getData(filters: any, options: any) {
 	try {
-		let url: string =
-			'http://127.0.0.1:4354/api/v1/imageassets?sort=-createdAt';
+		const baseURL = 'http://127.0.0.1:4354/api/v1';
+		let apiPath = '/imageassets';
 
-		if (filterBy === 'assets_sort') {
-			if (filterValue === 'last_created') {
-				url = 'http://127.0.0.1:4354/api/v1/imageassets?sort=-createdAt';
-			}
-			if (filterValue === 'first_created') {
-				url = 'http://127.0.0.1:4354/api/v1/imageassets?sort=createdAt';
-			}
-			if (filterValue === 'last_updated') {
-				url = 'http://127.0.0.1:4354/api/v1/imageassets?sort=-updatedAt';
-			}
+		if (filters.template_type === 'mines'){
+			apiPath = '/imageassets/mines'
+		}
+		if (filters.template_type === 'shared'){
+			apiPath = '/imageassets/shared';
 		}
 
+		if (filters.sort === 'last_created'){
+			apiPath += '?sort=-createdAt'
+		}
+
+		if (filters.sort === 'last_updated'){
+			apiPath += '?sort=-updatedAt'
+		}
+
+		if (filters.sort === 'first_created'){
+			apiPath += '?sort=createdAt'
+		}
+
+		const url = baseURL + apiPath;
+
 		const res = await axios.get(url, {
-			params: { page: options.page, limit: 6 },
+			params: { page: options.page, limit: 2 },
 			headers: {
 				Authorization: `Bearer ${options.cookies.jwt}`,
 			},

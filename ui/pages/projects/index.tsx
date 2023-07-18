@@ -18,28 +18,20 @@ import DesignsTab from '../../components/tab/content/DesignsTab';
 import AssetsTab from '../../components/tab/content/AssetsTab';
 import TemplatesTab from '../../components/tab/content/TemplatesTab';
 import { TabItem } from '../../components/tab/Tab';
+import Filters from '../../components/filter/Filters';
 
 const { Title } = Typography;
 
 const Projects: React.FC = () => {
-	const [filterBy, setFilterBy] = useState<string>();
-	const [filterValue, setFilterValue] = useState<string>();
+	const [filters, setFilters] = useState<any>({});
 	const [tabKey, setTabKey] = useState<string>('1');
 
-	const router = useRouter();
-
-	const onChangeFilter = (filterType: string, value: string) => {
-		if (filterType !== filterBy) {
-			setFilterBy(filterType);
-		}
-
-		if (filterValue !== value) {
-			setFilterValue(value);
-		}
+	const handleFiltersChange = (filters: any) => {
+		setFilters(filters);
 	};
 
 	// tabs
-	const tabItemProps = { filterBy, filterValue };
+	const tabItemProps = { filters, tabKey };
 	const tabItems: TabItem[] = [
 		{
 			label: 'Designs',
@@ -85,52 +77,14 @@ const Projects: React.FC = () => {
 					</Box>
 				</Flex>
 
-				<Box>
-					<Flex
-						padding='20px 0'
-						sx={{
-							alignItems: 'center',
-							justifyContent: 'space-between',
-						}}
-					>
-						<Flex
-							sx={{
-								alignItems: 'center',
-								justifyContent: 'flex-start',
-								columnGap: 20,
-							}}
-						>
-							<Filter
-								label='Type'
-								prefixIcon={<FilterAltIcon />}
-								filterType='type'
-								onChangeFilter={onChangeFilter}
-								disabled={tabKey === '2'}
-							/>
-							<Filter
-								label='Category'
-								prefixIcon={<CategoryIcon />}
-								filterType='category'
-								onChangeFilter={onChangeFilter}
-								disabled={tabKey === '2' || tabKey === '3'}
-							/>
-						</Flex>
-
-						<Box>
-							<Filter
-								label='Sort by'
-								prefixIcon={<ImportExportIcon />}
-								filterType='sort'
-								onChangeFilter={onChangeFilter}
-							/>
-						</Box>
-					</Flex>
+				<Box padding='20px 0'>
+					<Filters onChange={handleFiltersChange} tabKey={tabKey} />
 				</Box>
 
 				<Tabs
 					onChange={(activeKey) => {
 						setTabKey(activeKey);
-						router.push({ pathname: router.pathname, query: {} });
+						setFilters({});
 					}}
 					defaultActiveKey='1'
 					centered

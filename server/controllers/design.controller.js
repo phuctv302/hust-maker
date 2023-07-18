@@ -5,6 +5,26 @@ const Product = require('../models/product.model');
 const AppError = require('../utils/app.error');
 const catchAsync = require('../utils/catch.async');
 const factory = require('./handler.factory');
+const APIFeatures = require('../utils/api.features');
+
+exports.getMyDesigns = catchAsync(async(req, res, next) => {
+	const features = new APIFeatures(Design.find({user: req.user.id}), req.query)
+			.filter()
+			.sort()
+			.limitFields()
+			.paginate();
+
+		const myDesigns = await features.query;
+		const total = await Design.count({user: req.user.id});
+
+		// SEND RESPONSE
+		res.status(200).json({
+			status: 'success',
+			result: myDesigns.length,
+			total,
+			data: myDesigns
+		});
+})
 
 exports.createDesign = catchAsync(async (req, res, next) => {
 	const {productId} = req.body;

@@ -9,15 +9,17 @@ const designSchema = new mongoose.Schema(
 			required: [true, 'Please provide your name!'],
 			trim: true,
 		},
+		user: {
+			type: mongoose.Schema.ObjectId,
+			ref: 'User',
+			required: true
+		},
 		product: Object,
 		elements: {
 			type: [Object],
 			default: []
 		},
-		previews: {
-			type: [Object],
-			default: []
-		},
+		
 		thumbnail: String,
 	},
 	{

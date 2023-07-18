@@ -1,4 +1,4 @@
 export type TabContentProps = {
-	filterBy: string;
-	filterValue: string;
+	filters: any;
+	tabKey?: string;
 }

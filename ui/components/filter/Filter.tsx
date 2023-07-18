@@ -6,6 +6,7 @@ import Select, { SelectChangeEvent, SelectProps } from '@mui/material/Select';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem, { MenuItemProps } from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
+import { toast } from 'react-toastify';
 
 type MenuItemType = MenuItemProps & {
 	label: string;
@@ -15,31 +16,38 @@ type MenuItemType = MenuItemProps & {
 type FilterProps = SelectProps & {
 	prefixIcon?: React.ReactNode;
 	label: string;
-	filterType: string;
-	onChangeFilter: (filterType: string, value: string) => void;
-	disabled?: boolean
+	filterKey: string;
+	disabled?: boolean;
+	onChange: (filter: any) => void;
+	tabKey?: string;
 };
 
-const Filter: React.FC<FilterProps> = ({ prefixIcon, label, filterType, onChangeFilter, disabled=false }) => {
-	const router = useRouter();
-	const handleChange = (event: SelectChangeEvent) => {
-		setValue(event.target.value as string);
-		router.push({pathname: router.pathname, query: {}});
-
-		onChangeFilter(event.target.name, event.target.value);
-	};
-
-
+const Filter: React.FC<FilterProps> = ({
+	prefixIcon,
+	label,
+	filterKey,
+	disabled,
+	onChange,
+	tabKey
+}) => {
 	let items: MenuItemType[];
-	if (filterType === 'type') {
+	if (filterKey === 'type') {
 		items = [
 			{ value: 'all', label: 'All', default: true },
-			{ value: 'mine', label: 'My designs' },
+			{ value: 'mines', label: 'My designs' },
 			{ value: 'shared', label: 'Shared with you' },
 		];
 	}
 
-	if (filterType === 'category') {
+	if (filterKey === 'template_type') {
+		items = [
+			{ value: 'all', label: 'All', default: true },
+			{ value: 'mines', label: 'My templates' },
+			{ value: 'shared', label: 'Shared with you' },
+		];
+	}
+
+	if (filterKey === 'category') {
 		items = [
 			{ value: 'all', label: 'All', default: true },
 			{ value: 'mug', label: 'Mug' },
@@ -47,19 +55,33 @@ const Filter: React.FC<FilterProps> = ({ prefixIcon, label, filterType, onChange
 		];
 	}
 
-	if (filterType === 'sort'){
+	if (filterKey === 'sort') {
 		items = [
-			{value: 'last_created', label: 'Recently created', default: true},
-			{value: 'last_updated', label: 'Recently updated'},
-			{value: 'first_created', label: 'Oldest created'},
-		]
+			{ value: 'last_created', label: 'Recently created', default: true },
+			{ value: 'last_updated', label: 'Recently updated' },
+			{ value: 'first_created', label: 'Oldest created' },
+		];
 	}
-
 	const defaultValue =
-		(items.find((el) => el.default)?.value as string) ||
+		(items?.find((el) => el.default)?.value as string) ||
 		(items[0].value as string);
 
+	// Reset current option when tab is changed
+	useEffect(() => {
+		if (!tabKey) {
+			return;
+		}
+		setValue(defaultValue);
+	}, [tabKey]);
+
 	const [value, setValue] = React.useState<string>(defaultValue);
+	const handleOnChange = (event: SelectChangeEvent) => {
+		setValue(event.target.value as string);
+		// router.push({ pathname: router.pathname, query: {} });
+
+		onChange({ [filterKey]: event.target.value })
+	};
+
 
 	return (
 		<Box sx={{ minWidth: 120 }}>
@@ -85,7 +107,7 @@ const Filter: React.FC<FilterProps> = ({ prefixIcon, label, filterType, onChange
 					sx={{ '.MuiInputBase-input': { padding: '12px 15px' } }}
 					labelId={`${label.toLowerCase()}-select-label`}
 					id={`${label.toLowerCase()}-select`}
-					name={filterType}
+					name={filterKey}
 					value={value}
 					label={
 						<Flex sx={{ alignItems: 'center', columnGap: '3px' }}>
@@ -100,7 +122,7 @@ const Filter: React.FC<FilterProps> = ({ prefixIcon, label, filterType, onChange
 							<div>{label}</div>
 						</Flex>
 					}
-					onChange={handleChange}
+					onChange={(e) => handleOnChange(e)}
 				>
 					{items.map((item, index) => {
 						return (

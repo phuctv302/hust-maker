@@ -1,52 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
 import { useCookies } from 'react-cookie';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
 import { EditOutlined, SettingOutlined } from '@ant-design/icons';
 import { Flex, Box, Grid } from 'theme-ui';
-import { Avatar } from 'antd';
+import { Avatar, Pagination } from 'antd';
 
-import CustomPagination from '../../pagination/CustomPagination';
 import AppEmpty from '../../empty/AppEmpty';
 import CustomCard from '../../card/Card';
 
 import { TabContentProps } from './TabContentProps';
 
 
-const DesignsTab: React.FC<TabContentProps> = ({ filterBy, filterValue }) => {
+const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [designs, setDesigns] = useState([]);
 	const [total, setTotal] = useState(0);
-
 	const [page, setPage] = useState<number>(1);
-
-	const router = useRouter();
-	const [cookies] = useCookies(['jwt']);
-
-	useEffect(() => {
-		if (!router.isReady) {
-			return;
-		}
-
-		setPage(parseInt(router.query.page as string) || 1);
-	}, [router.isReady]);
-
 	const [loading, setLoading] = useState(false);
 
-	const fetchData = async () => {
+	const [cookies] = useCookies(['jwt']);
+
+	const fetchData = async (curPage?: number) => {
 		setLoading(true);
-		const response = await getData(filterBy, filterValue, {
-			page,
+		const response = await getData(filters, {
+			page: curPage || page,
 			cookies,
 		});
 		setDesigns(response.data || []);
 		setTotal(response.total);
 		setLoading(false);
 	};
+
+	// fetch right data when tab is changed
 	useEffect(() => {
-		fetchData();
-	}, [filterBy, filterValue, page]);
+		if (tabKey !== '1'){
+			return;
+		}
+		
+		fetchData(1);
+		setPage(1);
+	}, [filters]);
+
 
 	let Designs: React.ReactNode;
 	if (!designs) {
@@ -83,12 +78,14 @@ const DesignsTab: React.FC<TabContentProps> = ({ filterBy, filterValue }) => {
 					})}
 				</Grid>
 
-				<Box>
-					<CustomPagination
+				<Box padding='20px 0'>
+					<Pagination
+						current={page}
 						total={total}
-						pageSize={6}
-						onChangePage={(page, size) => {
+						pageSize={2}
+						onChange={(page, size) => {
 							setPage(page);
+							fetchData(page);
 						}}
 					/>
 				</Box>
@@ -99,31 +96,38 @@ const DesignsTab: React.FC<TabContentProps> = ({ filterBy, filterValue }) => {
 	return <>{loading ? <div>Loading data</div> : Designs}</>;
 };
 
-async function getData(filterBy: string, filterValue: string, options: any) {
+async function getData(filters: any, options: {page: number, cookies: {jwt?: any}}) {
 	try {
-		let url: string =
-			'http://127.0.0.1:4354/api/v1/designs?sort=-createdAt';
-		if (filterBy === 'type') {
-			if (filterValue === 'all') {
-				url = 'http://127.0.0.1:4354/api/v1/designs';
-			}
+		const baseURL = 'http://127.0.0.1:4354/api/v1';
+		let apiPath = '/designs';
 
-			if (filterValue === 'mine') {
-				url = 'http://127.0.0.1:4354/api/v1/designs/my-designs';
-			}
+		if (filters.type === 'mines'){
+			apiPath = '/designs/mines';
+		}
+		if (filters.type === 'shared'){
+			apiPath = '/designs/shared';
 		}
 
-		if (filterBy === 'sort') {
-			if (filterValue === 'last_created') {
-				url = 'http://127.0.0.1:4354/api/v1/designs?sort=-createdAt';
-			}
-			if (filterValue === 'last_updated') {
-				url = 'http://127.0.0.1:4354/api/v1/designs?sort=-updateAt';
-			}
+		if (filters.category !== 'all' && filters.category){
+			apiPath = `/categories/${filters.category}` + apiPath;
 		}
+
+		if (filters.sort === 'last_created'){
+			apiPath += '?sort=-createdAt'
+		}
+
+		if (filters.sort === 'last_updated'){
+			apiPath += '?sort=-updatedAt'
+		}
+
+		if (filters.sort === 'first_created'){
+			apiPath += '?sort=createdAt'
+		}
+
+		const url = baseURL + apiPath;
 
 		const res = await axios.get(url, {
-			params: { page: options.page, limit: 6 },
+			params: { page: options.page, limit: 2 },
 			headers: {
 				Authorization: `Bearer ${options.cookies.jwt}`,
 			},
