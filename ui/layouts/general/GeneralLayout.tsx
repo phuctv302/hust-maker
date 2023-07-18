@@ -231,7 +231,9 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 							background: colorBgContainer,
 						}}
 					>
-						{children}
+						<div style={{ padding: '24px 32px 120px 16px' }}>
+							{children}
+						</div>
 					</Content>
 				</Layout>
 			</Layout>

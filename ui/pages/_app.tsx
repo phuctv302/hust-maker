@@ -8,6 +8,8 @@ import Head from 'next/head';
 
 import 'react-toastify/dist/ReactToastify.css';
 import '../node_modules/bootstrap/dist/css/bootstrap.min.css';
+import "slick-carousel/slick/slick.css"; 
+import "slick-carousel/slick/slick-theme.css";
 
 import './common.css';
 import '../global.css';

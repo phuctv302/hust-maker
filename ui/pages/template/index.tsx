@@ -5,10 +5,7 @@ import Link from 'next/link';
 
 // antd
 import { Button } from 'antd';
-import {
-	EditOutlined,
-	SettingOutlined,
-} from '@ant-design/icons';
+import { EditOutlined, SettingOutlined } from '@ant-design/icons';
 import type { MenuProps, SelectProps } from 'antd';
 import { Avatar, Typography, Tabs, Card, Input } from 'antd';
 import { Breadcrumb, Layout, Menu, theme } from 'antd';
@@ -213,51 +210,49 @@ export function Filter({ prefixIcon, ...other }: FilterProps) {
 const Templates: React.FC = () => {
 	return (
 		<GeneralLayout>
-			<div style={{ padding: '24px 32px 120px 16px' }}>
-				<Flex
-					sx={{
-						alignItems: 'center',
-						justifyContent: 'space-between',
-					}}
-				>
-					<Box>
-						<Title>Projects</Title>
-					</Box>
-
-					<Box>
-						<Button
-							style={{
-								background: '#f5f5f5',
-								fontWeight: 500,
-							}}
-							size='large'
-							icon={<AddIcon />}
-						>
-							Add new
-						</Button>
-					</Box>
-				</Flex>
-
+			<Flex
+				sx={{
+					alignItems: 'center',
+					justifyContent: 'space-between',
+				}}
+			>
 				<Box>
-					<Filters />
+					<Title>Projects</Title>
 				</Box>
 
-				<Tabs defaultActiveKey='1' centered items={tabItems} />
-			</div>
+				<Box>
+					<Button
+						style={{
+							background: '#f5f5f5',
+							fontWeight: 500,
+						}}
+						size='large'
+						icon={<AddIcon />}
+					>
+						Add new
+					</Button>
+				</Box>
+			</Flex>
+
+			<Box>
+				<Filters />
+			</Box>
+
+			<Tabs defaultActiveKey='1' centered items={tabItems} />
 		</GeneralLayout>
 	);
 };
 
 async function getAllDesigns() {
 	try {
-		const url = 'http://127.0.0.1:4354/api/v1/designs';
+		const url = 'http://127.0.0.1:4354/api/v1/templates';
 		const res = await axios.get(url);
 
 		if (res.data.status === 'success') {
 			return res.data.data;
 		}
 	} catch (err) {
-		toast.error(err.response?.data?.message || 'Error fetching Designs');
+		toast.error(err.response?.data?.message || 'Error fetching Templates');
 	}
 }
 

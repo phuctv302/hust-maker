@@ -15,13 +15,16 @@ interface CustomCardProps extends CardProps {
 	avatar?: React.ReactNode,
 	title: string,
 	description?: string,
+	size?: string,
 }
 
 
-const CustomCard:React.FC<CustomCardProps> = ({title, description, imageUrl, href='', actions, avatar}) => {
+const CustomCard:React.FC<CustomCardProps> = ({title, description, imageUrl, href='', actions, avatar, size = 'default'}) => {
+
+
 	return (
 		<Card
-			style={{ width: 300, overflow: 'hidden' }}
+			style={{ width: `${size === 'tiny' ? '200px' : '300px'}`, overflow: 'hidden' }}
 			size='small'
 			cover={
 				<Link href={href}>
@@ -31,7 +34,7 @@ const CustomCard:React.FC<CustomCardProps> = ({title, description, imageUrl, hre
 						sx={{
 							alignItems: 'center',
 							justifyContent: 'center',
-							height: 200,
+							height: `${size === 'tiny' ? '150px' : '200px'}`,
 						}}
 					>
 						<img
