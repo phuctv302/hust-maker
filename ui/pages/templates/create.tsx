@@ -22,6 +22,7 @@ import { Layout, theme } from 'antd';
 import Panel from '../../components/panel/Panel';
 
 import FabricCanvasContext from '../../components/canvas/CanvasContext';
+import ProtectedRoute from '../../components/auth/ProtectedRoute';
 
 const { Header, Content, Sider } = Layout;
 
@@ -424,4 +425,4 @@ const TemplateCreate: React.FC = () => {
 	);
 };
 
-export default TemplateCreate;
+export default ProtectedRoute(TemplateCreate);

@@ -20,6 +20,10 @@ const userSchema = new mongoose.Schema(
 			},
 			unique: true,
 		},
+		image: {
+			type: String,
+			default: 'default.jpg'
+		},
 		email: {
 			type: String,
 			required: [true, 'Please provide your email!'],
@@ -32,7 +36,14 @@ const userSchema = new mongoose.Schema(
 			enum: ['admin', 'user'],
 			default: 'user',
 		},
-		password: String,
+		password: {
+			type: String,
+			select: false
+		},
+
+		oauthProvider: { type: String }, // Store the OAuth provider name (e.g., Google, Facebook, etc.)
+		oauthProviderId: { type: String }, // Store the ID associated with the user on the OAuth provider
+		accessToken: { type: String },
 	},
 	{
 		toJSON: { virtuals: true },

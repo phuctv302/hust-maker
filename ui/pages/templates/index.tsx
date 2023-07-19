@@ -15,6 +15,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { Flex, Box } from 'theme-ui';
 import GeneralLayout from '../../layouts/general/GeneralLayout';
 import PageSection from '../../components/section/PageSection';
+import ProtectedRoute from '../../components/auth/ProtectedRoute';
 
 const { Title } = Typography;
 
@@ -112,4 +113,4 @@ async function getAllDesigns() {
 	}
 }
 
-export default Templates;
+export default ProtectedRoute(Templates);

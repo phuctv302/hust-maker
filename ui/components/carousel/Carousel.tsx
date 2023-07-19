@@ -24,7 +24,7 @@ const Carousel: React.FC<CarouselProps> = ({children, disabled=false, ...other})
 				{children}
 			</Slider>
 			<IconButton
-				disabled={disabled}
+				hidden={disabled}
 				onClick={() => sliderRef.current?.slickPrev()}
 				sx={{
 					border: '1px solid #666',
@@ -38,7 +38,7 @@ const Carousel: React.FC<CarouselProps> = ({children, disabled=false, ...other})
 				<KeyboardArrowLeftIcon />
 			</IconButton>
 			<IconButton
-				disabled={disabled}
+				hidden={disabled}
 				onClick={() => sliderRef.current?.slickNext()}
 				sx={{
 					border: '1px solid #666',

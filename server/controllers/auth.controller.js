@@ -1,4 +1,3 @@
-const crypto = require('crypto');
 const { promisify } = require('util');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user.model');
@@ -41,7 +40,6 @@ exports.signup = catchAsync(async (req, res, next) => {
 });
 
 exports.login = catchAsync(async (req, res, next) => {
-	console.log('hier');
 	const { email, password } = req.body;
 
 	// 1) Check if email and password exist

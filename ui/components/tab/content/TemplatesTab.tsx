@@ -13,6 +13,8 @@ import { SettingOutlined, EyeOutlined } from '@ant-design/icons';
 import { TabContentProps } from './TabContentProps';
 import AppEmpty from '../../empty/AppEmpty';
 import CustomPagination from '../../pagination/CustomPagination';
+import { useAppSelector } from '../../../store/hooks';
+import { getAuthTokenFromCookie } from '../../../utils/cookie';
 
 dayjs.extend(relativeTome);
 
@@ -22,14 +24,12 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [page, setPage] = useState<number>(1);
 	const [loading, setLoading] = useState(false);
 
-	const [cookies] = useCookies(['jwt']);
-
+	const currentUser = useAppSelector(state => state.user.currentUser);
 
 	const fetchData = async (curPage?: number) => {
 		setLoading(true);
 		const response = await getData(filters, {
 			page: curPage || page,
-			cookies,
 		});
 		setTemplates(response.data || []);
 		setTotal(response.total);
@@ -73,7 +73,7 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 										<SettingOutlined key='setting' />,
 									]}
 									avatar={
-										<Avatar src='https://scontent.fhan14-3.fna.fbcdn.net/v/t39.30808-6/345439918_2774576999351849_7814920696261316273_n.jpg?_nc_cat=111&cb=99be929b-3346023f&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=UKKLsYxmbRcAX_-aAsj&_nc_ht=scontent.fhan14-3.fna&oh=00_AfByzJLRNa1hKEc4oHFgj2AkXhMA_KPBlpVAq0hUy27dFA&oe=64B56C2F' />
+										<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />
 									}
 								/>
 							</Box>
@@ -101,6 +101,8 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 
 async function getData(filters: any, options: any) {
 	try {
+		const token = getAuthTokenFromCookie();
+
 		const baseURL = 'http://127.0.0.1:4354/api/v1';
 		let apiPath = '/templates';
 
@@ -128,7 +130,7 @@ async function getData(filters: any, options: any) {
 		const res = await axios.get(url, {
 			params: { page: options.page, limit: 2 },
 			headers: {
-				Authorization: `Bearer ${options.cookies.jwt}`,
+				Authorization: `Bearer ${token}`,
 			},
 		});
 

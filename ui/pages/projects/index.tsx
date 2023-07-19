@@ -19,6 +19,7 @@ import AssetsTab from '../../components/tab/content/AssetsTab';
 import TemplatesTab from '../../components/tab/content/TemplatesTab';
 import { TabItem } from '../../components/tab/Tab';
 import Filters from '../../components/filter/Filters';
+import ProtectedRoute from '../../components/auth/ProtectedRoute';
 
 const { Title } = Typography;
 
@@ -93,4 +94,4 @@ const Projects: React.FC = () => {
 	);
 };
 
-export default Projects;
+export default ProtectedRoute(Projects);

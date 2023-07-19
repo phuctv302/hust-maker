@@ -33,6 +33,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 
 import { Flex, Box, Grid } from 'theme-ui';
 import GeneralLayout from '../../layouts/general/GeneralLayout';
+import ProtectedRoute from '../../components/auth/ProtectedRoute';
 
 const { Header, Content, Sider } = Layout;
 const { Text, Title } = Typography;
@@ -107,7 +108,7 @@ export function TestCard({ design }) {
 		>
 			<Meta
 				avatar={
-					<Avatar src='https://scontent.fhan14-3.fna.fbcdn.net/v/t39.30808-6/345439918_2774576999351849_7814920696261316273_n.jpg?_nc_cat=111&cb=99be929b-3346023f&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=UKKLsYxmbRcAX_-aAsj&_nc_ht=scontent.fhan14-3.fna&oh=00_AfByzJLRNa1hKEc4oHFgj2AkXhMA_KPBlpVAq0hUy27dFA&oe=64B56C2F' />
+					<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />
 				}
 				title={
 					<Text ellipsis editable>
@@ -333,221 +334,8 @@ const Designs: React.FC = () => {
 				<Tabs defaultActiveKey='1' centered items={tabItems} />
 			</div>
 		</GeneralLayout>
-		// <Layout style={{ height: '100vh' }}>
-		// 	<Header
-		// 		style={{
-		// 			position: 'sticky',
-		// 			width: '100%',
-		// 			zIndex: 1000,
-		// 			boxShadow: '0 2px 4px -1px rgba(57,76,96,.15)',
-		// 			background: colorBgContainer,
-		// 		}}
-		// 	>
-		// 		<Flex
-		// 			sx={{
-		// 				alignItems: 'center',
-		// 				justifyContent: 'space-between',
-		// 			}}
-		// 		>
-		// 			<Box>
-		// 				<Logo />
-		// 			</Box>
-
-		// 			<Flex
-		// 				sx={{
-		// 					alignItems: 'center',
-		// 					justifyContent: 'flex-end',
-		// 					columnGap: '20px',
-		// 				}}
-		// 			>
-		// 				<Box>
-		// 					<HeaderAction />
-		// 				</Box>
-
-		// 				<Box>
-		// 					<HeaderIcon />
-		// 				</Box>
-
-		// 				<Box>
-		// 					<Avatar
-		// 						size={50}
-		// 						src='https://scontent.fhan14-3.fna.fbcdn.net/v/t39.30808-6/345439918_2774576999351849_7814920696261316273_n.jpg?_nc_cat=111&cb=99be929b-3346023f&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=UKKLsYxmbRcAX_-aAsj&_nc_ht=scontent.fhan14-3.fna&oh=00_AfByzJLRNa1hKEc4oHFgj2AkXhMA_KPBlpVAq0hUy27dFA&oe=64B56C2F'
-		// 						style={{ transition: 'all 0.3s ease' }}
-		// 					/>
-		// 				</Box>
-		// 			</Flex>
-		// 		</Flex>
-		// 	</Header>
-		// 	<Layout>
-		// 		<CustomSider
-		// 			className='custom-sider'
-		// 			collapsible
-		// 			collapsed={collapsed}
-		// 			onCollapse={(value) => setCollapsed(value)}
-		// 			width={250}
-		// 			style={{
-		// 				background: colorBgContainer,
-		// 				display: 'flex',
-		// 				justifyContent: 'space-between',
-		// 				flexDirection: 'column',
-		// 				paddingBottom: 0,
-		// 			}}
-		// 		>
-		// 			<Flex
-		// 				padding='8px 10px 15px'
-		// 				sx={{
-		// 					alignItems: 'center',
-		// 					justifyContent: 'flex-start',
-		// 				}}
-		// 			>
-		// 				<Box
-		// 					sx={{
-		// 						display: 'flex',
-		// 						alignItems: 'center',
-		// 						justifyContent: 'center',
-		// 					}}
-		// 				>
-		// 					<Avatar
-		// 						size={collapsed ? 40 : 50}
-		// 						src='https://scontent.fhan14-3.fna.fbcdn.net/v/t39.30808-6/345439918_2774576999351849_7814920696261316273_n.jpg?_nc_cat=111&cb=99be929b-3346023f&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=UKKLsYxmbRcAX_-aAsj&_nc_ht=scontent.fhan14-3.fna&oh=00_AfByzJLRNa1hKEc4oHFgj2AkXhMA_KPBlpVAq0hUy27dFA&oe=64B56C2F'
-		// 						style={{ transition: 'all 0.3s ease' }}
-		// 					/>
-		// 				</Box>
-
-		// 				<Box hidden={collapsed} sx={profileStyle.default}>
-		// 					<Flex sx={{ flexDirection: 'column' }}>
-		// 						<Box>
-		// 							<Title style={{ fontSize: '24px' }}>
-		// 								Tran Van Phuc
-		// 							</Title>
-		// 						</Box>
-		// 						<Box>
-		// 							<Text
-		// 								ellipsis={{
-		// 									tooltip: 'Ky thuat may tinh 04',
-		// 								}}
-		// 							>
-		// 								Ky thuat may tinh 04
-		// 							</Text>
-		// 						</Box>
-		// 					</Flex>
-		// 				</Box>
-		// 			</Flex>
-
-		// 			<Menu
-		// 				defaultSelectedKeys={['1']}
-		// 				defaultOpenKeys={['sub1']}
-		// 				mode='inline'
-		// 				theme='light'
-		// 				items={items}
-		// 				style={{ borderRight: 0 }}
-		// 			/>
-		// 		</CustomSider>
-		// 		<Layout
-		// 			style={{ overflow: 'auto', background: colorBgContainer }}
-		// 		>
-		// 			<Content
-		// 				style={{
-		// 					margin: 0,
-		// 					minHeight: 280,
-		// 					background: colorBgContainer,
-		// 				}}
-		// 			>
-		// 				<div style={{ padding: '24px 32px 120px 16px' }}>
-		// 					<Flex
-		// 						sx={{
-		// 							alignItems: 'center',
-		// 							justifyContent: 'space-between',
-		// 						}}
-		// 					>
-		// 						<Box>
-		// 							<Title>Projects</Title>
-		// 						</Box>
-
-		// 						<Box>
-		// 							<Button
-		// 								style={{
-		// 									background: '#f5f5f5',
-		// 									fontWeight: 500,
-		// 								}}
-		// 								size='large'
-		// 								icon={<AddIcon />}
-		// 							>
-		// 								Add new
-		// 							</Button>
-		// 						</Box>
-		// 					</Flex>
-
-		// 					<Box>
-		// 						<Filters />
-		// 					</Box>
-
-		// 					<Tabs
-		// 						defaultActiveKey='1'
-		// 						centered
-		// 						items={tabItems}
-		// 					/>
-		// 				</div>
-		// 			</Content>
-		// 		</Layout>
-		// 	</Layout>
-		// </Layout>
 	);
 };
-
-// const Designs: React.FC = () => {
-// 	const [designs, setDesigns] = useState([]);
-// 	const [loading, setLoading] = useState(false);
-
-// 	useEffect(() => {
-// 		const fetchData = async () => {
-// 			setLoading(true);
-// 			const designs = await getAllDesigns();
-// 			setDesigns(designs);
-// 			console.log(designs);
-// 			setLoading(false);
-// 		};
-
-// 		fetchData();
-// 	}, []);
-
-// 	return (
-// 		<Flex sx={{padding: 50, flex: 1, rowGap: 20, columnGap: 20, flexWrap: 'wrap'}}>
-// 			{loading ? (
-// 				<div>Loading...</div>
-// 			) : (
-// 				designs.map((el, ind) => {
-// 					return (
-// 						<Card sx={{maxWidth: 345 }}>
-// 							<CardMedia
-// 								sx={{ height: 140 }}
-// 								image={`http://127.0.0.1:4354/images/designs/${el.thumbnail}`}
-// 								title='green iguana'
-// 							/>
-// 							<CardContent>
-// 								<Typography
-// 									gutterBottom
-// 									variant='h5'
-// 									component='div'
-// 								>
-// 									<a href={`designs/${el.id}`}>
-// 										{el.name}
-// 									</a>
-// 								</Typography>
-// 								<Typography
-// 									variant='body2'
-// 									color='text.secondary'
-// 								>
-// 									{el.description}
-// 								</Typography>
-// 							</CardContent>
-// 						</Card>
-// 					);
-// 				})
-// 			)}
-// 		</Flex>
-// 	);
-// };
 
 async function getAllDesigns() {
 	try {
@@ -562,4 +350,4 @@ async function getAllDesigns() {
 	}
 }
 
-export default Designs;
+export default ProtectedRoute(Designs);

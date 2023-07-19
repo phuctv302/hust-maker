@@ -21,6 +21,7 @@ import { Flex, Box } from 'theme-ui';
 import CustomSider from '../../components/sider/CustomSider';
 import CustomMenu from '../../components/menu/CustomMenu';
 import { MenuItem, getMenuItem } from '../../components/menu/CustomMenu';
+import { useAppSelector } from '../../store/hooks';
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
@@ -93,6 +94,13 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 		token: { colorBgContainer },
 	} = theme.useToken();
 
+	const [collapsed, setCollapsed] = useState(false);
+
+	const currentUser = useAppSelector(state => state.user.currentUser);
+	if (!currentUser){
+		return <>...</>
+	}
+
 	// PROFILE CSS TRANSITION STYLES
 	const profileStyle = ReactCSS({
 		default: {
@@ -112,7 +120,6 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 		},
 	});
 
-	const [collapsed, setCollapsed] = useState(false);
 
 	return (
 		<Layout style={{ height: '100vh', overflow: 'hidden' }}>
@@ -153,7 +160,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 						<Box>
 							<Avatar
 								size={50}
-								src='https://scontent.fhan14-3.fna.fbcdn.net/v/t39.30808-6/345439918_2774576999351849_7814920696261316273_n.jpg?_nc_cat=111&cb=99be929b-3346023f&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=UKKLsYxmbRcAX_-aAsj&_nc_ht=scontent.fhan14-3.fna&oh=00_AfByzJLRNa1hKEc4oHFgj2AkXhMA_KPBlpVAq0hUy27dFA&oe=64B56C2F'
+								src={`http://localhost:4354/images/users/${currentUser?.image}`}
 								style={{ transition: 'all 0.3s ease' }}
 							/>
 						</Box>
@@ -185,7 +192,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 						>
 							<Avatar
 								size={collapsed ? 40 : 50}
-								src='https://scontent.fhan14-3.fna.fbcdn.net/v/t39.30808-6/345439918_2774576999351849_7814920696261316273_n.jpg?_nc_cat=111&cb=99be929b-3346023f&ccb=1-7&_nc_sid=09cbfe&_nc_ohc=UKKLsYxmbRcAX_-aAsj&_nc_ht=scontent.fhan14-3.fna&oh=00_AfByzJLRNa1hKEc4oHFgj2AkXhMA_KPBlpVAq0hUy27dFA&oe=64B56C2F'
+								src={`http://localhost:4354/images/users/${currentUser?.image}`}
 								style={{ transition: 'all 0.3s ease' }}
 							/>
 						</Box>
@@ -194,7 +201,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 							<Flex sx={{ flexDirection: 'column' }}>
 								<Box>
 									<Title style={{ fontSize: '24px' }}>
-										Tran Van Phuc
+										{currentUser?.name}
 									</Title>
 								</Box>
 								<Box>
@@ -202,8 +209,9 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 										ellipsis={{
 											tooltip: 'Ky thuat may tinh 04',
 										}}
+										style={{textTransform: 'capitalize'}}
 									>
-										Ky thuat may tinh 04
+										{currentUser?.role}
 									</Text>
 								</Box>
 							</Flex>

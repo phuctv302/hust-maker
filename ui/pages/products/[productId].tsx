@@ -20,6 +20,7 @@ import styles from './product.module.css';
 import { Layout, theme } from 'antd';
 
 import Panel from '../../components/panel/Panel';
+import ProtectedRoute from '../../components/auth/ProtectedRoute';
 
 const { Header, Content, Sider } = Layout;
 
@@ -479,4 +480,4 @@ async function updateProductName(designId: string, newName: string){
 	}
 }
 
-export default Product;
+export default ProtectedRoute(Product);

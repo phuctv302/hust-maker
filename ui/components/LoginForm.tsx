@@ -1,12 +1,16 @@
 import React, {useState} from 'react';
 import { useCookies } from 'react-cookie';
-
-import { Formik, Field, Form, FormikHelpers } from 'formik';
-import { useRouter } from 'next/router';
 import axios from 'axios';
 import {toast} from 'react-toastify';
+import { useRouter } from 'next/router';
+
+import { Formik, Field, Form, FormikHelpers } from 'formik';
+
+import { setAuthTokenCookie } from '../utils/cookie';
 
 import styles from './LoginForm.module.css';
+import { setCurrentUser } from './user/userSlice';
+import { useAppDispatch } from '../store/hooks';
 
 interface Values {
 	email: string;
@@ -15,7 +19,7 @@ interface Values {
 
 export default function LoginForm() {
 	const router = useRouter();
-	const [cookies, setCookie, removeCookies] = useCookies((['jwt']));
+	const dispatch = useAppDispatch();
 
 	const handleFormSubmit = async ({email, password}) => {
 		try {
@@ -26,7 +30,9 @@ export default function LoginForm() {
 
 		if (response.data.status === 'success') {
 			// Login successful, perform necessary actions (e.g., store token)
-			setCookie('jwt', response.data.token, {path: '/'});
+			// setCookie('jwt', response.data.token, {path: '/'});
+			setAuthTokenCookie(response.data.token);
+			dispatch(setCurrentUser(response.data.data.user));
 			router.push('/'); // Redirect to dashboard or protected route
 		} else {
 			toast.error('Login fail');

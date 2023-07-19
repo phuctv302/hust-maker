@@ -26,6 +26,7 @@ import { Flex } from 'theme-ui';
 import { Provider } from 'react-redux';
 import store from '../../store/store';
 import CursorOverlay from '../../components/cursor/CursorOverlay';
+import ProtectedRoute from '../../components/auth/ProtectedRoute';
 
 const { Content, Sider, Footer } = Layout;
 
@@ -138,70 +139,66 @@ const Design: React.FC = () => {
 	// };
 
 	return (
-		<Provider store={store}>
-			<FabricCanvasContext.Provider
-				value={React.createRef<fabric.Canvas>(null)}
-			>
-				<DesignContext.Provider value={design}>
-					<SocketContext.Provider value={socket?.current}>
-						<Layout style={{ height: '100vh', width: '100vw' }}>
-							<MyHeader user={user} design={design} />
+		<FabricCanvasContext.Provider
+			value={React.createRef<fabric.Canvas>(null)}
+		>
+			<DesignContext.Provider value={design}>
+				<SocketContext.Provider value={socket?.current}>
+					<Layout style={{ height: '100vh', width: '100vw' }}>
+						<MyHeader user={user} design={design} />
 
-							<Layout>
-								<Sider
-									width='fit-content'
-									style={{ background: colorBgContainer }}
-								>
-									<Panel />
-								</Sider>
+						<Layout>
+							<Sider
+								width='fit-content'
+								style={{ background: colorBgContainer }}
+							>
+								<Panel />
+							</Sider>
 
-								<Flex
-									backgroundColor='#f5f5f5'
-									sx={{
-										flexDirection: 'column',
+							<Flex
+								backgroundColor='#f5f5f5'
+								sx={{
+									flexDirection: 'column',
+									flex: 1,
+									overflow: 'auto',
+								}}
+							>
+								<Toolbox />
+
+								<Content
+									onMouseEnter={(e) => {
+										const target = e.target as HTMLElement;
+										target.style.outline =
+											'2px solid green';
+									}}
+									onMouseLeave={(e) => {
+										const target = e.target as HTMLElement;
+										target.style.outline = 'none';
+									}}
+									style={{
+										padding: 0,
+										margin: '0 auto',
+										marginTop: 20,
+										marginBottom: 20,
+										background: '#f5f5f5',
 										flex: 1,
-										overflow: 'auto',
+										position: 'relative',
 									}}
 								>
-									<Toolbox />
+									<Canvas user={user} design={design} />
 
-									<Content
-										onMouseEnter={(e) => {
-											const target =
-												e.target as HTMLElement;
-											target.style.outline =
-												'2px solid green';
-										}}
-										onMouseLeave={(e) => {
-											const target =
-												e.target as HTMLElement;
-											target.style.outline = 'none';
-										}}
-										style={{
-											padding: 0,
-											margin: '0 auto',
-											marginTop: 20,
-											marginBottom: 20,
-											background: '#f5f5f5',
-											flex: 1,
-											position: 'relative',
-										}}
-									>
-										<Canvas user={user} design={design} />
-										
-										<CursorOverlay />
-									</Content>
+									<CursorOverlay />
+								</Content>
 
-									<Footer style={{ background: '#fff' }}>
-										<Toolbar />
-									</Footer>
-								</Flex>
-							</Layout>
+								<Footer style={{ background: '#fff' }}>
+									<Toolbar />
+								</Footer>
+							</Flex>
 						</Layout>
-					</SocketContext.Provider>
-				</DesignContext.Provider>
-			</FabricCanvasContext.Provider>
-		</Provider>
+					</Layout>
+				</SocketContext.Provider>
+			</DesignContext.Provider>
+		</FabricCanvasContext.Provider>
 	);
 };
 
@@ -219,4 +216,4 @@ async function getDesign(designId: string) {
 	}
 }
 
-export default Design;
+export default ProtectedRoute(Design);
