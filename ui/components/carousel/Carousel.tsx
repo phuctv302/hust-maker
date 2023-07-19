@@ -7,16 +7,10 @@ import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import CustomCard from '../../components/card/Card';
 
 interface CarouselProps extends Settings {
-	
+	disabled?: boolean
 }
 
-const data = {
-	url: 'http://127.0.0.1:4354/images/products/7b4efd5b-mug.png',
-	name: 'Mug',
-};
-const testProducts = new Array(20).fill(data);
-
-const Carousel: React.FC<CarouselProps> = ({children, ...other}) => {
+const Carousel: React.FC<CarouselProps> = ({children, disabled=false, ...other}) => {
 	const sliderRef = useRef(null);
 
 	return (
@@ -30,6 +24,7 @@ const Carousel: React.FC<CarouselProps> = ({children, ...other}) => {
 				{children}
 			</Slider>
 			<IconButton
+				disabled={disabled}
 				onClick={() => sliderRef.current?.slickPrev()}
 				sx={{
 					border: '1px solid #666',
@@ -43,6 +38,7 @@ const Carousel: React.FC<CarouselProps> = ({children, ...other}) => {
 				<KeyboardArrowLeftIcon />
 			</IconButton>
 			<IconButton
+				disabled={disabled}
 				onClick={() => sliderRef.current?.slickNext()}
 				sx={{
 					border: '1px solid #666',

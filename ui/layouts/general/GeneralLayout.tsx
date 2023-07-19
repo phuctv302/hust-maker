@@ -33,7 +33,7 @@ interface GeneralLayoutProps {
 const items: MenuItem[] = [
 	getMenuItem('Home', '/', <HomeOutlined />),
 	getMenuItem('Projects', '/projects', <ProjectOutlined />),
-	getMenuItem('Templates', '/template', <AntDesignOutlined />),
+	getMenuItem('Templates', '/templates', <AntDesignOutlined />),
 ];
 
 // HEADER
