@@ -64,6 +64,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 						return (
 							<Box key={index}>
 								<CustomCard
+									href={`http://localhost:3000/designs/${el.id}`}
 									title={el.name}
 									description={el.description}
 									imageUrl={`http://127.0.0.1:4354/images/designs/${el.thumbnail}`}

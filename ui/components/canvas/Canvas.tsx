@@ -1,4 +1,4 @@
-import React, { useContext, useCallback, useEffect } from 'react';
+import React, { useContext, useCallback, useEffect, RefObject } from 'react';
 import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
 import { v4 as uuid } from 'uuid';
@@ -17,11 +17,7 @@ import {
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
 import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
-
-interface CanvasProps {
-	design: any;
-	user: any;
-}
+import DesignContext from '../../pages/designs/DesignContext';
 
 interface CustomObject {
 	id: string;
@@ -50,9 +46,7 @@ interface DataLayerProps {
 	data: LayerProps[];
 }
 
-interface CanvasRefProps {
-	current: fabric.Canvas;
-}
+interface CanvasProps {}
 
 let emitObjectMoving = true;
 let lastObjectPositions = {};
@@ -60,20 +54,14 @@ let lastObjectPositions = {};
 let emitCursor = true;
 let lastCursorPosition;
 
-const Canvas: React.FC<CanvasProps> = ({ design, user }) => {
+const Canvas: React.FC<CanvasProps> = ({}) => {
 	const fabricRef = useFabricCanvas();
-	const canvas: CanvasRefProps = useContext(FabricCanvasContext);
+	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 	const socket: Socket = useContext(SocketContext);
 	const dispatch = useAppDispatch();
 
-	// dispose canvas on unmount
-	// useEffect(() => {
-	// 	const canvasRef = canvas.current;
-
-	// 	return () => {
-	// 		canvasRef.dispose();
-	// 	}
-	// }, []);
+	const currentUser = useAppSelector((state) => state.user.currentUser);
+	const design = useContext(DesignContext);
 
 	// collaborative sync
 	useEffect(() => {
@@ -194,7 +182,7 @@ const Canvas: React.FC<CanvasProps> = ({ design, user }) => {
 			socket.off('sendDataServer', onReceiveFromSocketServer);
 			socket.off('updated-layer', onUpdatedLayer);
 			// socket.off("cursor-position")
-			socket.off("user-disconnected")
+			socket.off('user-disconnected');
 		};
 	}, [socket]);
 
@@ -431,7 +419,7 @@ const Canvas: React.FC<CanvasProps> = ({ design, user }) => {
 		function onRemoveObjectHandler(opt: fabric.IEvent): void {
 			console.log('[x] Object removed: ', opt.target);
 
-			const obj = opt.target as CanvasObject;
+			const obj = opt.target;
 			if (obj.removed) {
 				return; // obj already removed, no sync again
 			}
@@ -571,26 +559,38 @@ const Canvas: React.FC<CanvasProps> = ({ design, user }) => {
 		}
 
 		const emitCursorPosition = (cursorData) => {
-			socket.emit("cursor-position", cursorData);
-		  };
+			socket.emit('cursor-position', cursorData);
+		};
 
 		// move cursor => sync
-		function onMouseMove(opt: fabric.IEvent<MouseEvent>){
-			const {clientX, clientY} = opt.e;
+		function onMouseMove(opt: fabric.IEvent<MouseEvent>) {
+			const { clientX, clientY } = opt.e;
 
-			lastCursorPosition = {  id: design.id, x: clientX, y: clientY, userId: user.id, userName: user.name };
+			lastCursorPosition = {
+				id: design.id,
+				x: clientX,
+				y: clientY,
+				userId: currentUser.id,
+				userName: currentUser.name,
+			};
 			if (emitCursor) {
-			emitCursorPosition({ id: design.id, x: clientX, y: clientY, userId: user.id, userName: user.name });
-			emitCursor = false;
-			
-			console.log("sending-position");
-			
-			setTimeout(() => {
-				emitCursor = true;
-			
+				emitCursorPosition({
+					id: design.id,
+					x: clientX,
+					y: clientY,
+					userId: currentUser.id,
+					userName: currentUser.name,
+				});
+				emitCursor = false;
+
+				console.log('sending-position');
+
+				setTimeout(() => {
+					emitCursor = true;
+
 					// this to make sure we send the latest position to other user
-				emitCursorPosition(lastCursorPosition);
-			}, 50);
+					emitCursorPosition(lastCursorPosition);
+				}, 50);
 			}
 		}
 
@@ -859,13 +859,23 @@ const Canvas: React.FC<CanvasProps> = ({ design, user }) => {
 			ctx.drawImage(img, -size / 2, -size / 2, size, size);
 			ctx.restore();
 		}
+
+		const resizeObserver = initResizeObserver();
+
+		return () => {
+			resizeObserver.disconnect();
+		}
+
 	}, [design]);
 
-	// TODO: Handler resize
-	useEffect(() => {
-		if (!canvas.current || !fabric) {
+	// TODO: Handler resize for responsive canvas
+	const initResizeObserver = (): ResizeObserver => {
+		if (!canvas.current) {
 			return;
 		}
+		console.log('Test resize: ');
+		console.log(canvas.current);
+		console.log('*');
 
 		const canvasParent = canvas.current.wrapperEl.parentNode;
 		const resizeObserver = new ResizeObserver(
@@ -873,8 +883,8 @@ const Canvas: React.FC<CanvasProps> = ({ design, user }) => {
 				const { width = 0, height = 0 } =
 					(entries[0] && entries[0].contentRect) || {};
 				canvas.current.setWidth(width).setHeight(height);
-				let imageBackground: fabric.Image =
-					canvas.current.backgroundImage;
+				let imageBackground: fabric.Image = canvas.current
+					.backgroundImage as fabric.Image;
 				if (imageBackground) {
 					let scaleX = width / imageBackground.width;
 					let scaleY = height / imageBackground.height;
@@ -915,16 +925,14 @@ const Canvas: React.FC<CanvasProps> = ({ design, user }) => {
 		);
 		resizeObserver.observe(canvasParent);
 
-		return () => {
-			resizeObserver.disconnect();
-		};
-	}, []);
+		return resizeObserver;
+	};
 
 	return <canvas ref={fabricRef}></canvas>;
 };
 
 const useFabricCanvas = () => {
-	const canvas: CanvasRefProps = useContext(FabricCanvasContext);
+	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 	const fabricRef = useCallback((element) => {
 		if (!element) {
 			return canvas.current?.dispose();
@@ -934,7 +942,6 @@ const useFabricCanvas = () => {
 			backgroundColor: '#eee',
 			preserveObjectStacking: true,
 		});
-
 	}, []);
 
 	return fabricRef;

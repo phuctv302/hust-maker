@@ -9,30 +9,47 @@ import { DownloadIcon, LogoIcon, GithubIcon } from './NavbarIcons';
 import { Avatar, Stack } from '@mui/material';
 
 import { SocketContext } from '../pages/designs/[designId]';
+import { useAppSelector } from '../store/hooks';
+import DesignContext from '../pages/designs/DesignContext';
 
 const {Header} = Layout;
 
 
 interface MyHeaderProps {
-	user: any,
-	design: any
 }
 
-const MyHeader: React.FC<MyHeaderProps> = ({user, design}) => {
+const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 	const socket: Socket = useContext(SocketContext);
+	const design: any = useContext(DesignContext);
 
 	const [designName, setDesignName] = useState<string>(design?.name || '');
 	const [joiners, setJoiners] = useState([]);
 
-	// update Joiners collab in header
+	// init design name
 	useEffect(() => {
-		if (!socket || !user) {
+		if (!design){
 			return;
 		}
 
-		function updateJoiners(users: Array<Object>) {
+		if (design.name === designName){
+			return;
+		}
+
+		setDesignName(design.name);
+	}, [design]);
+
+	const currentUser = useAppSelector(state => state.user.currentUser);
+
+	// update Joiners collab in header
+	useEffect(() => {
+		if (!socket || !currentUser) {
+			return;
+		}
+
+		function updateJoiners(users: Array<any>) {
 			console.log('[x] Update online joiners: ', users);
-			const index = users.findIndex(el => el.id === user.id);
+			// shift the current user to the first 
+			const index = users.findIndex(el => el.id === currentUser.id);
 			users.unshift(users.splice(index, 1)[0]);
 			setJoiners([...users]);
 		}
@@ -42,36 +59,8 @@ const MyHeader: React.FC<MyHeaderProps> = ({user, design}) => {
 		return () => {
 			socket.off('update-online-joiners', updateJoiners);
 		};
-	}, [socket, user]);
+	}, [socket, currentUser]);
 
-	function stringToColor(string: string) {
-		let hash = 0;
-		let i;
-
-		/* eslint-disable no-bitwise */
-		for (i = 0; i < string.length; i += 1) {
-			hash = string.charCodeAt(i) + ((hash << 5) - hash);
-		}
-
-		let color = '#';
-
-		for (i = 0; i < 3; i += 1) {
-			const value = (hash >> (i * 8)) & 0xff;
-			color += `00${value.toString(16)}`.slice(-2);
-		}
-		/* eslint-enable no-bitwise */
-
-		return color;
-	}
-
-	function stringAvatar(name: string) {
-		return {
-			sx: {
-				bgcolor: stringToColor(name),
-			},
-			children: `${name.split(' ')[0][0]}${name.split(' ')[1][0]}`,
-		};
-	}
 
 	function onChangeDesignName(e: React.ChangeEvent<HTMLInputElement>) {
 		setDesignName(e.target.value);
@@ -127,7 +116,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({user, design}) => {
 							}
 
 							return (
-								<Avatar key={ind} {...stringAvatar(el.name)} />
+								<Avatar key={ind} src={el.image} />
 							);
 						})}
 					</Flex>
@@ -151,7 +140,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({user, design}) => {
 					</Flex>
 
 					<Flex sx={{ alignItems: 'center' }}>
-						<Avatar {...stringAvatar(user.name)} />
+						<Avatar src={currentUser.image} />
 					</Flex>
 				</Flex>
 			</Flex>

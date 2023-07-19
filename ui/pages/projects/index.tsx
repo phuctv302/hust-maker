@@ -1,19 +1,18 @@
+/**
+ * @brief Projects page (opened from projects tab in sider)
+ */
+
 import React, { useState } from 'react';
-import { Router, useRouter } from 'next/router';
 
 // antd
 import { Button } from 'antd';
 import { Typography, Tabs } from 'antd';
 
 // mui
-import CategoryIcon from '@mui/icons-material/Category';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import ImportExportIcon from '@mui/icons-material/ImportExport';
 import AddIcon from '@mui/icons-material/Add';
 import { Flex, Box } from 'theme-ui';
 
 import GeneralLayout from '../../layouts/general/GeneralLayout';
-import Filter from '../../components/filter/Filter';
 import DesignsTab from '../../components/tab/content/DesignsTab';
 import AssetsTab from '../../components/tab/content/AssetsTab';
 import TemplatesTab from '../../components/tab/content/TemplatesTab';

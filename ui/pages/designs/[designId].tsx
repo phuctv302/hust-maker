@@ -2,7 +2,7 @@ import axios from 'axios';
 import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
 import { v4 as uuid } from 'uuid';
-import React, { useState, useEffect, useRef, useContext } from 'react';
+import React, { useState, useEffect, useRef, useContext, RefObject } from 'react';
 import { useRouter } from 'next/router';
 import { useCookies } from 'react-cookie';
 import { useMeasure } from 'react-use';
@@ -23,10 +23,10 @@ import Toolbox from '../../components/toolbox/Toolbox';
 import Toolbar from '../../components/toolbar/Toolbar';
 import { Flex } from 'theme-ui';
 
-import { Provider } from 'react-redux';
-import store from '../../store/store';
 import CursorOverlay from '../../components/cursor/CursorOverlay';
 import ProtectedRoute from '../../components/auth/ProtectedRoute';
+import { useAppSelector } from '../../store/hooks';
+import ProtectedPage from '../../components/auth/ProtectedPage';
 
 const { Content, Sider, Footer } = Layout;
 
@@ -39,11 +39,12 @@ const Design: React.FC = () => {
 	} = theme.useToken();
 
 	const router = useRouter();
-	const [user, setUser] = useState(null);
 	const [design, setDesign] = useState(null);
-	const [cookies, setCookie, removeCookie] = useCookies(['jwt']);
+	const [isLoading, setIsLoading] = useState(false);
 
 	const socket = useRef<Socket>(null);
+
+	const currentUser = useAppSelector((state) => state.user.currentUser);
 
 	// Socket
 	// connect socket
@@ -64,8 +65,10 @@ const Design: React.FC = () => {
 		}
 
 		const fetchData = async () => {
-			const design = await getDesign(router.query.designId);
+			setIsLoading(true);
+			const design = await getDesign(router.query.designId as string);
 			setDesign(design);
+			setIsLoading(false);
 		};
 
 		fetchData();
@@ -73,53 +76,13 @@ const Design: React.FC = () => {
 
 	// join socket room
 	useEffect(() => {
-		if (!design || !socket.current || !user) {
+		if (!design || !socket.current || !currentUser) {
 			return;
 		}
 
-		socket.current.emit('join-design', { designId: design.id, user });
-	}, [design, user]);
+		socket.current.emit('join-design', { designId: design.id, user: currentUser });
+	}, [design]);
 
-	// const decoded = jwtDecode(jwt);
-	// const userId = decoded.payload.id;
-	// TODO: make real login and register functionalities
-	useEffect(() => {
-		if (!cookies || !cookies.jwt) {
-			return;
-		}
-
-		const decoded = jwtDecode(cookies.jwt);
-		const userId = decoded.id;
-
-		const fetchUser = async () => {
-			try {
-				const response = await axios.get(
-					`http://127.0.0.1:4354/api/v1/users/${userId}`
-				);
-				const curUser = response.data.data;
-				setUser(curUser);
-
-				// const existedUser = joiners.find(
-				// 	(el) => el && el.id == curUser.id
-				// );
-				// if (!existedUser) {
-				// 	joiners.push(curUser);
-				// 	console.log(joiners);
-				// 	setJoiners([...joiners]);
-				// }
-			} catch (error) {
-				console.error(error);
-			}
-		};
-		fetchUser();
-	}, [cookies]);
-
-	if (!user) {
-		return <div>Loading user ...</div>;
-	}
-	if (!design) {
-		return <div>Loading design ...</div>;
-	}
 
 	// const downloadImage = () => {
 	// 	const data = canvas.current?.toDataURL({
@@ -139,66 +102,71 @@ const Design: React.FC = () => {
 	// };
 
 	return (
-		<FabricCanvasContext.Provider
-			value={React.createRef<fabric.Canvas>(null)}
-		>
-			<DesignContext.Provider value={design}>
-				<SocketContext.Provider value={socket?.current}>
-					<Layout style={{ height: '100vh', width: '100vw' }}>
-						<MyHeader user={user} design={design} />
+		<ProtectedPage>
+			<FabricCanvasContext.Provider
+				value={React.createRef<fabric.Canvas>()}
+			>
+				{isLoading ? <div>Loading design</div> : <DesignContext.Provider value={design}>
+					<SocketContext.Provider value={socket?.current}>
+						<Layout style={{ height: '100vh', width: '100vw' }}>
+							<MyHeader />
 
-						<Layout>
-							<Sider
-								width='fit-content'
-								style={{ background: colorBgContainer }}
-							>
-								<Panel />
-							</Sider>
+							<Layout>
+								<Sider
+									width='fit-content'
+									style={{ background: colorBgContainer }}
+								>
+									<Panel />
+								</Sider>
 
-							<Flex
-								backgroundColor='#f5f5f5'
-								sx={{
-									flexDirection: 'column',
-									flex: 1,
-									overflow: 'auto',
-								}}
-							>
-								<Toolbox />
-
-								<Content
-									onMouseEnter={(e) => {
-										const target = e.target as HTMLElement;
-										target.style.outline =
-											'2px solid green';
-									}}
-									onMouseLeave={(e) => {
-										const target = e.target as HTMLElement;
-										target.style.outline = 'none';
-									}}
-									style={{
-										padding: 0,
-										margin: '0 auto',
-										marginTop: 20,
-										marginBottom: 20,
-										background: '#f5f5f5',
+								<Flex
+									backgroundColor='#f5f5f5'
+									sx={{
+										flexDirection: 'column',
 										flex: 1,
-										position: 'relative',
+										overflow: 'auto',
 									}}
 								>
-									<Canvas user={user} design={design} />
+									<Toolbox />
 
-									<CursorOverlay />
-								</Content>
+									<Content
+										onMouseEnter={(e) => {
+											const target =
+												e.target as HTMLElement;
+											target.style.outline =
+												'2px solid green';
+										}}
+										onMouseLeave={(e) => {
+											const target =
+												e.target as HTMLElement;
+											target.style.outline = 'none';
+										}}
+										style={{
+											padding: 0,
+											margin: '0 auto',
+											marginTop: 20,
+											marginBottom: 20,
+											background: '#f5f5f5',
+											flex: 1,
+											position: 'relative',
+										}}
+									>
+										<Canvas />
 
-								<Footer style={{ background: '#fff' }}>
-									<Toolbar />
-								</Footer>
-							</Flex>
+										{/* <CursorOverlay /> */}
+									</Content>
+
+									<Footer style={{ background: '#fff' }}>
+										<Toolbar />
+									</Footer>
+								</Flex>
+							</Layout>
 						</Layout>
-					</Layout>
-				</SocketContext.Provider>
-			</DesignContext.Provider>
-		</FabricCanvasContext.Provider>
+					</SocketContext.Provider>
+				</DesignContext.Provider>}
+				
+			</FabricCanvasContext.Provider>
+		</ProtectedPage>
 	);
 };
 

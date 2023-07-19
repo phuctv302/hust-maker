@@ -1,3 +1,7 @@
+/**
+ * @brief Home page
+ */
+
 import React from 'react';
 
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -8,7 +12,7 @@ import PageSection from '../components/section/PageSection';
 
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import { useAppSelector } from '../store/hooks';
-import AdminRoute from '../components/auth/AdminRoute';
+import ProtectedPage from '../components/auth/ProtectedPage';
 
 interface indexProps {}
 
@@ -19,7 +23,7 @@ const Home: React.FC<indexProps> = ({}) => {
 	}
 
 	return (
-		<AdminRoute>
+		<ProtectedPage>
 			<GeneralLayout>
 				<Banner />
 
@@ -53,7 +57,7 @@ const Home: React.FC<indexProps> = ({}) => {
 					imagePath='/images/designs'
 				/>
 			</GeneralLayout>
-		</AdminRoute>
+		</ProtectedPage>
 	);
 };
 
