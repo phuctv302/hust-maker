@@ -9,21 +9,12 @@ import {
 import LineWeightIcon from '@mui/icons-material/LineWeight';
 import FabricCanvasContext from '../canvas/CanvasContext';
 
-import {
-	NoneLineIcon,
-	LargeDashIcon,
-	SolidIcon,
-	NormalDashIcon,
-	SmallDashIcon,
-} from './BorderIcon';
-import { Box, Flex } from 'theme-ui';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import Slider from '@mui/material/Slider';
+
+import { Box } from 'theme-ui';
+
 import ColorPicker from '../colorpicker/ColorPicker';
 import CustomSlider from '../slider/CustomSlider';
 
-import { ActiveObjects } from '../canvas/CanvasSlice';
 import { useAppSelector } from '../../store/hooks';
 
 interface StrokeWeightProps {

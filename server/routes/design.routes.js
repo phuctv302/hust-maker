@@ -3,7 +3,7 @@ const express = require('express');
 // 	'sk_test_51JwyYkJ8FJNSI7ayUrJoF2N7oNBCoAcjwGNowRBKh5PQXMCFdLVCn5bmmL95SKM6GOKPUr2kiGZzWqvYlI9rURHt00rxLJ6Zqa'
 // );
 
-const permissionRouter = require('./permission.routes');
+const permissionRouter = require('./design.permission.routes');
 const designController = require('../controllers/design.controller');
 const authController = require('../controllers/auth.controller');
 

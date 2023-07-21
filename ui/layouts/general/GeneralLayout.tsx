@@ -96,7 +96,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 
 	const [collapsed, setCollapsed] = useState(false);
 
-	const currentUser = useAppSelector(state => state.user.currentUser);
+	const currentUser = useAppSelector(state => state.app.currentUser);
 	if (!currentUser){
 		return <>...</>
 	}

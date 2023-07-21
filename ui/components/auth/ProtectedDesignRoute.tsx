@@ -5,30 +5,23 @@ import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setDesign, setDesignPermission } from '../user/userSlice';
-import Error from '@pages/error';
+import { setDesign } from '../slice/AppSlice';
 
 const ProtectedDesignRoute = (WrappedComponent: React.FC) => {
 	const WithProtectedRoute = (props: any) => {
 		const router = useRouter();
 		const dispatch = useAppDispatch();
 
-		const currentUser = useAppSelector((state) => state.user.currentUser);
+		const currentUser = useAppSelector((state) => state.app.currentUser);
 
 		const fetchData = async () => {
 			try {
-				const designPermission = await fetchPermissionData(router.query.designId as string, currentUser.id);
-
-				dispatch(setDesignPermission(designPermission));
-
 				const design = await fetchDesignData(router.query.designId as string);
 				dispatch(setDesign(design));
 
 				return <WrappedComponent {...props} />;
 			} catch (err) {
 				console.error('Error fetch design: ', err);
-				dispatch(setDesignPermission(null));
-				toast.error(err.response?.data?.message || 'Error');
 				router.push('/error?message=authorization' )
 			}
 		};
@@ -48,26 +41,6 @@ const ProtectedDesignRoute = (WrappedComponent: React.FC) => {
 	return WithProtectedRoute;
 };
 
-async function fetchPermissionData(designId: string, userId: string) {
-	try {
-		const token = getAuthTokenFromCookie();
-		const url = `http://localhost:4354/api/v1/permissions/${designId}/${userId}`;
-		const res = await axios.get(url, {
-			headers: {
-				Authorization: `Bearer ${token}`,
-			},
-		});
-
-		if (res.data.status === 'success') {
-			return res.data.data;
-		}
-
-		return null;
-	} catch (err) {
-		console.log(err);
-		return null;
-	}
-}
 
 async function fetchDesignData(designId: string) {
 	const token = getAuthTokenFromCookie();

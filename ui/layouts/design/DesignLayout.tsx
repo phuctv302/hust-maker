@@ -17,7 +17,7 @@ import styles from './design.module.css';
 import Panel from '@components/panel/Panel';
 import Header from '@layouts/design/Header';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
-import Canvas from '@components/canvas/Canvas';
+import Canvas from '@components/canvas/design/Canvas';
 import Toolbox from '@components/toolbox/Toolbox';
 import Toolbar from '@components/toolbar/Toolbar';
 import { Flex } from 'theme-ui';
@@ -47,7 +47,7 @@ const Design: React.FC<DesignLayoutProps> = () => {
 
 	const socket = useRef<Socket>(null);
 
-	const currentUser = useAppSelector((state) => state.user.currentUser);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
 
 	// Socket
 	// connect socket

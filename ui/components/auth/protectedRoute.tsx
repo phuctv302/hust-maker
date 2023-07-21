@@ -5,7 +5,7 @@ import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import { useAppDispatch } from '../../store/hooks';
-import { setCurrentUser } from '../user/userSlice';
+import { setCurrentUser } from '../slice/AppSlice';
 
 const ProtectedRoute = (WrappedComponent: React.FC) => {
 	const WithProtectedRoute = (props: any) => {

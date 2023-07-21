@@ -3,6 +3,10 @@
  */
 
 import React, { useState } from 'react';
+import axios from 'axios';
+import { useRouter } from 'next/navigation';
+
+import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react';
 
 // antd
 import { Button } from 'antd';
@@ -19,6 +23,8 @@ import TemplatesTab from '../../components/tab/content/TemplatesTab';
 import { TabItem } from '../../components/tab/Tab';
 import Filters from '../../components/filter/Filters';
 import ProtectedRoute from '../../components/auth/ProtectedRoute';
+import { toast } from 'react-toastify';
+import { getAuthTokenFromCookie } from 'utils/cookie';
 
 const { Title } = Typography;
 
@@ -26,8 +32,21 @@ const Projects: React.FC = () => {
 	const [filters, setFilters] = useState<any>({});
 	const [tabKey, setTabKey] = useState<string>('1');
 
+	const router = useRouter();
+
 	const handleFiltersChange = (filters: any) => {
 		setFilters(filters);
+	};
+
+	const createNewItem = async (e: MouseEvent, type: string) => {
+		e.preventDefault();
+
+		if (type === 'template') {
+			const newTemplate = await createNewTemplate();
+			if (newTemplate) {
+				router.replace(`/templates/${newTemplate.id || newTemplate._id}`);
+			}
+		}
 	};
 
 	// tabs
@@ -63,16 +82,23 @@ const Projects: React.FC = () => {
 				</Box>
 
 				<Box>
-					<Button
-						style={{
-							background: '#f5f5f5',
-							fontWeight: 500,
-						}}
-						size='large'
-						icon={<AddIcon />}
-					>
-						Add new
-					</Button>
+					<CDropdown>
+						<CDropdownToggle
+							color='light'
+							style={{
+								background: '#f5f5f5',
+								fontWeight: 500,
+							}}
+						>
+							<AddIcon />
+							Add new
+						</CDropdownToggle>
+						<CDropdownMenu>
+							<CDropdownItem href='#'>Create new design</CDropdownItem>
+							<CDropdownItem onClick={(e) => createNewItem(e, 'template')}>Create new template</CDropdownItem>
+							<CDropdownItem href='#'>Upload image asset</CDropdownItem>
+						</CDropdownMenu>
+					</CDropdown>
 				</Box>
 			</Flex>
 
@@ -92,5 +118,27 @@ const Projects: React.FC = () => {
 		</GeneralLayout>
 	);
 };
+
+async function createNewTemplate() {
+	try {
+		const token = getAuthTokenFromCookie();
+
+		const url = 'http://localhost:4354/api/v1/templates';
+		const res = await axios.post(url, null, {
+			headers: {
+				Authorization: `Bearer ${token}`,
+			},
+		});
+
+		if (res.data.status === 'success') {
+			return res.data.data;
+		}
+
+		return null;
+	} catch (err) {
+		console.error(err);
+		toast.error(err.response.data.message);
+	}
+}
 
 export default ProtectedRoute(Projects);

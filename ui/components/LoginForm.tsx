@@ -9,7 +9,7 @@ import { Formik, Field, Form, FormikHelpers } from 'formik';
 import { setAuthTokenCookie } from '../utils/cookie';
 
 import styles from './LoginForm.module.css';
-import { setCurrentUser } from './user/userSlice';
+import { setCurrentUser } from './slice/AppSlice';
 import { useAppDispatch } from '../store/hooks';
 
 interface Values {

@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useContext, RefObject } from 'react';
 import FontFaceObserver from 'fontfaceobserver';
 
-import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
-import styled from '@emotion/styled';
 
 import FabricCanvasContext from '../canvas/CanvasContext';
 import { toast } from 'react-toastify';

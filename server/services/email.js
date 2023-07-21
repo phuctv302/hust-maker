@@ -53,15 +53,12 @@ module.exports = class Email {
 	 */
 	async send(template, subject, { ...other }) {
 		// 1) Render Html based on pug template
-		const html = pug.renderFile(
-			`${__dirname}/../views/email/${template}.pug`,
-			{
-				firstName: this.firstName,
-				url: this.url,
-				subject,
-				...other,
-			}
-		);
+		const html = pug.renderFile(`${__dirname}/../views/email/${template}.pug`, {
+			firstName: this.firstName,
+			url: this.url,
+			subject,
+			...other,
+		});
 
 		// 2) Email options
 		const mailOptions = {
@@ -76,18 +73,15 @@ module.exports = class Email {
 		await this.newTransport().sendMail(mailOptions);
 	}
 
-	async sendInvitation(fromUser) {
-		await this.send(
-			'invitation',
-			'You have received an invitation to join a design!',
-			{ fromUser }
-		);
+	async sendDesignInvitation(fromUser) {
+		await this.send('invitation.design', 'You have received an invitation to join a design!', { fromUser });
+	}
+
+	async sendTemplateInvitation(fromUser) {
+		await this.send('invitation.template', 'You have received an invitation to access a template!', { fromUser });
 	}
 
 	async sendPasswordReset() {
-		await this.send(
-			'passwordReset',
-			'Your password reset token (valid for 10 minutes)'
-		);
+		await this.send('passwordReset', 'Your password reset token (valid for 10 minutes)');
 	}
 };

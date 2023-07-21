@@ -21,7 +21,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [page, setPage] = useState<number>(1);
 	const [loading, setLoading] = useState(false);
 
-	const currentUser = useAppSelector(state => state.user.currentUser);
+	const currentUser = useAppSelector(state => state.app.currentUser);
 
 
 	const fetchData = async (curPage?: number) => {

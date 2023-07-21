@@ -1,6 +1,6 @@
 import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { Layout, theme } from 'antd';
 import { Flex } from 'theme-ui';
@@ -8,7 +8,7 @@ import { Flex } from 'theme-ui';
 import Panel from '@components/panel/Panel';
 import Header from '@layouts/design/Header';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
-import Canvas from '@components/canvas/Canvas';
+import Canvas from '@components/canvas/design/Canvas';
 import Toolbox from '@components/toolbox/Toolbox';
 import Toolbar from '@components/toolbar/Toolbar';
 
@@ -31,8 +31,8 @@ const Design: React.FC = () => {
 
 	const socket = useRef<Socket>(null);
 
-	const currentUser = useAppSelector((state) => state.user.currentUser);
-	const design = useAppSelector((state) => state.user.design);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
+	const design = useAppSelector((state) => state.app.design);
 
 	// Socket
 	// connect socket

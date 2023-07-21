@@ -2,23 +2,34 @@ const mongoose = require('mongoose');
 
 const TemplateSchema = new mongoose.Schema(
 	{
+		user: {
+			type: mongoose.Schema.ObjectId,
+			ref: 'User',
+			required: [true, 'Template should belong to one user']
+		},
+
 		name: {
 			type: String,
 			default: 'Untitled',
 		},
+		description: String,
 		thumbnail: {
 			type: String,
-			required: [true, 'Template must have a thumbnail to display']
 		},
-		description: String,
-		metadata: {
+		objects: {
 			type: Array,
+			default: [],
 			validate: {
 				validator: function (arr){
 					return arr.length > 0
 				},
 				message: 'Template must contain at least one element'
 			}
+		},
+
+		isPublic: {
+			type: Boolean,
+			default: false,
 		}
 	},
 	{

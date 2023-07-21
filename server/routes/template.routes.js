@@ -2,14 +2,16 @@ const router = require('express').Router();
 
 const templateController = require('../controllers/template.controller');
 const authController = require('../controllers/auth.controller');
+const permissionRouter = require('./template.permission.routes');
 
-router.get('/mines', authController.protect, templateController.getMines);
+router.use('/:templateId/permissions', permissionRouter);
 
-router
-	.route('/')
-	.get(templateController.getAllTemplates)
-	.post(templateController.createTemplate);
+router.use(authController.protect);
 
-router.route('/:id').patch(templateController.updateTemplate);
+router.get('/mines', templateController.getMines);
+
+router.route('/').get(templateController.getAllTemplates).post(templateController.createTemplate);
+
+router.route('/:id').get(templateController.getTemplate).patch(templateController.updateTemplate);
 
 module.exports = router;

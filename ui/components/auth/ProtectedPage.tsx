@@ -8,7 +8,7 @@ interface ProtectedPageProps {
 
 
 const ProtectedPage:React.FC<ProtectedPageProps> = ({children}) => {
-	const currentUser = useAppSelector(state => state.user.currentUser);
+	const currentUser = useAppSelector(state => state.app.currentUser);
 
 	if (!currentUser){
 		return <>...</>

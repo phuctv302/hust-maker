@@ -2,11 +2,11 @@ import React, {useState, useContext, RefObject, useEffect} from 'react';
 
 import { Grid } from 'theme-ui';
 import { CDropdown, CDropdownToggle, CDropdownMenu, CDropdownItem } from '@coreui/react';
-import CustomSlider from '../../slider/CustomSlider';
+import CustomSlider from '@components/slider/CustomSlider';
 import AppsIcon from '@mui/icons-material/Apps';
 
-import FabricCanvasContext from '../../canvas/CanvasContext';
-import { useAppSelector } from '../../../store/hooks';
+import FabricCanvasContext from '@components/canvas/CanvasContext';
+import { useAppSelector } from '@store/hooks';
 
 interface TransparencyToolProps {
 

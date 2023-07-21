@@ -1,0 +1,636 @@
+import React, { useContext, useCallback, useEffect, RefObject } from 'react';
+import { fabric } from 'fabric';
+import { v4 as uuid } from 'uuid';
+import ResizeObserver from 'resize-observer-polyfill';
+import { toast } from 'react-toastify';
+
+import { useAppDispatch, useAppSelector } from '@store/hooks';
+import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from '../CanvasSlice';
+
+import FabricCanvasContext from '@components/canvas/CanvasContext';
+import { updateTemplate } from 'services/dbhandler';
+
+interface CustomObject {
+	id: string;
+	superType: string;
+	undo: boolean;
+	removed: boolean;
+}
+declare module 'fabric' {
+	namespace fabric {
+		interface Object extends CustomObject {}
+	}
+}
+
+interface LayerProps {
+	id: string;
+	index: number;
+}
+
+interface CanvasProps {}
+
+let canSave = true;
+const Canvas: React.FC<CanvasProps> = ({}) => {
+	const fabricRef = useFabricCanvas();
+	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
+	const dispatch = useAppDispatch();
+
+	const currentUser = useAppSelector((state) => state.app.currentUser);
+	const template = useAppSelector((state) => state.app.template);
+	// const permission = useAppSelector(state => state.app.templatePermission);
+
+	// loading elements in the first time
+	useEffect(() => {
+		if (!canvas.current || !template) {
+			return;
+		}
+		if (template.objects) {
+			fabric.util.enlivenObjects(
+				template.objects,
+				(enlivenedObjects: fabric.Object[]) => {
+					enlivenedObjects.forEach((object) => {
+						canvas.current.add(object);
+					});
+				},
+				'fabric'
+			);
+		}
+	}, [canvas.current, template]);
+
+	// keyboard event listener
+	useEffect(() => {
+		if (!template || !canvas) {
+			return;
+		}
+
+		const onKeyDown = async (e: KeyboardEvent) => {
+			
+			if (e.key === 's' && e.ctrlKey) {
+				e.preventDefault();
+				if (!canSave) {
+					return;
+				}
+
+				try {
+					let zoom = canvas.current.getZoom();
+					if (zoom > 1) {
+						zoom = 1;
+					}
+					const transform = canvas.current.viewportTransform.slice();
+					canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+					const thumbnail = canvas.current.toDataURL();
+					canvas.current.viewportTransform = transform;
+					const updatedTemplate = await updateTemplate(template.id, {
+						objects: canvas.current.getObjects(),
+						thumbnail,
+					});
+
+					if (updatedTemplate) {
+						toast.success('Save template successfully');
+					}
+				} catch (err) {
+					console.error(err);
+					toast.error(err.response?.data?.message || 'Something went wrong');
+				}
+
+				canSave = false;
+			}
+		};
+
+		const onKeyUp = (e: KeyboardEvent) => {
+			if (e.key === 's' && e.ctrlKey) {
+				e.preventDefault();
+			}
+			canSave = true;
+		};
+
+		window.addEventListener('keydown', onKeyDown);
+		window.addEventListener('keyup', onKeyUp);
+
+		return () => {
+			window.removeEventListener('keydown', onKeyDown);
+			window.removeEventListener('keyup', onKeyUp);
+		};
+	}, [template, canvas]);
+
+	// Set event lister
+	useEffect(() => {
+		if (!canvas.current || !fabric) {
+			return;
+		}
+
+		// for objects
+		function onAddNewObjectHandler(opt: fabric.IEvent<MouseEvent>): void {
+			console.log('[+] New object added', opt.target);
+
+			const obj = opt.target;
+			console.log(JSON.parse(JSON.stringify(obj)));
+
+			if (!obj.superType && obj.type === 'path') {
+				obj.superType = 'path';
+			}
+
+			if (obj.id && obj.removed) {
+				// this mean users have ungroup
+				delete obj.removed;
+				delete obj.id;
+			}
+
+			if (!obj.id) {
+				// new object added not from sync
+				obj.set('id', uuid());
+				obj.toJSON = (function (toJSON) {
+					return function () {
+						return fabric.util.object.extend(toJSON.call(this), {
+							id: this.id,
+							superType: this.superType,
+						});
+					};
+				})(obj.toJSON);
+
+				const matrix = obj.calcTransformMatrix();
+				let absolutePosition = fabric.util.qrDecompose(matrix);
+				absolutePosition.left = absolutePosition.translateX;
+				absolutePosition.top = absolutePosition.translateY;
+
+				// save history to redux store
+				dispatch(
+					saveHistory({
+						old: null,
+						new: [
+							{
+								...obj.toObject(['id', 'superType']),
+								...absolutePosition,
+							},
+						],
+					})
+				);
+			}
+		}
+
+		function onMovingObjectHandler(opt: fabric.IEvent): void {
+			const selectedObjs = canvas.current.getActiveObjects();
+			const positions = selectedObjs.map((el: fabric.Object) => {
+				// calc actual left, top and angle
+				el.set({
+					originX: 'center',
+					originY: 'center',
+				});
+				const matrix = el.calcTransformMatrix();
+				const { translateX: left, translateY: top, angle } = fabric.util.qrDecompose(matrix);
+
+				return {
+					id: el.id,
+					left,
+					top,
+				};
+			});
+		}
+
+		function onBeforeTransformObject(opt: fabric.IEvent): void {
+			console.log('[x] Before transforming object: ', opt.transform);
+			console.log(opt);
+
+			const _activeObjs = canvas.current.getActiveObjects();
+			const activeObjs = _activeObjs.map((el) => {
+				// calc actual left, top and angle
+				el.set({
+					originX: 'center',
+					originY: 'center',
+				});
+				const matrix = el.calcTransformMatrix();
+				let { translateX: left, translateY: top, angle, scaleX, scaleY } = fabric.util.qrDecompose(matrix);
+
+				let newObj = {
+					...el.toObject(['id']),
+					left,
+					top,
+					angle,
+					scaleX,
+					scaleY,
+				};
+
+				return newObj;
+			});
+			opt.transform.originals = activeObjs;
+			opt.originals = activeObjs;
+		}
+
+		function onModifyObjectHandler(opt: fabric.IEvent): void {
+			console.log('[x] Object modified: ', opt);
+
+			let selectedObjs = canvas.current.getActiveObjects();
+			let updatedObjs = [];
+			updatedObjs = selectedObjs.map((el) => {
+				// calc actual left, top and angle
+				el.set({
+					originX: 'center',
+					originY: 'center',
+				});
+				const matrix = el.calcTransformMatrix();
+				let { translateX: left, translateY: top, angle, scaleX, scaleY } = fabric.util.qrDecompose(matrix);
+
+				let newObj = {
+					...el.toObject(['id']),
+					left,
+					top,
+					angle,
+					scaleX,
+					scaleY,
+				};
+
+				return newObj;
+			});
+
+			// save history to redux store
+			if (opt.transform) {
+				dispatch(
+					saveHistory({
+						old: opt.transform.originals,
+						new: updatedObjs,
+					})
+				);
+			}
+		}
+
+		function onChangeText(opt: fabric.IEvent) {
+			const obj = opt.target as fabric.Textbox;
+
+			dispatch(
+				saveHistory({
+					old: [
+						{
+							id: obj.id,
+							text: obj._textBeforeEdit,
+						},
+					],
+					new: [
+						{
+							id: obj.id,
+							text: obj.text,
+						},
+					],
+				})
+			);
+		}
+
+		function onRemoveObjectHandler(opt: fabric.IEvent): void {
+			console.log('[x] Object removed: ', opt.target);
+
+			const obj = opt.target;
+			if (obj.removed) {
+				return; // obj already removed, no sync again
+			}
+			obj.set('removed', true);
+			obj.toJSON = (function (toJSON) {
+				return function () {
+					return fabric.util.object.extend(toJSON.call(this), {
+						id: this.id,
+						removed: this.removed,
+					});
+				};
+			})(obj.toJSON);
+
+			// save history into redux
+			if (!obj.undo) {
+				dispatch(
+					saveHistory({
+						old: [obj],
+						new: null,
+					})
+				);
+			}
+		}
+
+		function onSelectObjectHandler(opt: fabric.IEvent) {
+			// get selection type
+			let selectedType = '';
+			let selectedObject: ActiveObjects = {
+				group: null,
+				activeSelection: null,
+				objects: null,
+			};
+
+			const activeObject = canvas.current.getActiveObject() as fabric.ActiveSelection &
+				fabric.Group &
+				fabric.Object;
+
+			if (activeObject.type === 'group' || activeObject.type === 'activeSelection') {
+				// user choose group of multiple objects
+				let types = [];
+				const objects = activeObject.getObjects();
+				const activeTypes = objects.map((el) => el.superType || el.type);
+				if (activeTypes.includes('path')) {
+					types.push('path');
+				}
+				if (activeTypes.includes('shape')) {
+					types.push('shape');
+				}
+				if (activeTypes.includes('textbox')) {
+					types.push('textbox');
+				}
+
+				selectedType = types.join(':');
+
+				selectedObject.objects = objects as fabric.Object[] & fabric.Textbox[] & fabric.Path[] & fabric.Image[];
+				selectedObject[activeObject.type] = activeObject;
+			} else {
+				// user choose only one object
+				selectedType = activeObject.superType || activeObject.type;
+				selectedObject.objects = [activeObject];
+			}
+
+			dispatch(setObjectType(selectedType));
+			dispatch(setActiveObjects(selectedObject));
+		}
+
+		function onDeselectObjectHandler() {
+			// use setTimeout to handle side effect in redux reducers
+			dispatch(removeActive());
+		}
+
+		// for canvas
+		const zoomHandler = (opt: fabric.IEvent<WheelEvent>): void => {
+			var delta = opt.e.deltaY; // > 0 (zoom in); < 0 (zoom out)
+			var zoom = canvas.current.getZoom();
+			zoom *= 0.999 ** delta;
+			if (zoom > 5) zoom = 5;
+			if (zoom < 0.5) zoom = 0.5;
+
+			canvas.current.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
+
+			opt.e.preventDefault();
+			opt.e.stopPropagation();
+		};
+
+		// on click
+		function clickHandler(opt: fabric.IEvent<MouseEvent>): void {
+			const evt = opt.e;
+			if (evt.ctrlKey === true) {
+				this.isDragging = true;
+				this.selection = false;
+				this.lastPosX = evt.clientX;
+				this.lastPosY = evt.clientY;
+			}
+		}
+
+		// on dragging
+		function dragHandler(opt: fabric.IEvent<MouseEvent>): void {
+			if (this.isDragging) {
+				var e = opt.e;
+				var vpt = this.viewportTransform;
+				vpt[4] += e.clientX - this.lastPosX;
+				vpt[5] += e.clientY - this.lastPosY;
+				this.requestRenderAll();
+				this.lastPosX = e.clientX;
+				this.lastPosY = e.clientY;
+			}
+		}
+
+		// on release click
+		function releaseHandler(opt: fabric.IEvent<MouseEvent>): void {
+			// on mouse up we want to recalculate new interaction
+			// for all objects, so we call setViewportTransform
+			this.setViewportTransform(this.viewportTransform);
+			this.isDragging = false;
+			this.selection = true;
+		}
+
+		// CUSTOM EVENT
+		function onModifyObjectHistoryHandler(opt: any) {
+			dispatch(
+				saveHistory({
+					old: opt.originals,
+					new: opt.target,
+				})
+			);
+
+			console.log('[x] Saved to history: ', {
+				old: opt.originals,
+				new: opt.target,
+			});
+		}
+
+		function onUpdateLayer(opt: any) {
+			console.log('[x] Update layer: ', opt.target);
+
+			const newLayer = opt.target as fabric.Object[];
+			const originals = opt.transform.originals as fabric.Object[];
+
+			// sync to other clients
+			let zoom = canvas.current.getZoom();
+			if (zoom > 1) {
+				zoom = 1;
+			}
+			const transform = canvas.current.viewportTransform.slice();
+			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			const thumbnail = canvas.current.toDataURL();
+			canvas.current.viewportTransform = transform;
+
+			// save to history
+			if (originals) {
+				dispatch(
+					saveHistory({
+						actionType: 'layer',
+						old: originals,
+						new: newLayer,
+					})
+				);
+			}
+		}
+
+		canvas.current.on('object:added', onAddNewObjectHandler);
+		canvas.current.on('object:moving', onMovingObjectHandler);
+		canvas.current.on('object:modified', onModifyObjectHandler);
+		canvas.current.on('object:removed', onRemoveObjectHandler);
+		canvas.current.on('selection:updated', onSelectObjectHandler);
+		canvas.current.on('selection:created', onSelectObjectHandler);
+		canvas.current.on('selection:cleared', onDeselectObjectHandler);
+		canvas.current.on('before:transform', onBeforeTransformObject);
+		canvas.current.on('text:editing:exited', onChangeText);
+
+		canvas.current.on('mouse:wheel', zoomHandler);
+		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
+		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
+		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
+
+		canvas.current.on('history:updated', onModifyObjectHistoryHandler);
+		canvas.current.on('layer:updated', onUpdateLayer);
+
+		return () => {
+			canvas.current.off('object:modified', onModifyObjectHandler);
+			canvas.current.off('object:added', onAddNewObjectHandler);
+			canvas.current.off('object:moving', onMovingObjectHandler);
+			canvas.current.off('object:modified', onModifyObjectHandler);
+			canvas.current.off('object:removed', onRemoveObjectHandler);
+			canvas.current.off('selection:updated', onSelectObjectHandler);
+			canvas.current.off('selection:created', onSelectObjectHandler);
+			canvas.current.off('selection:cleared', onDeselectObjectHandler);
+			canvas.current.off('before:transform', onBeforeTransformObject);
+			canvas.current.off('text:editing:exited', onChangeText);
+
+			canvas.current.off('mouse:wheel', zoomHandler);
+			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
+			canvas.current.off('mouse:move', dragHandler.bind(canvas.current));
+			canvas.current.off('mouse:up', releaseHandler.bind(canvas.current));
+
+			canvas.current.off('history:modified', onModifyObjectHistoryHandler);
+			canvas.current.off('layer:updated', onUpdateLayer);
+		};
+	}, [canvas.current]);
+
+
+	// init editor canvas
+	useEffect(() => {
+		if (!canvas.current || !fabric) {
+			return;
+		}
+
+		if (currentUser.id != template.user.id){
+			fabric.Object.prototype.selectable = false;
+		}
+
+		canvas.current.setWidth(canvas.current.wrapperEl.parentNode.offsetWidth);
+		canvas.current.setHeight(canvas.current.wrapperEl.parentNode.offsetHeight);
+		canvas.current.backgroundColor = '#fff';
+
+		canvas.current.setWidth(500).setHeight(300);
+		// canvas.current.setDimensions({width: 1, height: 1}, {cssOnly: true});
+		fabric.Object.prototype.borderColor = '#7d2ae8';
+		fabric.Object.prototype.cornerColor = '#ffffff';
+		fabric.Object.prototype.cornerStyle = 'circle';
+		fabric.Object.prototype.cornerStrokeColor = '#666';
+		fabric.Object.prototype.transparentCorners = false;
+		fabric.Object.prototype.centeredRotation = true;
+		fabric.Object.prototype.strokeUniform = true;
+		fabric.Object.prototype.noScaleCache = false;
+		fabric.Path.prototype.originX = 'center';
+		fabric.Path.prototype.originY = 'center';
+		fabric.ActiveSelection.prototype.originX = 'center';
+		fabric.ActiveSelection.prototype.originY = 'center';
+		fabric.Group.prototype.originX = 'center';
+		fabric.Group.prototype.originY = 'center';
+		fabric.Textbox.prototype.fontFamily = 'Roboto';
+		// this code help to keep custom attributes when grouping, loading from JSON
+		fabric.Object.prototype.toObject = (function (toObject) {
+			return function (propertiesToInclude) {
+				const objectData = toObject.call(this, propertiesToInclude);
+				const customAttributes = {
+					id: this.id || '',
+					superType: this.superType || '',
+					removed: this.removed || '',
+					undo: this.undo || '',
+				};
+
+				return fabric.util.object.extend(objectData, customAttributes);
+			};
+		})(fabric.Object.prototype.toObject);
+
+		// Custom rotation
+		const originalControl = fabric.Object.prototype.controls.mtr;
+
+		var rotateIcon =
+			'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTEyIDZ2M2w0LTQtNC00djNjLTQuNDIgMC04IDMuNTgtOCA4IDAgMS41Ny40NiAzLjAzIDEuMjQgNC4yNkw2LjcgMTQuOGMtLjQ1LS44My0uNy0xLjc5LS43LTIuOCAwLTMuMzEgMi42OS02IDYtNnptNi43NiAxLjc0TDE3LjMgOS4yYy40NC44NC43IDEuNzkuNyAyLjggMCAzLjMxLTIuNjkgNi02IDZ2LTNsLTQgNCA0IDR2LTNjNC40MiAwIDgtMy41OCA4LTggMC0xLjU3LS40Ni0zLjAzLTEuMjQtNC4yNnoiLz48L3N2Zz4=';
+		var img = document.createElement('img');
+		img.src = rotateIcon;
+
+		const customRotation = new fabric.Control({
+			x: 0,
+			y: -0.5,
+			offsetY: -25,
+			cursorStyle: 'crosshair',
+			actionHandler: fabric.controlsUtils.rotationWithSnapping,
+			actionName: 'rotate',
+			render: renderIcon,
+			cornerSize: 28,
+			withConnection: false,
+		});
+		fabric.Object.prototype.controls.mtr = customRotation;
+		fabric.Textbox.prototype.controls.mtr = customRotation;
+
+		// here's where the render action for the control is defined
+		function renderIcon(
+			ctx: CanvasRenderingContext2D,
+			left: number,
+			top: number,
+			styleOverride: any,
+			fabricObject: fabric.Object
+		) {
+			var size = 20;
+			ctx.save();
+			ctx.translate(left, top);
+			ctx.rotate(fabric.util.degreesToRadians(fabricObject.angle));
+			ctx.drawImage(img, -size / 2, -size / 2, size, size);
+			ctx.restore();
+		}
+
+		// const resizeObserver = initResizeObserver();
+	}, [canvas.current]);
+
+	// TODO: Handler resize for responsive canvas
+	const initResizeObserver = (): ResizeObserver => {
+		if (!canvas.current) {
+			return;
+		}
+
+		const canvasParent = canvas.current.wrapperEl.parentNode;
+		if (!canvasParent) {
+			return;
+		}
+
+		const resizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]) => {
+			let { width = 0, height = 0 } = (entries[0] && entries[0].contentRect) || {};
+
+			width = Math.max(width, 100);
+			height = Math.max(height, 100);
+
+			canvas.current.setWidth(width).setHeight(height);
+
+			let imageBackground: fabric.Image = canvas.current.backgroundImage as fabric.Image;
+			if (imageBackground) {
+				let scaleX = width / imageBackground.width;
+				let scaleY = height / imageBackground.height;
+				if (imageBackground.height >= imageBackground.width) {
+					scaleX = scaleY;
+					if (canvas.current.getWidth() < imageBackground.width * scaleX) {
+						scaleX = scaleX * (canvas.current.getWidth() / (imageBackground.width * scaleX));
+					}
+				} else {
+					scaleY = scaleX;
+					if (canvas.current.getHeight() < imageBackground.height * scaleX) {
+						scaleX = scaleX * (canvas.current.getHeight() / (imageBackground.height * scaleX));
+					}
+				}
+
+				canvas.current.zoomToPoint(new fabric.Point(0, 0), scaleX);
+				canvas.current.renderAll();
+			}
+		});
+		resizeObserver.observe(canvasParent);
+
+		return resizeObserver;
+	};
+
+	return <canvas ref={fabricRef}></canvas>;
+};
+
+const useFabricCanvas = () => {
+	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
+	const fabricRef = useCallback((element) => {
+		if (!element) {
+			return canvas.current?.dispose();
+		}
+
+		canvas.current = new fabric.Canvas(element, {
+			backgroundColor: '#fff',
+			preserveObjectStacking: true,
+			width: 500,
+			height: 450,
+		});
+	}, []);
+
+	return fabricRef;
+};
+
+export default Canvas;
+export { useFabricCanvas, Canvas };

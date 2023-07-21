@@ -1,7 +1,7 @@
 const fs = require('fs');
 
 const Design = require('../models/design.model');
-const Permission = require('../models/permission.model');
+const Permission = require('../models/design.permission.model');
 const Product = require('../models/product.model');
 const AppError = require('../utils/app.error');
 const catchAsync = require('../utils/catch.async');
@@ -97,9 +97,7 @@ exports.updateDesign = catchAsync(async (req, res, next) => {
 
 	res.status(200).json({
 		status: 'success',
-		data: {
-			doc: updatedDesign,
-		},
+		data: updatedDesign
 	});
 });
 exports.deleteDesign = factory.deleteOne(Design);

@@ -29,16 +29,7 @@ const VISIBLE_AVATARS = 3;
 
 interface MyHeaderProps {}
 
-function PermissionItem({
-	id,
-	name,
-	email,
-	status,
-	type,
-	onChange,
-	image,
-	disabled,
-}) {
+function PermissionItem({ id, name, email, status, type, onChange, image, disabled }) {
 	const handleChangeAccess = (value: string) => {
 		onChange(id, value);
 	};
@@ -83,9 +74,7 @@ function PermissionItem({
 								</Text>
 							</Box>
 							<Box sx={{ width: '-webkit-fill-available' }}>
-								<Text ellipsis={{ tooltip: email }}>
-									{status === 'pending' ? 'Pending' : email}
-								</Text>
+								<Text ellipsis={{ tooltip: email }}>{status === 'pending' ? 'Pending' : email}</Text>
 							</Box>
 						</Flex>
 					</Flex>
@@ -116,8 +105,8 @@ function InvitationForm() {
 	const [permissions, setPermissions] = useState([]);
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 
-	const design = useAppSelector((state) => state.user.design);
-	const currentUser = useAppSelector((state) => state.user.currentUser);
+	const design = useAppSelector((state) => state.app.design);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
 
 	useEffect(() => {
 		const fetchData = async () => {
@@ -138,9 +127,7 @@ function InvitationForm() {
 		await updatePermission(id, value);
 	};
 
-	const handleChangeTextfield = (
-		event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-	) => {
+	const handleChangeTextfield = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		setEmail(event.target.value);
 	};
 
@@ -189,9 +176,7 @@ function InvitationForm() {
 								onChange={handleChangeTextfield}
 								placeholder='Add emails'
 								error={!isValidEmail}
-								helperText={
-									!isValidEmail && 'Invalid email address'
-								}
+								helperText={!isValidEmail && 'Invalid email address'}
 								onBlur={handleBlurTextfield}
 							/>
 						</Box>
@@ -222,7 +207,7 @@ function InvitationForm() {
 				>
 					<Text strong>Accessed users</Text>
 
-					<Box sx={{ width: '100%', overflowY: 'scroll', maxHeight: 300 }}>
+					<Box sx={{ width: '100%', overflowY: 'auto', maxHeight: 300 }}>
 						<Box
 							padding='10px 6px'
 							sx={{
@@ -280,9 +265,7 @@ function InvitationForm() {
 							permissions.map((el, index) => {
 								return (
 									<PermissionItem
-										disabled={
-											currentUser.id != design.user.id
-										}
+										disabled={currentUser.id != design.user.id}
 										id={el.id}
 										key={index}
 										name={el.user.name}
@@ -301,11 +284,7 @@ function InvitationForm() {
 
 			{currentUser.id == design.user.id && (
 				<Box sx={{ width: '100%' }}>
-					<Button
-						variant='contained'
-						fullWidth
-						onClick={sendEmailInvitation}
-					>
+					<Button variant='contained' fullWidth onClick={sendEmailInvitation}>
 						Send
 					</Button>
 				</Box>
@@ -391,7 +370,7 @@ async function sendInvitation(email: string, access: string, designId: string) {
 const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 	const socket: Socket = useContext(SocketContext);
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
-	const design = useAppSelector((state) => state.user.design);
+	const design = useAppSelector((state) => state.app.design);
 
 	const [designName, setDesignName] = useState<string>(design?.name || '');
 	const [joiners, setJoiners] = useState([]);
@@ -409,7 +388,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 		setDesignName(design.name);
 	}, [design]);
 
-	const currentUser = useAppSelector((state) => state.user.currentUser);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
 
 	// update Joiners collab in header
 	useEffect(() => {
@@ -463,7 +442,6 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 		}
 	};
 
-	
 	const hiddenJoiners = joiners.slice(VISIBLE_AVATARS);
 
 	return (
@@ -574,19 +552,12 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 									title={
 										<div>
 											{hiddenJoiners.map((el, index) => {
-												return (
-													<div key={index}>
-														{el.name}
-													</div>
-												);
+												return <div key={index}>{el.name}</div>;
 											})}
 										</div>
 									}
 								>
-									<Avatar
-										sx={{ width: 32, height: 32 }}
-										sizes='small'
-									>
+									<Avatar sx={{ width: 32, height: 32 }} sizes='small'>
 										+{hiddenJoiners.length}
 									</Avatar>
 								</Tooltip>
@@ -609,9 +580,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 						/>
 					</Flex>
 
-					<Flex
-						sx={{ alignItems: 'center', justifyContent: 'center' }}
-					>
+					<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
 						<IconButton
 							onClick={downloadImage}
 							size='large'
@@ -625,9 +594,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 					</Flex>
 
 					<Box>
-						<Avatar
-							src={`http://localhost:4354/images/users/${currentUser.image}`}
-						/>
+						<Avatar src={`http://localhost:4354/images/users/${currentUser.image}`} />
 					</Box>
 				</Flex>
 			</Flex>
@@ -638,19 +605,26 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 // update design name
 async function updateDesignName(designId: string, newName: string) {
 	try {
+		const token = getAuthTokenFromCookie();
 		const url = `http://127.0.0.1:4354/api/v1/designs/${designId}`;
-		const res = await axios.patch(url, {
-			name: newName,
-		});
+		const res = await axios.patch(
+			url,
+			{
+				name: newName,
+			},
+			{
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			}
+		);
 
 		if (res.data.status === 'success') {
 			return res.data.data;
 		}
 	} catch (err) {
 		console.log(err);
-		toast.error(
-			err.response?.data?.message || 'Error updating Design name'
-		);
+		toast.error(err.response?.data?.message || 'Error updating Design name');
 	}
 }
 

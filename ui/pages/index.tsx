@@ -17,7 +17,7 @@ import ProtectedPage from '../components/auth/ProtectedPage';
 interface indexProps {}
 
 const Home: React.FC<indexProps> = ({}) => {
-	const currentUser = useAppSelector((state) => state.user.currentUser);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
 	if (!currentUser) {
 		return <>...</>;
 	}

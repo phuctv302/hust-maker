@@ -9,7 +9,6 @@ import { undo, redo } from '../canvas/CanvasSlice';
 import FabricCanvasContext from '../canvas/CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
 import { Socket } from 'socket.io-client';
-import { current } from '@reduxjs/toolkit';
 import { useAppSelector } from '@store/hooks';
 
 interface UndoRedoProps {
@@ -19,31 +18,18 @@ interface UndoRedoProps {
 	onRedo: (canvas: fabric.Canvas, socket: Socket, design: any) => void;
 }
 
-const UndoRedo: React.FC<UndoRedoProps> = ({
-	canUndo,
-	canRedo,
-	onUndo,
-	onRedo,
-}) => {
+const UndoRedo: React.FC<UndoRedoProps> = ({ canUndo, canRedo, onUndo, onRedo }) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
-	const design = useAppSelector(state => state.user.design);
+	const design = useAppSelector((state) => state.app.design);
 	const socket: Socket = useContext(SocketContext);
 
 	return (
 		<ButtonGroup size='small'>
-			<Button
-				onClick={() => onUndo(canvas.current, socket, design)}
-				disabled={!canUndo}
-			>
-				{' '}
-				Undo{' '}
+			<Button onClick={() => onUndo(canvas.current, socket, design)} disabled={!canUndo}>
+				Undo
 			</Button>
-			<Button
-				onClick={() => onRedo(canvas.current, socket, design)}
-				disabled={!canRedo}
-			>
-				{' '}
-				Redo{' '}
+			<Button onClick={() => onRedo(canvas.current, socket, design)} disabled={!canRedo}>
+				Redo
 			</Button>
 		</ButtonGroup>
 	);
@@ -62,14 +48,9 @@ interface Action {
 	new: fabric.Object[];
 }
 
-const handleUndo = (
-	present: Action,
-	canvas: fabric.Canvas,
-	socket: Socket,
-	design: any
-) => {
+const handleUndo = (present: Action, canvas: fabric.Canvas, socket: Socket, design: any) => {
 	const activeObject = canvas.getActiveObject();
-	if (activeObject && activeObject.type === 'activeSelection'){
+	if (activeObject && activeObject.type === 'activeSelection') {
 		canvas.discardActiveObject();
 	}
 
@@ -77,10 +58,8 @@ const handleUndo = (
 		case 'layer':
 			const preLayer = present.old;
 			if (preLayer) {
-				preLayer.forEach((layer) => {
-					const curObj = canvas
-						.getObjects()
-						.find((el) => el.id === layer.id);
+				preLayer.forEach((layer: any) => {
+					const curObj = canvas.getObjects().find((el) => el.id === layer.id);
 					if (curObj) {
 						canvas.moveTo(curObj, layer.index);
 					}
@@ -102,9 +81,7 @@ const handleUndo = (
 			if (!present.old) {
 				// remove new object added
 				present.new.forEach((removedObj) => {
-					const curObj = canvas
-						.getObjects()
-						.find((el) => el.id === removedObj.id);
+					const curObj = canvas.getObjects().find((el) => el.id === removedObj.id);
 					if (curObj) {
 						curObj.undo = true;
 						canvas.remove(curObj);
@@ -116,38 +93,22 @@ const handleUndo = (
 			if (present.old && present.new) {
 				// rollback updated object
 				present.old.forEach((oldObj) => {
-					const curObj = canvas
-						.getObjects()
-						.find((el) => el.id === oldObj.id);
+					const curObj = canvas.getObjects().find((el) => el.id === oldObj.id);
 					if (curObj) {
-						console.log('set: ', oldObj);
 						curObj.set(oldObj);
 					}
 				});
 				canvas.renderAll();
 
 				// sync to other clients
-				let zoom = canvas.getZoom();
-				if (zoom > 1) {
-					zoom = 1;
-				}
-				const transform = canvas.viewportTransform.slice();
-				canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-				const thumbnail = canvas.toDataURL();
-				canvas.viewportTransform = transform;
-				socket.emit('edit-client', {
-					id: design.id,
-					cacheObjects: canvas.getObjects(),
-					data: present.old,
-					thumbnail: thumbnail,
-				});
+				canvas.fire('object:undoredo', {target: present.old});
 			}
 
 			if (!present.new) {
 				// add new object removed
 				const newObjs = present.old.map((el) => {
-					if(el.removed) delete el.removed;
-					if(el.undo) delete el.undo;
+					if (el.removed) delete el.removed;
+					if (el.undo) delete el.undo;
 
 					return el;
 				});
@@ -155,21 +116,8 @@ const handleUndo = (
 				canvas.add(...newObjs);
 				canvas.renderAll();
 
-				// sync to other clients
-				let zoom = canvas.getZoom();
-				if (zoom > 1) {
-					zoom = 1;
-				}
-				const transform = canvas.viewportTransform.slice();
-				canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-				const thumbnail = canvas.toDataURL();
-				canvas.viewportTransform = transform;
-				socket.emit('edit-client', {
-					id: design.id,
-					cacheObjects: canvas.getObjects(),
-					data: newObjs,
-					thumbnail: thumbnail,
-				});
+				// // sync to other clients
+				canvas.fire('object:undoredo', {target: newObjs});
 			}
 			break;
 
@@ -178,16 +126,10 @@ const handleUndo = (
 	}
 };
 
-const handleRedo = (
-	present: Action,
-	canvas: fabric.Canvas,
-	socket: Socket,
-	design: any
-) => {
-
+const handleRedo = (present: Action, canvas: fabric.Canvas, socket: Socket, design: any) => {
 	// discard activeSelection to set the right position of object
 	const activeSelection = canvas.getActiveObject();
-	if (activeSelection && activeSelection.type === 'activeSelection'){
+	if (activeSelection && activeSelection.type === 'activeSelection') {
 		canvas.discardActiveObject();
 	}
 
@@ -195,10 +137,8 @@ const handleRedo = (
 		case 'layer':
 			const newLayer = present.new;
 			if (newLayer) {
-				newLayer.forEach((layer) => {
-					const curObj = canvas
-						.getObjects()
-						.find((el) => el.id === layer.id);
+				newLayer.forEach((layer: any) => {
+					const curObj = canvas.getObjects().find((el) => el.id === layer.id);
 					if (curObj) {
 						canvas.moveTo(curObj, layer.index);
 					}
@@ -245,50 +185,21 @@ const handleRedo = (
 				);
 
 				// sync to other clients
-				let zoom = canvas.getZoom();
-				if (zoom > 1) {
-					zoom = 1;
-				}
-				const transform = canvas.viewportTransform.slice();
-				canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-				const thumbnail = canvas.toDataURL();
-				canvas.viewportTransform = transform;
-				socket.emit('edit-client', {
-					id: design.id,
-					cacheObjects: canvas.getObjects(),
-					data: newObjs,
-					thumbnail: thumbnail,
-				});
+				canvas.fire('object:undoredo', {target: newObjs});
 			}
 
 			if (present.old && present.new) {
 				// rollback updated object
 				present.new.forEach((newObj) => {
-					const curObj = canvas
-						.getObjects()
-						.find((el) => el.id === newObj.id);
+					const curObj = canvas.getObjects().find((el) => el.id === newObj.id);
 					if (curObj) {
 						curObj.set(newObj);
 					}
 				});
 				canvas.renderAll();
 
-
 				// sync to other clients
-				let zoom = canvas.getZoom();
-				if (zoom > 1) {
-					zoom = 1;
-				}
-				const transform = canvas.viewportTransform.slice();
-				canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-				const thumbnail = canvas.toDataURL();
-				canvas.viewportTransform = transform;
-				socket.emit('edit-client', {
-					id: design.id,
-					cacheObjects: canvas.getObjects(),
-					data: present.new,
-					thumbnail: thumbnail,
-				});
+				canvas.fire('object:undoredo', {target: present.new});
 			}
 
 			if (!present.new) {
@@ -305,7 +216,6 @@ const handleRedo = (
 		default:
 			break;
 	}
-
 };
 
 const mapDispatchToProps = (dispatch: AppDispatch) => {
