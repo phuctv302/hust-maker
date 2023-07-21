@@ -16,7 +16,7 @@ exports.getUserFromToken = catchAsync(async (req, res, next) => {
 		status: 'success',
 		data: currentUser
 	});
-})
+});
 
 exports.getUser = factory.getOne(User);
 exports.getAllUsers = factory.getAll(User);

@@ -9,17 +9,7 @@ const userSchema = new mongoose.Schema(
 			required: [true, 'Please provide your name!'],
 			trim: true,
 		},
-		phone: {
-			type: String,
-			required: false,
-			validate: {
-				validator: function (val) {
-					return validator.isMobilePhone(val, 'vi-VN');
-				},
-				message: '{VALUE} is not a valid Vietnam phone number',
-			},
-			unique: true,
-		},
+		
 		image: {
 			type: String,
 			default: 'default.jpg'

@@ -7,10 +7,10 @@ import { ButtonGroup, Button } from '@mui/material';
 import { AppDispatch, RootState } from '../../store/store';
 import { undo, redo } from '../canvas/CanvasSlice';
 import FabricCanvasContext from '../canvas/CanvasContext';
-import DesignContext from '../../pages/designs/DesignContext';
 import { SocketContext } from '../../pages/designs/[designId]';
 import { Socket } from 'socket.io-client';
 import { current } from '@reduxjs/toolkit';
+import { useAppSelector } from '@store/hooks';
 
 interface UndoRedoProps {
 	canUndo: boolean;
@@ -26,7 +26,7 @@ const UndoRedo: React.FC<UndoRedoProps> = ({
 	onRedo,
 }) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
-	const design = useContext(DesignContext);
+	const design = useAppSelector(state => state.user.design);
 	const socket: Socket = useContext(SocketContext);
 
 	return (

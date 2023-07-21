@@ -6,18 +6,11 @@ import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import {
-	setObjectType,
-	saveHistory,
-	setActiveObjects,
-	ActiveObjects,
-	removeActive,
-} from './CanvasSlice';
+import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from './CanvasSlice';
 
 import FabricCanvasContext from './CanvasContext';
 import { SocketContext } from '../../pages/designs/[designId]';
 import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
-import DesignContext from '../../pages/designs/DesignContext';
 
 interface CustomObject {
 	id: string;
@@ -61,7 +54,8 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	const dispatch = useAppDispatch();
 
 	const currentUser = useAppSelector((state) => state.user.currentUser);
-	const design = useContext(DesignContext);
+	const designPermission = useAppSelector((state) => state.user.designPermission);
+	const design = useAppSelector((state) => state.user.design);
 
 	// collaborative sync
 	useEffect(() => {
@@ -90,19 +84,14 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				if (!existed) {
 					fabric.util.enlivenObjects(
 						receiveObj,
-						(
-							enlivenedObjects: fabric.Object[] & fabric.Textbox[]
-						) => {
+						(enlivenedObjects: fabric.Object[] & fabric.Textbox[]) => {
 							enlivenedObjects.forEach((object) => {
 								object.toJSON = (function (toJSON) {
 									return function () {
-										return fabric.util.object.extend(
-											toJSON.call(this),
-											{
-												id: this.id,
-												superType: this.superType,
-											}
-										);
+										return fabric.util.object.extend(toJSON.call(this), {
+											id: this.id,
+											superType: this.superType,
+										});
 									};
 								})(object.toJSON);
 								canvas.current.add(object);
@@ -112,26 +101,19 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					);
 				}
 			} else {
-				const existingObj = objects.find(
-					(el) => el.id === receiveObj.id
-				);
+				const existingObj = objects.find((el) => el.id === receiveObj.id);
 				if (!existingObj && !receiveObj.removed) {
 					// create new object on sync
 					fabric.util.enlivenObjects(
 						[receiveObj],
-						(
-							enlivenedObjects: fabric.Object[] & fabric.Textbox[]
-						) => {
+						(enlivenedObjects: fabric.Object[] & fabric.Textbox[]) => {
 							enlivenedObjects.forEach((object) => {
 								object.toJSON = (function (toJSON) {
 									return function () {
-										return fabric.util.object.extend(
-											toJSON.call(this),
-											{
-												id: this.id,
-												superType: this.superType,
-											}
-										);
+										return fabric.util.object.extend(toJSON.call(this), {
+											id: this.id,
+											superType: this.superType,
+										});
 									};
 								})(object.toJSON);
 								canvas.current.add(object);
@@ -157,9 +139,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const newLayer = data.data;
 
 			newLayer.forEach((layer) => {
-				const curObj = canvas.current
-					.getObjects()
-					.find((el) => el.id === layer.id);
+				const curObj = canvas.current.getObjects().find((el) => el.id === layer.id);
 				if (curObj) {
 					canvas.current.moveTo(curObj, layer.index);
 				}
@@ -269,11 +249,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					originY: 'center',
 				});
 				const matrix = el.calcTransformMatrix();
-				const {
-					translateX: left,
-					translateY: top,
-					angle,
-				} = fabric.util.qrDecompose(matrix);
+				const { translateX: left, translateY: top, angle } = fabric.util.qrDecompose(matrix);
 
 				return {
 					id: el.id,
@@ -313,13 +289,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					originY: 'center',
 				});
 				const matrix = el.calcTransformMatrix();
-				let {
-					translateX: left,
-					translateY: top,
-					angle,
-					scaleX,
-					scaleY,
-				} = fabric.util.qrDecompose(matrix);
+				let { translateX: left, translateY: top, angle, scaleX, scaleY } = fabric.util.qrDecompose(matrix);
 
 				let newObj = {
 					...el.toObject(['id']),
@@ -348,13 +318,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					originY: 'center',
 				});
 				const matrix = el.calcTransformMatrix();
-				let {
-					translateX: left,
-					translateY: top,
-					angle,
-					scaleX,
-					scaleY,
-				} = fabric.util.qrDecompose(matrix);
+				let { translateX: left, translateY: top, angle, scaleX, scaleY } = fabric.util.qrDecompose(matrix);
 
 				let newObj = {
 					...el.toObject(['id']),
@@ -470,21 +434,15 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				objects: null,
 			};
 
-			const activeObject =
-				canvas.current.getActiveObject() as fabric.ActiveSelection &
-					fabric.Group &
-					fabric.Object;
+			const activeObject = canvas.current.getActiveObject() as fabric.ActiveSelection &
+				fabric.Group &
+				fabric.Object;
 
-			if (
-				activeObject.type === 'group' ||
-				activeObject.type === 'activeSelection'
-			) {
+			if (activeObject.type === 'group' || activeObject.type === 'activeSelection') {
 				// user choose group of multiple objects
 				let types = [];
 				const objects = activeObject.getObjects();
-				const activeTypes = objects.map(
-					(el) => el.superType || el.type
-				);
+				const activeTypes = objects.map((el) => el.superType || el.type);
 				if (activeTypes.includes('path')) {
 					types.push('path');
 				}
@@ -497,10 +455,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 				selectedType = types.join(':');
 
-				selectedObject.objects = objects as fabric.Object[] &
-					fabric.Textbox[] &
-					fabric.Path[] &
-					fabric.Image[];
+				selectedObject.objects = objects as fabric.Object[] & fabric.Textbox[] & fabric.Path[] & fabric.Image[];
 				selectedObject[activeObject.type] = activeObject;
 			} else {
 				// user choose only one object
@@ -525,10 +480,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			if (zoom > 5) zoom = 5;
 			if (zoom < 0.5) zoom = 0.5;
 
-			canvas.current.zoomToPoint(
-				{ x: opt.e.offsetX, y: opt.e.offsetY },
-				zoom
-			);
+			canvas.current.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
 
 			opt.e.preventDefault();
 			opt.e.stopPropagation();
@@ -559,6 +511,10 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		const emitCursorPosition = (cursorData) => {
+			if (!socket) {
+				return;
+			}
+
 			socket.emit('cursor-position', cursorData);
 		};
 
@@ -690,10 +646,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			canvas.current.off('mouse:move', dragHandler.bind(canvas.current));
 			canvas.current.off('mouse:up', releaseHandler.bind(canvas.current));
 
-			canvas.current.off(
-				'history:modified',
-				onModifyObjectHistoryHandler
-			);
+			canvas.current.off('history:modified', onModifyObjectHistoryHandler);
 			canvas.current.off('layer:updated', onUpdateLayer);
 		};
 	}, [canvas.current]);
@@ -710,13 +663,10 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					enlivenedObjects.forEach((object) => {
 						object.toJSON = (function (toJSON) {
 							return function () {
-								return fabric.util.object.extend(
-									toJSON.call(this),
-									{
-										id: this.id,
-										superType: this.superType,
-									}
-								);
+								return fabric.util.object.extend(toJSON.call(this), {
+									id: this.id,
+									superType: this.superType,
+								});
 							};
 						})(object.toJSON);
 						canvas.current.add(object);
@@ -743,32 +693,20 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				if (image.height >= image.width) {
 					scaleX = scaleY;
 					if (canvas.current.getWidth() < image.width * scaleX) {
-						scaleX =
-							scaleX *
-							(canvas.current.getWidth() /
-								(image.width * scaleX));
+						scaleX = scaleX * (canvas.current.getWidth() / (image.width * scaleX));
 					}
 				} else {
 					scaleY = scaleX;
 					if (canvas.current.getHeight() < image.height * scaleX) {
-						scaleX =
-							scaleX *
-							(canvas.current.getHeight() /
-								(image.height * scaleX));
+						scaleX = scaleX * (canvas.current.getHeight() / (image.height * scaleX));
 					}
 				}
 
-				canvas.current.setBackgroundImage(
-					image,
-					canvas.current.renderAll.bind(canvas.current)
-				);
+				canvas.current.setBackgroundImage(image, canvas.current.renderAll.bind(canvas.current));
 
 				// TODO: center the background image
 				canvas.current.setWidth(image.width);
-				canvas.current.zoomToPoint(
-					new fabric.Point(image.left, image.top),
-					scaleX
-				);
+				canvas.current.zoomToPoint(new fabric.Point(image.left, image.top), scaleX);
 
 				canvas.current.renderAll();
 			},
@@ -782,13 +720,14 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			return;
 		}
 
-		canvas.current.setWidth(
-			canvas.current.wrapperEl.parentNode.offsetWidth
-		);
-		canvas.current.setHeight(
-			canvas.current.wrapperEl.parentNode.offsetHeight
-		);
+		canvas.current.setWidth(canvas.current.wrapperEl.parentNode.offsetWidth);
+		canvas.current.setHeight(canvas.current.wrapperEl.parentNode.offsetHeight);
 		canvas.current.backgroundColor = '#fff';
+
+		console.log(designPermission);
+		if (designPermission && designPermission.status === 'accepted' && designPermission.type === 'view') {
+			fabric.Object.prototype.selectable = false;
+		}
 
 		// canvas.current.setDimensions({width: 1, height: 1}, {cssOnly: true});
 		addBackground();
@@ -864,8 +803,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		return () => {
 			resizeObserver.disconnect();
-		}
-
+		};
 	}, [design]);
 
 	// TODO: Handler resize for responsive canvas
@@ -873,56 +811,40 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		if (!canvas.current) {
 			return;
 		}
-		console.log('Test resize: ');
-		console.log(canvas.current);
-		console.log('*');
 
 		const canvasParent = canvas.current.wrapperEl.parentNode;
-		const resizeObserver = new ResizeObserver(
-			(entries: ResizeObserverEntry[]) => {
-				const { width = 0, height = 0 } =
-					(entries[0] && entries[0].contentRect) || {};
-				canvas.current.setWidth(width).setHeight(height);
-				let imageBackground: fabric.Image = canvas.current
-					.backgroundImage as fabric.Image;
-				if (imageBackground) {
-					let scaleX = width / imageBackground.width;
-					let scaleY = height / imageBackground.height;
-					if (imageBackground.height >= imageBackground.width) {
-						scaleX = scaleY;
-						if (
-							canvas.current.getWidth() <
-							imageBackground.width * scaleX
-						) {
-							scaleX =
-								scaleX *
-								(canvas.current.getWidth() /
-									(imageBackground.width * scaleX));
-						}
-					} else {
-						scaleY = scaleX;
-						if (
-							canvas.current.getHeight() <
-							imageBackground.height * scaleX
-						) {
-							scaleX =
-								scaleX *
-								(canvas.current.getHeight() /
-									(imageBackground.height * scaleX));
-						}
-					}
+		if (!canvasParent) {
+			return;
+		}
 
-					canvas.current.zoomToPoint(
-						new fabric.Point(
-							imageBackground.left,
-							imageBackground.top
-						),
-						scaleX
-					);
-					canvas.current.renderAll();
+		const resizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]) => {
+			let { width = 0, height = 0 } = (entries[0] && entries[0].contentRect) || {};
+
+			width = Math.max(width, 100);
+			height = Math.max(height, 100);
+
+			canvas.current.setWidth(width).setHeight(height);
+
+			let imageBackground: fabric.Image = canvas.current.backgroundImage as fabric.Image;
+			if (imageBackground) {
+				let scaleX = width / imageBackground.width;
+				let scaleY = height / imageBackground.height;
+				if (imageBackground.height >= imageBackground.width) {
+					scaleX = scaleY;
+					if (canvas.current.getWidth() < imageBackground.width * scaleX) {
+						scaleX = scaleX * (canvas.current.getWidth() / (imageBackground.width * scaleX));
+					}
+				} else {
+					scaleY = scaleX;
+					if (canvas.current.getHeight() < imageBackground.height * scaleX) {
+						scaleX = scaleX * (canvas.current.getHeight() / (imageBackground.height * scaleX));
+					}
 				}
+
+				canvas.current.zoomToPoint(new fabric.Point(imageBackground.left, imageBackground.top), scaleX);
+				canvas.current.renderAll();
 			}
-		);
+		});
 		resizeObserver.observe(canvasParent);
 
 		return resizeObserver;

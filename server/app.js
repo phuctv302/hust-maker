@@ -19,6 +19,7 @@ const productRouter = require('./routes/product.routes');
 const orderRouter = require('./routes/order.routes');
 const imageAssetRouter = require('./routes/image.asset.routes');
 const templateRouter = require('./routes/template.routes');
+const permissionRouter = require('./routes/permission.routes');
 
 const app = express();
 
@@ -85,6 +86,7 @@ app.use('/api/v1/products', productRouter);
 app.use('/api/v1/orders', orderRouter);
 app.use('/api/v1/imageassets', imageAssetRouter);
 app.use('/api/v1/templates', templateRouter);
+app.use('/api/v1/permissions', permissionRouter);
 
 /**
  * HANDLE ERRORS

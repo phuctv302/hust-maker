@@ -3,12 +3,17 @@ const express = require('express');
 // 	'sk_test_51JwyYkJ8FJNSI7ayUrJoF2N7oNBCoAcjwGNowRBKh5PQXMCFdLVCn5bmmL95SKM6GOKPUr2kiGZzWqvYlI9rURHt00rxLJ6Zqa'
 // );
 
+const permissionRouter = require('./permission.routes');
 const designController = require('../controllers/design.controller');
 const authController = require('../controllers/auth.controller');
 
 const router = express.Router();
 
-router.get('/mines', authController.protect, designController.getMyDesigns);
+router.use('/:designId/permissions', permissionRouter);
+
+router.use(authController.protect);
+
+router.get('/mines', designController.getMyDesigns);
 
 router
 	.route('/')

@@ -1,76 +1,105 @@
 const fs = require('fs');
 
 const Design = require('../models/design.model');
+const Permission = require('../models/permission.model');
 const Product = require('../models/product.model');
 const AppError = require('../utils/app.error');
 const catchAsync = require('../utils/catch.async');
 const factory = require('./handler.factory');
 const APIFeatures = require('../utils/api.features');
 
-exports.getMyDesigns = catchAsync(async(req, res, next) => {
-	const features = new APIFeatures(Design.find({user: req.user.id}), req.query)
-			.filter()
-			.sort()
-			.limitFields()
-			.paginate();
+exports.getMyDesigns = catchAsync(async (req, res, next) => {
+	const features = new APIFeatures(
+		Design.find({ user: req.user.id }),
+		req.query
+	)
+		.filter()
+		.sort()
+		.limitFields()
+		.paginate();
 
-		const myDesigns = await features.query;
-		const total = await Design.count({user: req.user.id});
+	const myDesigns = await features.query;
+	const total = await Design.count({ user: req.user.id });
 
-		// SEND RESPONSE
-		res.status(200).json({
-			status: 'success',
-			result: myDesigns.length,
-			total,
-			data: myDesigns
-		});
-})
+	// SEND RESPONSE
+	res.status(200).json({
+		status: 'success',
+		result: myDesigns.length,
+		total,
+		data: myDesigns,
+	});
+});
 
 exports.createDesign = catchAsync(async (req, res, next) => {
-	const {productId} = req.body;
+	const { productId } = req.body;
 
 	const product = await Product.findById(productId);
-	if (!product){
+	if (!product) {
 		return next(new AppError('No product found with that id', 404));
 	}
 
 	req.body.product = {
 		name: product.name,
-		image: product.image
-	}
+		image: product.image,
+	};
 
 	const newDesign = await Design.create(req.body);
 
 	res.status(201).json({
 		status: 'success',
-		data: newDesign
+		data: newDesign,
 	});
 });
-exports.getDesign = factory.getOne(Design);
+exports.getDesign = catchAsync(async (req, res, next) => {
+	const { id } = req.params;
+
+	const design = await Design.findById(id).populate('user');
+	if (!design) {
+		return next(new AppError('No design found', 404));
+	}
+
+	const designPermission = await Permission.findOne({
+		design: design.id,
+		user: req.user.id,
+	});
+	if (designPermission && designPermission.status === 'pending') {
+		return next(new AppError('No permission to access this design', 401));
+	}
+	if (!designPermission && req.user.id != design.user.id) {
+		return next(new AppError('No permission to access this design', 401));
+	}
+
+	res.status(200).json({
+		status: 'success',
+		data: design,
+	});
+});
 exports.getAllDesigns = factory.getAll(Design);
 exports.updateDesign = catchAsync(async (req, res, next) => {
-	const {id} = req.params;
+	const { id } = req.params;
 
-	const {thumbnail} = req.body;
-	const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
-	const bufferData = Buffer.from(base64Data, 'base64');
+	const { thumbnail } = req.body;
+	if (thumbnail) {
+		const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
+		const bufferData = Buffer.from(base64Data, 'base64');
 
-	const filename = `${id}-update.png`;
-	const filePath = `images/designs/${filename}`;
-	fs.writeFileSync(`public/${filePath}`, bufferData);
+		const filename = `${id}-update.png`;
+		const filePath = `images/designs/${filename}`;
+		fs.writeFileSync(`public/${filePath}`, bufferData);
 
-	req.body.thumbnail = filename;
+		req.body.thumbnail = filename;
+	}
 
 	const updatedDesign = await Design.findByIdAndUpdate(id, req.body, {
 		new: true,
-		runValidators: true
+		runValidators: true,
 	});
 
 	res.status(200).json({
 		status: 'success',
 		data: {
-			doc: updatedDesign
-		}
-	})
+			doc: updatedDesign,
+		},
+	});
 });
 exports.deleteDesign = factory.deleteOne(Design);

@@ -34,10 +34,10 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 					console.log(err);
 					toast.error(
 						err.response?.data?.message || 'An error occurred.'
-					);
-					router.push('/login');
+						);
+						router.push('/login');
+					}
 				}
-			}
 		};
 
 		useEffect(() => {
