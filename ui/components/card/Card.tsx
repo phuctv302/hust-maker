@@ -1,30 +1,37 @@
-import React from 'react';
+import React, {MutableRefObject, forwardRef} from 'react';
 import Link from 'next/link';
 
 import { Flex, Box } from 'theme-ui';
 
 import { Card, CardProps, Typography } from 'antd';
+import type { CardInterface } from 'antd/es/card';
 
-const {Meta} = Card;
-const {Text} = Typography;
+const { Meta } = Card;
+const { Text } = Typography;
 
-interface CustomCardProps extends CardProps {
-	imageUrl: string,
-	href?: string,
-	actions?: React.ReactNode[],
-	avatar?: React.ReactNode,
-	title: string,
-	description?: string,
-	size?: string,
+export interface CustomCardProps extends CardProps {
+	imageUrl: string;
+	href?: string;
+	actions?: React.ReactNode[];
+	avatar?: React.ReactNode;
+	title: string;
+	description?: string;
+	tiny?: boolean;
 }
 
-
-const CustomCard:React.FC<CustomCardProps> = ({title, description, imageUrl, href='', actions, avatar, size = 'default'}) => {
-
-
+const CustomCard: React.FC<CustomCardProps> = forwardRef<HTMLDivElement, CustomCardProps>(({
+	title,
+	description,
+	imageUrl,
+	href = '',
+	actions,
+	avatar,
+	tiny = false,
+}, ref) => {
 	return (
 		<Card
-			style={{ width: `${size === 'tiny' ? '200px' : '300px'}`, overflow: 'hidden' }}
+			ref={ref}
+			style={{ width: `${tiny ? '200px' : '100%'}`, overflow: 'hidden' }}
 			size='small'
 			cover={
 				<Link href={href}>
@@ -34,7 +41,7 @@ const CustomCard:React.FC<CustomCardProps> = ({title, description, imageUrl, hre
 						sx={{
 							alignItems: 'center',
 							justifyContent: 'center',
-							height: `${size === 'tiny' ? '150px' : '200px'}`,
+							height: `${tiny ? '150px' : '200px'}`,
 						}}
 					>
 						<img
@@ -53,23 +60,12 @@ const CustomCard:React.FC<CustomCardProps> = ({title, description, imageUrl, hre
 			hoverable
 		>
 			<Meta
-				avatar={
-					avatar
-				}
-				title={
-					<Text ellipsis>
-						{title}
-					</Text>
-				}
-				description={
-					<Typography.Paragraph ellipsis>
-						{description || title}
-					</Typography.Paragraph>
-				}
+				avatar={avatar}
+				title={<Text ellipsis>{title}</Text>}
+				description={<Typography.Paragraph ellipsis>{description || title}</Typography.Paragraph>}
 			/>
 		</Card>
 	);
-}
-
+});
 
 export default CustomCard;

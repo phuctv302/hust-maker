@@ -9,6 +9,7 @@ router.use('/:templateId/permissions', permissionRouter);
 router.use(authController.protect);
 
 router.get('/mines', templateController.getMines);
+router.get('/shared', templateController.getShared);
 
 router.route('/').get(templateController.getAllTemplates).post(templateController.createTemplate);
 

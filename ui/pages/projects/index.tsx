@@ -21,7 +21,7 @@ import DesignsTab from '../../components/tab/content/DesignsTab';
 import AssetsTab from '../../components/tab/content/AssetsTab';
 import TemplatesTab from '../../components/tab/content/TemplatesTab';
 import { TabItem } from '../../components/tab/Tab';
-import Filters from '../../components/filter/Filters';
+import Filters from '../../components/filter/ProjectFilters';
 import ProtectedRoute from '../../components/auth/ProtectedRoute';
 import { toast } from 'react-toastify';
 import { getAuthTokenFromCookie } from 'utils/cookie';

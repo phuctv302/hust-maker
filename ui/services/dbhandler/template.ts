@@ -36,3 +36,13 @@ export async function getTemplate(id: string, onSuccess?: (data: any) => void, o
 	const url = `http://localhost:4354/api/v1/templates/${id}`;
 	return fetchAuthData(url, 'get', null, onSuccess, onError);
 }
+
+export async function getTemplates(
+	page?: number,
+	limit?: number,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<Array<any>> {
+	const url = `http://localhost:4354/api/v1/templates?page=${page}&limit=${limit}`;
+	return fetchAuthData(url, 'get', null, onSuccess, onError);
+}

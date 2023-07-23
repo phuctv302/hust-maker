@@ -17,6 +17,7 @@ export async function fetchAuthData(
 				headers: {
 					Authorization: `Bearer ${authToken}`,
 				},
+				params: data
 			});
 			
 		} else {

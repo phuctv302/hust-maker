@@ -30,6 +30,10 @@ const TemplateSchema = new mongoose.Schema(
 		isPublic: {
 			type: Boolean,
 			default: false,
+		},
+		numUsed: {
+			type: Number,
+			default: 0
 		}
 	},
 	{

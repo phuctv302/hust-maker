@@ -4,8 +4,8 @@ import { getAuthTokenFromCookie } from '../../utils/cookie';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import axios from 'axios';
-import { useAppDispatch } from '../../store/hooks';
-import { setCurrentUser } from '../slice/AppSlice';
+import { useAppDispatch } from '@store/hooks';
+import { setCurrentUser } from '@components/slice/AppSlice';
 
 const ProtectedRoute = (WrappedComponent: React.FC) => {
 	const WithProtectedRoute = (props: any) => {

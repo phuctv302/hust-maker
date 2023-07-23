@@ -39,9 +39,17 @@ const Filter: React.FC<FilterProps> = ({
 		];
 	}
 
-	if (filterKey === 'template_type') {
+	if (filterKey === 'project_template_type') {
 		items = [
 			{ value: 'all', label: 'All', default: true },
+			{ value: 'mines', label: 'My templates' },
+			{ value: 'shared', label: 'Shared with you' },
+		];
+	}
+
+	if (filterKey === 'template_type') {
+		items = [
+			{ value: 'public', label: 'Public', default: true },
 			{ value: 'mines', label: 'My templates' },
 			{ value: 'shared', label: 'Shared with you' },
 		];
@@ -62,6 +70,16 @@ const Filter: React.FC<FilterProps> = ({
 			{ value: 'first_created', label: 'Oldest created' },
 		];
 	}
+	
+	if (filterKey === 'template_sort') {
+		items = [
+			{ value: 'trend', label: 'Hot trending', default: true },
+			{ value: 'last_created', label: 'Recently created' },
+			{ value: 'last_updated', label: 'Recently updated' },
+			{ value: 'first_updated', label: 'Oldest updated' },
+		];
+	}
+
 	const defaultValue =
 		(items?.find((el) => el.default)?.value as string) ||
 		(items[0].value as string);

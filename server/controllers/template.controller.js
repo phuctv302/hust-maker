@@ -95,7 +95,6 @@ exports.getMines = catchAsync(async (req, res, next) => {
 	const myTemplates = await features.query;
 	const total = await Template.count({ user: req.user.id });
 
-	// SEND RESPONSE
 	res.status(200).json({
 		status: 'success',
 		result: myTemplates.length,
@@ -104,8 +103,30 @@ exports.getMines = catchAsync(async (req, res, next) => {
 	});
 });
 
+exports.getShared = catchAsync(async (req, res, next) => {
+	const permissions = await TemplatePermission.find({ user: req.user.id, status: 'accepted', type: { $ne: 'none' } });
+
+	const templateIds = permissions.map((el) => el.template);
+
+	const features = new APIFeatures(Template.find({ id: { $in: templateIds } }), req.query)
+		.filter()
+		.sort()
+		.limitFields()
+		.paginate();
+
+	const sharedTemplates = await features.query;
+	const total = await Template.count({ id: { $in: templateIds } });
+
+	res.status(200).json({
+		status: 'success',
+		result: sharedTemplates.length,
+		total,
+		data: sharedTemplates,
+	});
+});
+
 exports.getAllTemplates = catchAsync(async (req, res, next) => {
-	const apiFeatures = new APIFeatures(Template.find({ objects: { $ne: [] } }), req.query)
+	const apiFeatures = new APIFeatures(Template.find({ objects: { $ne: [] }, isPublic: true }), req.query)
 		.filter()
 		.limitFields()
 		.paginate()

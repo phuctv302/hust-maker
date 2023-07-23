@@ -1,8 +1,8 @@
 import { configureStore, getDefaultMiddleware } from '@reduxjs/toolkit';
 
-import canvasSliceReducer from '../components/canvas/CanvasSlice';
-import CursorSliceReducer from '../components/canvas/design/CursorSlice';
-import appSliceReducer from '../components/slice/AppSlice';
+import canvasSliceReducer from '@components/canvas/CanvasSlice';
+import CursorSliceReducer from '@components/canvas/design/CursorSlice';
+import appSliceReducer from '@components/slice/AppSlice';
 
 export const store = configureStore({
 	reducer: {

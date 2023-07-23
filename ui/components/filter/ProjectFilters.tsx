@@ -33,7 +33,7 @@ const Filters: React.FC<FiltersProps> = ({ onChange, tabKey }) => {
 					{tabKey === '3' ? (
 						<Filter
 							tabKey={tabKey}
-							filterKey='template_type'
+							filterKey='project_template_type'
 							label='Type'
 							prefixIcon={<FilterAltIcon />}
 							onChange={handleChangeFilter}

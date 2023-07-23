@@ -103,7 +103,7 @@ function Section({ title, action, api, imagePath }: SectionProps) {
 							key={index}
 							title={el.name + index}
 							imageUrl={`http://127.0.0.1:4354${imagePath}/${el.url || el.thumbnail || el.image}`}
-							size='tiny'
+							tiny
 						/>
 					);
 				})}
