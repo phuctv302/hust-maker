@@ -36,6 +36,16 @@ exports.createTemplate = catchAsync(async (req, res, next) => {
 
 exports.updateTemplate = catchAsync(async (req, res, next) => {
 	const { thumbnail } = req.body;
+	const { id } = req.params;
+
+	const template = await Template.findById(id);
+	if (!template) {
+		return next(new AppError('No template found with that id', 404));
+	}
+
+	if (req.user.id != template.user){
+		return next(new AppError('Only creator can update this template', 401));
+	}
 
 	if (thumbnail) {
 		const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
@@ -48,17 +58,15 @@ exports.updateTemplate = catchAsync(async (req, res, next) => {
 		req.body.thumbnail = filename;
 	}
 
-	const template = await Template.findByIdAndUpdate(req.params.id, req.body, {
+	const updatedTemplate = await Template.findByIdAndUpdate(id, req.body, {
 		runValidators: true,
 		new: true,
 	});
-	if (!template) {
-		return next(new AppError('No template found with that id', 404));
-	}
+	
 
 	res.status(201).json({
 		status: 'success',
-		data: template,
+		data: updatedTemplate,
 	});
 });
 
@@ -108,14 +116,14 @@ exports.getShared = catchAsync(async (req, res, next) => {
 
 	const templateIds = permissions.map((el) => el.template);
 
-	const features = new APIFeatures(Template.find({ id: { $in: templateIds } }), req.query)
+	const features = new APIFeatures(Template.find({ _id: { $in: templateIds } }), req.query)
 		.filter()
 		.sort()
 		.limitFields()
 		.paginate();
 
 	const sharedTemplates = await features.query;
-	const total = await Template.count({ id: { $in: templateIds } });
+	const total = await Template.countDocuments({ _id: { $in: templateIds } });
 
 	res.status(200).json({
 		status: 'success',

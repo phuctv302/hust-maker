@@ -205,6 +205,7 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 
 function TemplatePermission() {
 	const template = useAppSelector((state) => state.app.template);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
 
 	const [isPublic, setIsPublic] = useState<boolean>(template.isPublic);
 
@@ -231,7 +232,11 @@ function TemplatePermission() {
 							<Text>Public template</Text>
 						</Box>
 						<Box>
-							<Switch checked={isPublic} onChange={handleOnChangeSwitch} />
+							<Switch
+								disabled={currentUser.id != template.user.id}
+								checked={isPublic}
+								onChange={handleOnChangeSwitch}
+							/>
 						</Box>
 					</Flex>
 
