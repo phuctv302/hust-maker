@@ -10,19 +10,6 @@ const AppError = require('../utils/app.error');
 const APIFeatures = require('../utils/api.features');
 
 exports.createTemplate = catchAsync(async (req, res, next) => {
-	const { thumbnail } = req.body;
-
-	if (thumbnail) {
-		const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
-		const bufferData = Buffer.from(base64Data, 'base64');
-
-		const filename = `${uuidv4()}.png`;
-		const filePath = `images/templates/${filename}`;
-		fs.writeFileSync(`public/${filePath}`, bufferData);
-
-		req.body.thumbnail = filename;
-	}
-
 	req.body.user = req.user.id;
 
 	const newTemplate = new Template(req.body);
@@ -51,7 +38,7 @@ exports.updateTemplate = catchAsync(async (req, res, next) => {
 		const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
 		const bufferData = Buffer.from(base64Data, 'base64');
 
-		const filename = `${uuidv4()}.png`;
+		const filename = `${id}.png`;
 		const filePath = `images/templates/${filename}`;
 		fs.writeFileSync(`public/${filePath}`, bufferData);
 
@@ -79,12 +66,8 @@ exports.getTemplate = catchAsync(async (req, res, next) => {
 	}
 
 	// check acl
-	if (!template.isPublic && req.user.id != template.user.id) {
-		const permission = await TemplatePermission.findOne({ template: id, user: req.user.id });
-
-		if ((permission && permission.status === 'pending') || permission.type === 'none' || !permission) {
-			return next(new AppError('No permission to access this template', 401));
-		}
+	if (!template.canAccessByUser(req.user)){
+		return next(new AppError('No permission to access this template', 401));
 	}
 
 	res.status(200).json({
@@ -100,7 +83,7 @@ exports.getMines = catchAsync(async (req, res, next) => {
 		.limitFields()
 		.paginate();
 
-	const myTemplates = await features.query;
+	const myTemplates = await features.query.populate('user');
 	const total = await Template.count({ user: req.user.id });
 
 	res.status(200).json({
@@ -122,7 +105,7 @@ exports.getShared = catchAsync(async (req, res, next) => {
 		.limitFields()
 		.paginate();
 
-	const sharedTemplates = await features.query;
+	const sharedTemplates = await features.query.populate('user');
 	const total = await Template.countDocuments({ _id: { $in: templateIds } });
 
 	res.status(200).json({
@@ -140,7 +123,7 @@ exports.getAllTemplates = catchAsync(async (req, res, next) => {
 		.paginate()
 		.sort();
 
-	const templates = await apiFeatures.query;
+	const templates = await apiFeatures.query.populate('user');
 
 	const total = await Template.countDocuments({ objects: { $ne: [] } });
 
@@ -151,3 +134,39 @@ exports.getAllTemplates = catchAsync(async (req, res, next) => {
 		data: templates,
 	});
 });
+
+exports.cloneTemplate = catchAsync(async (req, res, next) => {
+	const {id} = req.params;
+
+	const template = await Template.findById(id).populate('user');
+	if (!template){
+		return next(new AppError('No template found with that id', 404));
+	}
+
+	// acl
+	if (!template.canAccessByUser(req.user)){
+		return next(new AppError('You have no permission to access this template', 401));
+	}
+
+	// clone
+	const newTemplate = await Template.create({
+		name: `${template.name} - Copy`,
+		description: template.description,
+		user: req.user.id || req.user._id,
+		thumbnail: template.thumbnail,
+		objects: template.objects,
+	});
+
+	// update numUsed of cloned template
+	if (req.user.id != template.user.id && !template.cloneUsers.includes(req.user.id)){
+		template.numUsed += 1;
+		template.cloneUsers.push(req.user.id);
+		await template.save({validateBeforeSave: true});
+	}
+
+	res.status(201).json({
+		status: 'success',
+		message: 'Clone template success',
+		data: newTemplate
+	})
+})

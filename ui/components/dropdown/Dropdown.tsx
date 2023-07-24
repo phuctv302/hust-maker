@@ -33,7 +33,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({toggle, menu}) => {
 				{toggle}
 			</Flex>
 			<Menu
-				sx={{zIndex: 999}}
+				sx={{zIndex: 99999}}
 				anchorEl={anchorEl}
 				id='dropdown-menu'
 				open={open}

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const TemplatePermission = require('./template.permission.model');
 
 const TemplateSchema = new mongoose.Schema(
 	{
@@ -34,6 +35,10 @@ const TemplateSchema = new mongoose.Schema(
 		numUsed: {
 			type: Number,
 			default: 0
+		},
+		cloneUsers: {
+			type: [mongoose.Schema.ObjectId],
+			ref: 'User'
 		}
 	},
 	{
@@ -42,6 +47,18 @@ const TemplateSchema = new mongoose.Schema(
 		toObject: { virtuals: true },
 	}
 );
+
+TemplateSchema.methods.canAccessByUser = async function(user){
+	if (!this.isPublic && user.id != this.user.id) {
+		const permission = await TemplatePermission.findOne({ template: this.id, user: user.id });
+
+		if ((permission && permission.status === 'pending') || permission.type === 'none' || !permission) {
+			return false;
+		}
+	}
+
+	return true;
+}
 
 const Template = mongoose.model('Template', TemplateSchema);
 module.exports = Template;

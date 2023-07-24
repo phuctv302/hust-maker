@@ -13,8 +13,16 @@ exports.createProduct = catchAsync(async (req, res, next) => {
 	})
 });
 
+exports.getAllProducts = catchAsync(async (req, res, next) => {
+	const products = await Product.find();
+
+	res.status(200).json({
+		status: 'success',
+		result: products.length,
+		data: products
+	})
+});
 
 exports.getProduct = factory.getOne(Product);
-exports.getAllProducts = factory.getAll(Product);
 exports.updateProduct = factory.updateOne(Product);
 exports.deleteProduct = factory.deleteOne(Product);

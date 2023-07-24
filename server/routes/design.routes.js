@@ -7,7 +7,7 @@ const permissionRouter = require('./design.permission.routes');
 const designController = require('../controllers/design.controller');
 const authController = require('../controllers/auth.controller');
 
-const router = express.Router();
+const router = express.Router({mergeParams: true});
 
 router.use('/:designId/permissions', permissionRouter);
 

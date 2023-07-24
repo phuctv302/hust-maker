@@ -6,6 +6,7 @@ const designSchema = new mongoose.Schema(
 	{
 		name: {
 			type: String,
+			default: 'Untitled',
 			required: [true, 'Please provide your name!'],
 			trim: true,
 		},

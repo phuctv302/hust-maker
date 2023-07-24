@@ -27,6 +27,7 @@ const CustomCard: React.FC<CustomCardProps> = forwardRef<HTMLDivElement, CustomC
 	actions,
 	avatar,
 	tiny = false,
+	...other
 }, ref) => {
 	return (
 		<Card
@@ -58,6 +59,7 @@ const CustomCard: React.FC<CustomCardProps> = forwardRef<HTMLDivElement, CustomC
 			}
 			actions={actions}
 			hoverable
+			{...other}
 		>
 			<Meta
 				avatar={avatar}

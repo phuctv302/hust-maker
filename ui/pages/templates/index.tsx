@@ -3,31 +3,36 @@ import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
 // antd
-import { Button as AntdButton } from 'antd';
-import { Typography, Card } from 'antd';
+import { Button as AntdButton, Avatar } from 'antd';
+import { Typography } from 'antd';
+import { Input, Tabs } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 
 // mui
-import { Button } from '@mui/material';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-
 import AddIcon from '@mui/icons-material/Add';
+import CloseIcon from '@mui/icons-material/Close';
+import { IconButton } from '@mui/material';
+
+import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle, CModalHeader, CModalTitle } from '@coreui/react';
+import { CModal, CModalBody } from '@coreui/react';
 
 import { Flex, Box, Grid } from 'theme-ui';
 import GeneralLayout from '@layouts/general/GeneralLayout';
-import PageSection from '@components/section/PageSection';
 import ProtectedRoute from '@components/auth/ProtectedRoute';
 import InfiniteCard from '@components/card/InfiniteCard';
-import { getTemplates } from 'services/dbhandler';
 import Filters from '@components/filter/TemplateFilter';
 import AppEmpty from '@components/empty/AppEmpty';
-import { fetchAuthData } from 'services/dbhandler';
+import { cloneTemplate, createDesignFromTemplate, fetchAuthData, getProducts } from 'services/dbhandler';
 
-const { Title } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 const Templates: React.FC = () => {
 	const [templates, setTemplates] = useState([]);
 	const [page, setPage] = useState(1);
 	const [filters, setFilters] = useState({ template_type: null, template_sort: null });
+	const [showTemplateModal, setShowTemplateModal] = useState(false);
+	const [showProductsModal, setShowProductsModal] = useState(false);
+	const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
 
 	const handleChangeFilters = (filters: any) => {
 		setFilters(filters);
@@ -39,6 +44,7 @@ const Templates: React.FC = () => {
 		}
 
 		let url = `http://localhost:4354/api/v1/templates`;
+		const params = { sort: '-numUsed' };
 		if (filters.template_type === 'mines') {
 			url += '/mines';
 		}
@@ -47,19 +53,19 @@ const Templates: React.FC = () => {
 		}
 
 		if (filters.template_sort === 'trend') {
-			url += '?sort=-numUsed';
+			params.sort = '-numUsed';
 		}
 		if (filters.template_sort === 'last_updated') {
-			url += '?sort=-updatedAt';
+			params.sort = '-updatedAt';
 		}
 		if (filters.template_sort === 'last_created') {
-			url += '?sort=-createdAt';
+			params.sort = '-createdAt';
 		}
 		if (filters.template_sort === 'first_updated') {
-			url += '?sort=updatedAt';
+			params.sort = 'updatedAt';
 		}
 
-		const newTemplates = await fetchAuthData(url, 'get', { limit: 7, page }, null, (err) =>
+		const newTemplates = await fetchAuthData(url, 'get', { limit: 7, page, ...params }, null, (err) =>
 			toast.error('Error fetching templates')
 		);
 
@@ -78,6 +84,12 @@ const Templates: React.FC = () => {
 		fetchData(1);
 		setPage(1);
 	}, [filters]);
+
+	const handleClickTemplate = (template: any) => {
+		console.log('Click template: ', template);
+		setSelectedTemplate(template);
+		setShowTemplateModal(!showTemplateModal);
+	};
 
 	return (
 		<GeneralLayout>
@@ -117,18 +129,212 @@ const Templates: React.FC = () => {
 						<InfiniteCard
 							key={index}
 							title={el.name}
-							href={`/templates/${el.id}`}
 							imageUrl={`http://localhost:4354/images/templates/${el.thumbnail}`}
 							isLast={index === templates.length - 1}
 							newLimit={() => setPage(page + 1)}
+							onClick={() => handleClickTemplate(el)}
 						/>
 					))}
 				</Grid>
 			)}
+
+			<CModal
+				className='template-modal'
+				alignment='center'
+				size='lg'
+				visible={showTemplateModal}
+				onClose={() => setShowTemplateModal(false)}
+			>
+				<CModalBody>
+					{selectedTemplate && (
+						<TemplateModalContent
+							template={selectedTemplate}
+							showProductsModal={showProductsModal}
+							setShowProductsModal={setShowProductsModal}
+						/>
+					)}
+				</CModalBody>
+
+				<IconButton
+					onClick={() => setShowTemplateModal(false)}
+					size='small'
+					sx={{
+						position: 'absolute',
+						right: '-40px',
+						top: '-10px',
+						color: '#f5f5f5',
+						border: '1px solid #666',
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
+			</CModal>
+			<CModal
+				className='products-modal'
+				alignment='center'
+				size='sm'
+				visible={showProductsModal}
+				onShow={() => setShowTemplateModal(false)}
+				onClose={() => {
+					setShowProductsModal(false);
+					setShowTemplateModal(true);
+				}}
+			>
+				<CModalHeader>
+					<CModalTitle>Add to new design</CModalTitle>
+				</CModalHeader>
+				<CModalBody>
+					<ProductsModalContent template={selectedTemplate} />
+				</CModalBody>
+			</CModal>
 		</GeneralLayout>
 	);
 };
 
-async function getData() {}
+export function TemplateModalContent({ template, showProductsModal, setShowProductsModal }) {
+	const handleCustomizeTemplate = async () => {
+		const clonedTemplate = await cloneTemplate(template.id, null, (err) => toast.error(err.response.data.message));
+		if (clonedTemplate) {
+			window.open(`/templates/${clonedTemplate.id}`, '_blank');
+		}
+	};
+
+	const handleOpenProductsModal = () => {
+		setShowProductsModal(!showProductsModal);
+	};
+
+	return (
+		<Flex className='template-modal-content' padding='20px'>
+			<Box
+				className='left-template-modal'
+				sx={{ width: '50%', border: '1px solid #ddd', borderRadius: 12, overflow: 'hidden' }}
+			>
+				<img
+					style={{ width: '100%' }}
+					src={`http://localhost:4354/images/templates/${template.thumbnail}`}
+					loading='lazy'
+					alt={template.name}
+				/>
+			</Box>
+
+			<Flex paddingLeft={20} className='right-template-modal' sx={{ flexDirection: 'column', flexGrow: 1 }}>
+				<Box>
+					<Title>{template.name}</Title>
+				</Box>
+
+				<Flex className='template-creator' sx={{ alignItems: 'center', columnGap: 15 }}>
+					<Box className='avatar' sx={{ display: 'flex', alignItems: 'center' }}>
+						<Avatar size={30} src={`http://localhost:4354/images/users/${template.user.image}`} />
+					</Box>
+					<Box className='name'>
+						<Text style={{ fontWeight: 300 }}>by </Text>
+						<Text>{template.user.name}</Text>
+					</Box>
+				</Flex>
+
+				<Box paddingTop={20} className='actions'>
+					<CDropdown onClick={(e) => e.stopPropagation()}>
+						<CDropdownToggle color='primary'>Use this template</CDropdownToggle>
+						<CDropdownMenu>
+							<CDropdownItem onClick={handleCustomizeTemplate} style={{ cursor: 'pointer' }}>
+								Customize this template
+							</CDropdownItem>
+
+							<CDropdownItem onClick={handleOpenProductsModal} style={{ cursor: 'pointer' }}>
+								Add to new design
+							</CDropdownItem>
+						</CDropdownMenu>
+					</CDropdown>
+				</Box>
+			</Flex>
+		</Flex>
+	);
+}
+
+let allProducts = [];
+function ProductsModalContent({ template }) {
+	const [products, setProducts] = useState([]);
+	const [query, setQuery] = useState('');
+
+	useEffect(() => {
+		const filteredProducts = allProducts.filter((el) => removeAccents(el.name).includes(removeAccents(query)));
+		setProducts(filteredProducts);
+	}, [query]);
+
+	function removeAccents(str: string) {
+		return str
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.replace(/đ/g, 'd')
+			.replace(/Đ/g, 'D')
+			.toLowerCase();
+	}
+
+	useEffect(() => {
+		const fetchData = async () => {
+			const data = await getProducts(null, (err) => toast(err.response.data.message));
+			if (data) {
+				setProducts(data);
+				allProducts = [...data];
+			}
+		};
+
+		fetchData();
+	}, []);
+
+	const handleClickProductItem = async (id: string) => {
+		const newDesign = await createDesignFromTemplate(template.id, { productId: id }, null, (err) =>
+			toast.error(err.response.data.message)
+		);
+
+		if (newDesign){
+			window.open(`/designs/${newDesign.id}`);
+		}
+	};
+
+	return (
+		<Flex sx={{ flexDirection: 'column' }}>
+			<Box className='input-search'>
+				<Input
+					size='large'
+					placeholder='Search products'
+					prefix={<SearchOutlined />}
+					onChange={(e) => setQuery(e.target.value)}
+				/>
+			</Box>
+
+			<Flex className='list-products' sx={{ flexDirection: 'column', overflow: 'auto', maxHeight: 400 }}>
+				{products.map((el, index) => {
+					return (
+						<Flex
+							onClick={() => handleClickProductItem(el.id)}
+							padding='4px 0'
+							sx={{
+								alignItems: 'center',
+								height: 50,
+								cursor: 'pointer',
+								':hover': { background: '#f5f5f5' },
+							}}
+						>
+							<Box sx={{ minWidth: 50, maxWidth: 50, height: '100%' }}>
+								<img
+									width={50}
+									height='100%'
+									style={{ objectFit: 'contain' }}
+									src={`http://localhost:4354/images/products/${el.image}`}
+									alt={el.name}
+								/>
+							</Box>
+
+							<Box paddingLeft={12}>
+								<Text ellipsis={{ tooltip: el.name }}>{el.name}</Text>
+							</Box>
+						</Flex>
+					);
+				})}
+			</Flex>
+		</Flex>
+	);
+}
 
 export default ProtectedRoute(Templates);

@@ -7,6 +7,7 @@ const AppError = require('../utils/app.error');
 const catchAsync = require('../utils/catch.async');
 const factory = require('./handler.factory');
 const APIFeatures = require('../utils/api.features');
+const Template = require('../models/template.model');
 
 exports.getMyDesigns = catchAsync(async (req, res, next) => {
 	const features = new APIFeatures(
@@ -32,16 +33,39 @@ exports.getMyDesigns = catchAsync(async (req, res, next) => {
 
 exports.createDesign = catchAsync(async (req, res, next) => {
 	const { productId } = req.body;
-
+	const {templateId} = req.params;
+	
+	
 	const product = await Product.findById(productId);
 	if (!product) {
 		return next(new AppError('No product found with that id', 404));
 	}
-
+	
 	req.body.product = {
 		name: product.name,
 		image: product.image,
 	};
+	
+	if (templateId){
+		const template = await Template.findById(templateId).populate('user');
+		if (!template){
+			return next(new AppError('No template found with that id', 404));
+		}
+
+		if (!template.canAccessByUser(req.user)){
+			return next(new AppError('No permission to access this template', 40``));
+		}
+
+		req.body.elements = template.objects;
+
+		// update clone count
+		if (template.user.id != req.user.id && !template.cloneUsers.includes(req.user.id)){
+			template.numUsed += 1;
+			template.cloneUsers.push(req.user.id);
+			await template.save({validateBeforeSave: true});
+		}
+	}
+	req.body.user = req.user.id;
 
 	const newDesign = await Design.create(req.body);
 
