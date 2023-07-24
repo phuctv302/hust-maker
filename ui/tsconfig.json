@@ -19,6 +19,7 @@
 			"@layouts/*": ["layouts/*"],
 			"@store/*": ["store/*"],
 			"@pages/*": ["pages/*"],
+			"@utils/*": ["utils/*"],
 		}
 	},
 	"include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/_app.tsx"],

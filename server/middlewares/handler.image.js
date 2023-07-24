@@ -1,19 +1,26 @@
 const uuidv4 = require('uuid/v4');
 const multer = require('multer');
+const sharp = require('sharp');
 
 const AppError = require('../utils/app.error');
+const catchAsync = require('../utils/catch.async');
 
-exports.uploadImage = (fileName, folder) => {
-	const multerStorage = multer.diskStorage({
-		destination: (req, file, cb) => {
-			cb(null, `./public/images/${folder}`);
-		},
-		filename: (req, file, cb) => {
-			const savedFileName = file.originalname.toLowerCase().split(' ').join('-');
-			cb(null, `${uuidv4().slice(0, 8)}-${savedFileName}`);
-		}
-	});
-	
+exports.uploadImage = (fileName, folder, isResized = false) => {
+	let multerStorage;
+	if (!isResized) {
+		multerStorage = multer.diskStorage({
+			destination: (req, file, cb) => {
+				cb(null, `./public/images/${folder}`);
+			},
+			filename: (req, file, cb) => {
+				const savedFileName = file.originalname.toLowerCase().split(' ').join('-');
+				cb(null, `${uuidv4().slice(0, 8)}-${savedFileName}`);
+			},
+		});
+	} else {
+		multerStorage = multer.memoryStorage();
+	}
+
 	const upload = multer({
 		storage: multerStorage,
 		fileFilter: (req, file, cb) => {
@@ -23,8 +30,24 @@ exports.uploadImage = (fileName, folder) => {
 				cb(null, false);
 				return cb(new AppError('Only .png, .jpg and .jpeg format allowed!', 400));
 			}
-		}
+		},
 	});
-	
-	return upload.single(fileName)
+
+	return upload.single(fileName);
 };
+
+exports.resizeImage = (width, height) =>
+	catchAsync(async (req, res, next) => {
+		if (!req.file) return next();
+
+		// for updateMe to use
+		req.file.filename = `user-${req.user.id}-${Date.now()}.jpeg`;
+
+		await sharp(req.file.buffer)
+			.resize(width, height)
+			.toFormat('jpeg')
+			.jpeg({ quality: 90 })
+			.toFile(`public/images/users/${req.file.filename}`);
+
+		next();
+	});

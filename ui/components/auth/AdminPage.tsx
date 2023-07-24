@@ -14,7 +14,7 @@ const AdminPage:React.FC<AdminPageProps> = ({children}) => {
 		return <>...</>
 	}
 
-	if (currentUser.role !== 'admin'){
+	if (currentUser.role === 'user'){
 		return <>This is admin page</>
 	}
 

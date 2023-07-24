@@ -9,10 +9,10 @@ const userSchema = new mongoose.Schema(
 			required: [true, 'Please provide your name!'],
 			trim: true,
 		},
-		
+
 		image: {
 			type: String,
-			default: 'default.jpg'
+			default: 'default.jpg',
 		},
 		email: {
 			type: String,
@@ -23,12 +23,29 @@ const userSchema = new mongoose.Schema(
 		},
 		role: {
 			type: String,
-			enum: ['admin', 'user'],
+			enum: ['admin', 'user', 'owner'],
 			default: 'user',
+		},
+		status: {
+			type: String,
+			enum: ['active', 'inactive'],
+			default: 'active',
 		},
 		password: {
 			type: String,
-			select: false
+			required: [true, 'Please provide us password!'],
+			minlength: [8, 'Password must have more or equal 8 character'],
+			select: false,
+		},
+		passwordConfirm: {
+			type: String,
+			required: [true, 'Please confirm your password!'],
+			validate: {
+				validator: function (el) {
+					return el === this.password;
+				},
+				message: 'Password are not the same!',
+			},
 		},
 
 		oauthProvider: { type: String }, // Store the OAuth provider name (e.g., Google, Facebook, etc.)
@@ -36,10 +53,13 @@ const userSchema = new mongoose.Schema(
 		accessToken: { type: String },
 	},
 	{
+		timestamps: true,
 		toJSON: { virtuals: true },
 		toObject: { virtuals: true },
 	}
 );
+
+userSchema.index({ name: 'text', email: 'text' });
 
 /**
  * DOCUMENT MIDDLEWARE
@@ -59,10 +79,7 @@ userSchema.pre('save', async function (next) {
 });
 
 // INSTANCE METHOD: Check password to login
-userSchema.methods.correctPassword = async function (
-	candidatePassword,
-	userPassword
-) {
+userSchema.methods.correctPassword = async function (candidatePassword, userPassword) {
 	return await bcrypt.compare(candidatePassword, userPassword);
 };
 

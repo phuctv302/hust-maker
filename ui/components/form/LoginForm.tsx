@@ -6,11 +6,11 @@ import { useRouter } from 'next/router';
 
 import { Formik, Field, Form, FormikHelpers } from 'formik';
 
-import { setAuthTokenCookie } from '../utils/cookie';
+import { setAuthTokenCookie } from '@utils/cookie';
 
 import styles from './LoginForm.module.css';
-import { setCurrentUser } from './slice/AppSlice';
-import { useAppDispatch } from '../store/hooks';
+import { setCurrentUser } from '../slice/AppSlice';
+import { useAppDispatch } from '@store/hooks';
 
 interface Values {
 	email: string;

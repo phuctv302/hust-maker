@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ReactCSS from 'reactcss';
 
 // antd
@@ -8,8 +8,8 @@ import {
 	ProjectOutlined,
 	AntDesignOutlined,
 	SearchOutlined,
+	UserOutlined
 } from '@ant-design/icons';
-import type { MenuProps } from 'antd';
 import { Avatar, Typography, Card, Input } from 'antd';
 import { Layout, theme } from 'antd';
 
@@ -18,10 +18,10 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import { Flex, Box } from 'theme-ui';
 
 // custom
-import CustomSider from '../../components/sider/CustomSider';
-import CustomMenu from '../../components/menu/CustomMenu';
-import { MenuItem, getMenuItem } from '../../components/menu/CustomMenu';
-import { useAppSelector } from '../../store/hooks';
+import CustomSider from '@components/sider/CustomSider';
+import CustomMenu from '@components/menu/CustomMenu';
+import { MenuItem, getMenuItem } from '@components/menu/CustomMenu';
+import { useAppSelector } from '@store/hooks';
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
@@ -95,11 +95,17 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 	} = theme.useToken();
 
 	const [collapsed, setCollapsed] = useState(false);
-
 	const currentUser = useAppSelector(state => state.app.currentUser);
+
+
 	if (!currentUser){
 		return <>...</>
 	}
+
+	if (currentUser && currentUser.role === 'owner' && !items.find(el => el.key === '/accounts')){
+		items.push(getMenuItem('Accounts', '/accounts', <UserOutlined />));
+	}
+
 
 	// PROFILE CSS TRANSITION STYLES
 	const profileStyle = ReactCSS({

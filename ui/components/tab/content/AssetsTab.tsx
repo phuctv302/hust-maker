@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import dayjs from 'dayjs';
-import relativeTome from 'dayjs/plugin/relativeTime';
+import relativeTime from 'dayjs/plugin/relativeTime';
 
 
 import {Flex, Box, Grid} from 'theme-ui';
@@ -15,7 +15,7 @@ import AppEmpty from '../../empty/AppEmpty';
 import CustomPagination from '../../pagination/CustomPagination';
 import { Pagination } from 'antd';
 
-dayjs.extend(relativeTome);
+dayjs.extend(relativeTime);
 
 const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [assets, setAssets] = useState([]);
