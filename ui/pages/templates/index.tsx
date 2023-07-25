@@ -23,6 +23,7 @@ import InfiniteCard from '@components/card/InfiniteCard';
 import Filters from '@components/filter/TemplateFilter';
 import AppEmpty from '@components/empty/AppEmpty';
 import { cloneTemplate, createDesignFromTemplate, fetchAuthData, getProducts } from 'services/dbhandler';
+import { getAllProducts } from 'services/dbhandler/product';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -272,7 +273,7 @@ function ProductsModalContent({ template }) {
 
 	useEffect(() => {
 		const fetchData = async () => {
-			const data = await getProducts(null, (err) => toast(err.response.data.message));
+			const data = await getAllProducts(null, (err) => toast(err.response.data.message));
 			if (data) {
 				setProducts(data);
 				allProducts = [...data];

@@ -8,6 +8,8 @@ const router = express.Router();
 
 router.use(authController.protect);
 
+router.get('/list', productController.getAllProducts);
+
 router
 	.route('/')
 	.get(authController.restrictTo('admin', 'owner'), productController.getProducts)

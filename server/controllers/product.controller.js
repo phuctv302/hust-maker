@@ -18,7 +18,7 @@ exports.createProduct = catchAsync(async (req, res, next) => {
 });
 
 exports.getAllProducts = catchAsync(async (req, res, next) => {
-	const products = await Product.find();
+	const products = await Product.find().sort('-numDesigns').select('image name');
 
 	res.status(200).json({
 		status: 'success',

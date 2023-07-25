@@ -42,8 +42,7 @@ designSchema.pre('save', async function(next){
 		return next();
 	}
 
-	const id = this.product.id ? this.product.id : this.product;
-	const product = await Product.findById(id);
+	const product = await Product.findById(this.product);
 	if (!product){
 		return next(new AppError('No product found with that id', 404));
 	}

@@ -37,3 +37,11 @@ export async function deleteProduct(
 	const url = `http://localhost:4354/api/v1/products/${id}`;
 	return fetchAuthData(url, 'delete', null, onSuccess, onError);
 }
+
+export async function getAllProducts(
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+) {
+	const url = `http://localhost:4354/api/v1/products/list`;
+	return fetchAuthData(url, 'get', null, onSuccess, onError);
+}

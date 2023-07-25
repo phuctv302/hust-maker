@@ -12,6 +12,6 @@ export {
 
 export { getProducts, updateProduct, deleteProduct } from './product';
 
-export { createDesignFromTemplate } from './design';
+export { createDesignFromTemplate, createDesignFromProduct } from './design';
 
 export { getUsers, updateUser, updateMe, updateMyPassword } from './user';

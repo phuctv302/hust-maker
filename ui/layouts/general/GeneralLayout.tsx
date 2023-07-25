@@ -3,7 +3,14 @@ import ReactCSS from 'reactcss';
 
 // antd
 import { Button } from 'antd';
-import { HomeOutlined, ProjectOutlined, AntDesignOutlined, SearchOutlined, UserOutlined, HeartOutlined } from '@ant-design/icons';
+import {
+	HomeOutlined,
+	ProjectOutlined,
+	AntDesignOutlined,
+	SearchOutlined,
+	UserOutlined,
+	HeartOutlined,
+} from '@ant-design/icons';
 import { Avatar, Typography, Card, Input } from 'antd';
 import { Layout, theme } from 'antd';
 
@@ -16,6 +23,12 @@ import CustomSider from '@components/sider/CustomSider';
 import CustomMenu from '@components/menu/CustomMenu';
 import { MenuItem, getMenuItem } from '@components/menu/CustomMenu';
 import { useAppSelector } from '@store/hooks';
+import CustomDropdown from '@components/dropdown/Dropdown';
+import { IconButton } from '@mui/material';
+import ProductMenu from '@components/menu/ProductMenu';
+
+import { createDesignFromProduct } from 'services/dbhandler';
+import { toast } from 'react-toastify';
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
@@ -46,6 +59,15 @@ export function Logo() {
 }
 
 export function HeaderAction() {
+	const createNewDesign = async (product: any) => {
+		const newDesign = await createDesignFromProduct(product.id, null, (err) =>
+			toast.error(err.response.data.message)
+		);
+		if (newDesign) {
+			window.open(`/designs/${newDesign.id}`, '_blank');
+		}
+	};
+
 	return (
 		<Flex
 			sx={{
@@ -59,9 +81,14 @@ export function HeaderAction() {
 			</Box>
 
 			<Box>
-				<Button type='primary' size='large'>
-					Create new design
-				</Button>
+				<CustomDropdown
+					toggle={
+						<Button type='primary' size='large'>
+							Create new design
+						</Button>
+					}
+					menu={<ProductMenu onSelect={(product) => createNewDesign(product)} />}
+				/>
 			</Box>
 		</Flex>
 	);
@@ -71,7 +98,9 @@ export function HeaderIcon() {
 	return (
 		<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
 			<Box>
-				<NotificationsIcon />
+				<IconButton>
+					<NotificationsIcon />
+				</IconButton>
 			</Box>
 		</Flex>
 	);
@@ -89,11 +118,11 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 		return <>...</>;
 	}
 
-	if (currentUser && ['owner', 'admin'].includes(currentUser.role) ) {
-		if (!items.find((el) => el.key === '/accounts')){
+	if (currentUser && ['owner', 'admin'].includes(currentUser.role)) {
+		if (!items.find((el) => el.key === '/accounts')) {
 			items.push(getMenuItem('Accounts', '/accounts', <UserOutlined />));
 		}
-		if (!items.find((el) => el.key === '/products')){
+		if (!items.find((el) => el.key === '/products')) {
 			items.push(getMenuItem('Products', '/products', <HeartOutlined />));
 		}
 	}

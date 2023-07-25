@@ -75,7 +75,7 @@ exports.createDesign = catchAsync(async (req, res, next) => {
 exports.getDesign = catchAsync(async (req, res, next) => {
 	const { id } = req.params;
 
-	const design = await Design.findById(id).populate('user');
+	const design = await Design.findById(id).populate('user').populate('product');
 	if (!design) {
 		return next(new AppError('No design found', 404));
 	}
