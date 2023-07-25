@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 
 import { Box, Flex } from 'theme-ui';
@@ -7,6 +7,7 @@ import InputLabel from '@mui/material/InputLabel';
 import MenuItem, { MenuItemProps } from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import { toast } from 'react-toastify';
+import { getAllProducts } from 'services/dbhandler/product';
 
 type MenuItemType = MenuItemProps & {
 	label: string;
@@ -22,14 +23,22 @@ type FilterProps = SelectProps & {
 	tabKey?: string;
 };
 
-const Filter: React.FC<FilterProps> = ({
-	prefixIcon,
-	label,
-	filterKey,
-	disabled,
-	onChange,
-	tabKey
-}) => {
+const Filter: React.FC<FilterProps> = ({ prefixIcon, label, filterKey, disabled, onChange, tabKey }) => {
+	const [products, setProducts] = useState([]);
+
+	useEffect(() => {
+		if (tabKey !== '1' && filterKey !== 'product') {
+			return;
+		}
+
+		const fetchData = async () => {
+			const data = await getAllProducts();
+			setProducts(data);
+		};
+
+		fetchData();
+	}, []);
+
 	let items: MenuItemType[];
 	if (filterKey === 'type') {
 		items = [
@@ -54,12 +63,10 @@ const Filter: React.FC<FilterProps> = ({
 		];
 	}
 
-	if (filterKey === 'category') {
-		items = [
-			{ value: 'all', label: 'All', default: true },
-			{ value: 'mug', label: 'Mug' },
-			{ value: 'shirt', label: 'Shirt' },
-		];
+	if (filterKey === 'product') {
+		items = [{ value: 'all', label: 'All', default: true }];
+
+		products.forEach((el) => items.push({ value: el.id, label: el.name }));
 	}
 
 	if (filterKey === 'sort') {
@@ -69,7 +76,7 @@ const Filter: React.FC<FilterProps> = ({
 			{ value: 'first_created', label: 'Oldest created' },
 		];
 	}
-	
+
 	if (filterKey === 'template_sort') {
 		items = [
 			{ value: 'trend', label: 'Hot trending', default: true },
@@ -79,9 +86,7 @@ const Filter: React.FC<FilterProps> = ({
 		];
 	}
 
-	const defaultValue =
-		(items?.find((el) => el.default)?.value as string) ||
-		(items[0].value as string);
+	const defaultValue = (items?.find((el) => el.default)?.value as string) || (items[0].value as string);
 
 	// Reset current option when tab is changed
 	useEffect(() => {
@@ -96,9 +101,8 @@ const Filter: React.FC<FilterProps> = ({
 		setValue(event.target.value as string);
 		// router.push({ pathname: router.pathname, query: {} });
 
-		onChange({ [filterKey]: event.target.value })
+		onChange({ [filterKey]: event.target.value });
 	};
-
 
 	return (
 		<Box sx={{ minWidth: 120 }}>
@@ -107,10 +111,7 @@ const Filter: React.FC<FilterProps> = ({
 					children={
 						<Flex sx={{ alignItems: 'center', columnGap: '3px' }}>
 							{prefixIcon && (
-								<div
-									style={{ verticalAlign: 'middle' }}
-									className='prefix-icon-wrapper'
-								>
+								<div style={{ verticalAlign: 'middle' }} className='prefix-icon-wrapper'>
 									{prefixIcon}
 								</div>
 							)}
@@ -129,10 +130,7 @@ const Filter: React.FC<FilterProps> = ({
 					label={
 						<Flex sx={{ alignItems: 'center', columnGap: '3px' }}>
 							{prefixIcon && (
-								<div
-									style={{ verticalAlign: 'middle' }}
-									className='prefix-icon-wrapper'
-								>
+								<div style={{ verticalAlign: 'middle' }} className='prefix-icon-wrapper'>
 									{prefixIcon}
 								</div>
 							)}

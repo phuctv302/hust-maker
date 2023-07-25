@@ -51,8 +51,8 @@ const Filters: React.FC<FiltersProps> = ({ onChange, tabKey }) => {
 
 					<Filter
 						tabKey={tabKey}
-						filterKey='category'
-						label='Category'
+						filterKey='product'
+						label='Product'
 						prefixIcon={<CategoryIcon />}
 						onChange={handleChangeFilter}
 						disabled={tabKey === '2' || tabKey === '3'}

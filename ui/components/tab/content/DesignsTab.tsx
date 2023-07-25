@@ -79,7 +79,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 					<Pagination
 						current={page}
 						total={total}
-						pageSize={2}
+						pageSize={9}
 						onChange={(page, size) => {
 							setPage(page);
 							fetchData(page);
@@ -99,6 +99,7 @@ async function getData(filters: any, options: { page: number }) {
 
 		const baseURL = 'http://127.0.0.1:4354/api/v1';
 		let apiPath = '/designs/mines';
+		let params: any = { page: options.page, limit: 9 };
 
 		if (filters.type === 'mines') {
 			apiPath = '/designs/mines';
@@ -107,26 +108,26 @@ async function getData(filters: any, options: { page: number }) {
 			apiPath = '/designs/shared';
 		}
 
-		if (filters.category !== 'all' && filters.category) {
-			apiPath = `/categories/${filters.category}` + apiPath;
+		if (filters.product !== 'all' && filters.product) {
+			params.product = filters.product;
 		}
 
 		if (filters.sort === 'last_created') {
-			apiPath += '?sort=-createdAt';
+			params.sort = '-createdAt';
 		}
 
 		if (filters.sort === 'last_updated') {
-			apiPath += '?sort=-updatedAt';
+			params.sort = '-updatedAt';
 		}
 
 		if (filters.sort === 'first_created') {
-			apiPath += '?sort=createdAt';
+			params.sort = 'createdAt';
 		}
 
 		const url = baseURL + apiPath;
 
 		const res = await axios.get(url, {
-			params: { page: options.page, limit: 2 },
+			params,
 			headers: {
 				Authorization: `Bearer ${token}`,
 			},

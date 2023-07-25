@@ -31,14 +31,19 @@ exports.searchMines = catchAsync(async (req, res, next) => {
 });
 
 exports.getMyDesigns = catchAsync(async (req, res, next) => {
-	const features = new APIFeatures(Design.find({ user: req.user.id }), req.query)
-		.filter()
+	const filters = {user: req.user.id};
+
+	if (req.query.product){
+		filters.product = req.query.product;
+	}
+
+	const features = new APIFeatures(Design.find(filters), req.query)
 		.sort()
 		.limitFields()
 		.paginate();
 
 	const myDesigns = await features.query.populate('product');
-	const total = await Design.count({ user: req.user.id });
+	const total = await Design.countDocuments(filters);
 
 	// SEND RESPONSE
 	res.status(200).json({
@@ -53,15 +58,20 @@ exports.getSharedDesigns = catchAsync(async (req, res, next) => {
 	const permissions = await DesignPermission.find({ user: req.user.id, status: 'accepted', type: { $ne: 'none' } });
 
 	const designIds = permissions.map((el) => el.design);
+	
+	const filters = {_id: { $in: designIds } };
+	if (req.query.product){
+		filters.product = req.query.product;
+	}
 
-	const features = new APIFeatures(Design.find({ _id: { $in: designIds } }), req.query)
-		.filter()
+
+	const features = new APIFeatures(Design.find(filters), req.query)
 		.sort()
 		.limitFields()
 		.paginate();
 
 	const sharedDesigns = await features.query.populate('user').populate('design');
-	const total = await Design.countDocuments({ _id: { $in: designIds } });
+	const total = await Design.countDocuments(filters);
 
 	res.status(200).json({
 		status: 'success',
