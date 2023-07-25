@@ -14,15 +14,13 @@ import { TabContentProps } from './TabContentProps';
 import { getAuthTokenFromCookie } from '../../../utils/cookie';
 import { useAppSelector } from '../../../store/hooks';
 
-
 const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [designs, setDesigns] = useState([]);
 	const [total, setTotal] = useState(0);
 	const [page, setPage] = useState<number>(1);
 	const [loading, setLoading] = useState(false);
 
-	const currentUser = useAppSelector(state => state.app.currentUser);
-
+	const currentUser = useAppSelector((state) => state.app.currentUser);
 
 	const fetchData = async (curPage?: number) => {
 		setLoading(true);
@@ -36,14 +34,13 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 
 	// fetch right data when tab is changed
 	useEffect(() => {
-		if (tabKey !== '1'){
+		if (tabKey !== '1') {
 			return;
 		}
-		
+
 		fetchData(1);
 		setPage(1);
 	}, [filters]);
-
 
 	let Designs: React.ReactNode;
 	if (!designs) {
@@ -57,9 +54,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 					rowGap: 30,
 				}}
 			>
-				<Grid
-					sx={{ gridTemplateColumns: '1fr 1fr 1fr', width: '100%' }}
-				>
+				<Grid sx={{ gridTemplateColumns: '1fr 1fr 1fr', width: '100%' }}>
 					{designs.map((el, index) => {
 						return (
 							<Box key={index}>
@@ -67,14 +62,13 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 									href={`http://localhost:3000/designs/${el.id}`}
 									title={el.name}
 									description={el.description}
-									imageUrl={`http://127.0.0.1:4354/images/designs/${el.thumbnail}`}
-									actions={[
-										<EditOutlined key='edit' />,
-										<SettingOutlined key='setting' />,
-									]}
-									avatar={
-										<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />
+									imageUrl={
+										el.thumbnail
+											? `http://127.0.0.1:4354/images/designs/${el.thumbnail}`
+											: `http://127.0.0.1:4354/images/products/${el.product.image}`
 									}
+									actions={[<EditOutlined key='edit' />, <SettingOutlined key='setting' />]}
+									avatar={<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />}
 								/>
 							</Box>
 						);
@@ -99,34 +93,34 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	return <>{loading ? <div>Loading data</div> : Designs}</>;
 };
 
-async function getData(filters: any, options: {page: number}) {
+async function getData(filters: any, options: { page: number }) {
 	try {
 		const token = getAuthTokenFromCookie();
 
 		const baseURL = 'http://127.0.0.1:4354/api/v1';
-		let apiPath = '/designs';
+		let apiPath = '/designs/mines';
 
-		if (filters.type === 'mines'){
+		if (filters.type === 'mines') {
 			apiPath = '/designs/mines';
 		}
-		if (filters.type === 'shared'){
+		if (filters.type === 'shared') {
 			apiPath = '/designs/shared';
 		}
 
-		if (filters.category !== 'all' && filters.category){
+		if (filters.category !== 'all' && filters.category) {
 			apiPath = `/categories/${filters.category}` + apiPath;
 		}
 
-		if (filters.sort === 'last_created'){
-			apiPath += '?sort=-createdAt'
+		if (filters.sort === 'last_created') {
+			apiPath += '?sort=-createdAt';
 		}
 
-		if (filters.sort === 'last_updated'){
-			apiPath += '?sort=-updatedAt'
+		if (filters.sort === 'last_updated') {
+			apiPath += '?sort=-updatedAt';
 		}
 
-		if (filters.sort === 'first_created'){
-			apiPath += '?sort=createdAt'
+		if (filters.sort === 'first_created') {
+			apiPath += '?sort=createdAt';
 		}
 
 		const url = baseURL + apiPath;

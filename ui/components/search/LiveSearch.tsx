@@ -1,32 +1,111 @@
 import React, { useRef, useState, useEffect } from 'react';
 
-import { Input, Tabs } from 'antd';
+import { Input, Tabs, Typography } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import { Flex, Box } from 'theme-ui';
+import { searchMyDesigns, searchMyTemplates } from 'services/dbhandler';
+import Link from 'next/link';
+
+const { Text } = Typography;
 
 interface LiveSearchProps {}
 
-export function TemplatesTab() {
-	return <div>
-		{new Array(100).fill('aaaaa').map((el, index) => {
-			return <div key={index}>{el}</div>
-		})}
-	</div>;
+export function TemplatesTab({ query }) {
+	const [templates, setTemplates] = useState([]);
+
+	useEffect(() => {
+		const fetchData = async () => {
+			const data = await searchMyTemplates(query);
+			setTemplates(data);
+		};
+
+		fetchData();
+	}, [query]);
+
+	return (
+		<Flex sx={{ flexDirection: 'column', rowGap: 9 }}>
+			{templates.map((el, index) => (
+				<Link
+					key={index}
+					style={{ textDecoration: 'none', color: '#000' }}
+					href={`/templates/${el.id}`}
+					target='_blank'
+				>
+					<TabItem name={el.name} image={el.thumbnail} folder='templates' />
+				</Link>
+			))}
+		</Flex>
+	);
 }
 
-export function DesignsTab() {
-	return <>Designs</>;
+export function DesignsTab({ query }) {
+	const [designs, setDesigns] = useState([]);
+
+	useEffect(() => {
+		const fetchData = async () => {
+			const data = await searchMyDesigns(query);
+			setDesigns(data);
+		};
+
+		fetchData();
+	}, [query]);
+
+	return (
+		<Flex sx={{ flexDirection: 'column', rowGap: 9 }}>
+			{designs.map((el, index) => (
+				<Link
+					key={index}
+					style={{ textDecoration: 'none', color: '#000' }}
+					href={`/designs/${el.id}`}
+					target='_blank'
+				>
+					<TabItem name={el.name} image={el.thumbnail} folder='designs' />
+				</Link>
+			))}
+		</Flex>
+	);
 }
 
-const tabItems = [
-	{ label: 'Templates', key: '1', children: <TemplatesTab /> },
-	{ label: 'Designs', key: '2', children: <DesignsTab /> },
-];
+function TabItem({ image, name, folder }) {
+	return (
+		<Flex
+			padding='5px 10px'
+			className='design-menu-item'
+			sx={{
+				alignItem: 'center',
+				height: '50px',
+				columnGap: 12,
+				cursor: 'pointer',
+				':hover': {
+					background: '#f5f5f5',
+				},
+			}}
+		>
+			<Flex className='image' sx={{ width: '50px', alignItems: 'center', justifyContent: 'center' }}>
+				<img
+					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+					src={`http://localhost:4354/images/${folder}/${image}`}
+					alt={name}
+				/>
+			</Flex>
+
+			<Flex className='name' sx={{ alignItems: 'center' }}>
+				<Text ellipsis={{ tooltip: name }}>{name}</Text>
+			</Flex>
+		</Flex>
+	);
+}
 
 const LiveSearch: React.FC<LiveSearchProps> = ({}) => {
 	const [showDropdown, setShowDropdown] = useState<boolean>(false);
+	const [query, setQuery] = useState<string>('');
 	const dropdownRef = useRef<HTMLElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
+
+	const tabItems = [
+		{ label: 'Templates', key: '1', children: <TemplatesTab query={query} /> },
+		{ label: 'Designs', key: '2', children: <DesignsTab query={query} /> },
+	];
 
 	useEffect(() => {
 		document.addEventListener('click', handleClick);
@@ -39,10 +118,7 @@ const LiveSearch: React.FC<LiveSearchProps> = ({}) => {
 
 	const handleClick = (event: MouseEvent) => {
 		// Check if the clicked element is within the component (input or dropdown)
-		if (
-			!inputRef.current.contains(event.target as Node) &&
-			!dropdownRef.current?.contains(event.target as Node)
-		) {
+		if (!inputRef.current.contains(event.target as Node) && !dropdownRef.current?.contains(event.target as Node)) {
 			setShowDropdown(false);
 		}
 	};
@@ -51,6 +127,7 @@ const LiveSearch: React.FC<LiveSearchProps> = ({}) => {
 		<div style={{ position: 'relative', width: '400px' }} ref={inputRef}>
 			<Input
 				size='large'
+				value={query}
 				placeholder='Search your templates or designs'
 				prefix={<SearchOutlined />}
 				onFocus={() => setShowDropdown(true)}
@@ -59,6 +136,7 @@ const LiveSearch: React.FC<LiveSearchProps> = ({}) => {
 						setShowDropdown(false);
 					}
 				}}
+				onChange={(e) => setQuery(e.target.value)}
 			/>
 
 			{showDropdown && (
@@ -73,11 +151,12 @@ const LiveSearch: React.FC<LiveSearchProps> = ({}) => {
 						maxHeight: '500px',
 						overflowY: 'auto',
 						scrollbarGutter: 'stable',
-						zIndex: 9999
+						zIndex: 9999,
 					}}
 				>
 					<Box>
 						<Tabs
+							onChange={() => setQuery('')}
 							defaultActiveKey='1'
 							type='card'
 							size='small'

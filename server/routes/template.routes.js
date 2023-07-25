@@ -10,6 +10,7 @@ router.use('/:templateId/designs', designRouter);
 
 router.use(authController.protect);
 
+router.get('/mines/search', templateController.searchMines);
 router.get('/mines', templateController.getMines);
 router.get('/shared', templateController.getShared);
 router.post('/:id/clone', templateController.cloneTemplate);

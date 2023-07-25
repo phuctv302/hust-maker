@@ -76,6 +76,28 @@ exports.getTemplate = catchAsync(async (req, res, next) => {
 	});
 });
 
+
+
+exports.searchMines = catchAsync(async (req, res, next) => {
+	const searchQuery = req.query.q;
+
+	const filtersQuery = { user: req.user.id };
+	if (searchQuery) {
+		filtersQuery.$text = { $search: searchQuery, $diacriticSensitive: true };
+	}
+
+	const features = new APIFeatures(Template.find(filtersQuery).skip(0).limit(20), req.query);
+
+	const myTemplates = await features.query;
+
+	// SEND RESPONSE
+	res.status(200).json({
+		status: 'success',
+		result: myTemplates.length,
+		data: myTemplates,
+	});
+});
+
 exports.getMines = catchAsync(async (req, res, next) => {
 	const features = new APIFeatures(Template.find({ user: req.user.id }), req.query)
 		.filter()

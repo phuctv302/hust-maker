@@ -33,8 +33,7 @@ const Filter: React.FC<FilterProps> = ({
 	let items: MenuItemType[];
 	if (filterKey === 'type') {
 		items = [
-			{ value: 'all', label: 'All', default: true },
-			{ value: 'mines', label: 'My designs' },
+			{ value: 'mines', label: 'My designs', default: true },
 			{ value: 'shared', label: 'Shared with you' },
 		];
 	}

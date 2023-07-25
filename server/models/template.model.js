@@ -48,6 +48,8 @@ const TemplateSchema = new mongoose.Schema(
 	}
 );
 
+TemplateSchema.index({name: 'text'});
+
 TemplateSchema.methods.canAccessByUser = async function(user){
 	if (!this.isPublic && user.id != this.user.id) {
 		const permission = await TemplatePermission.findOne({ template: this.id, user: user.id });

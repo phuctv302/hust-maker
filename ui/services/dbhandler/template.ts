@@ -51,3 +51,12 @@ export async function cloneTemplate(id: string, onSuccess?: (data: any) => void,
 	const url = `http://localhost:4354/api/v1/templates/${id}/clone`;
 	return fetchAuthData(url, 'post', null, onSuccess, onError);
 }
+
+export async function searchMyTemplates(
+	query: string,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+) {
+	const url = `http://localhost:4354/api/v1/templates/mines/search`;
+	return fetchAuthData(url, 'get', { q: query }, onSuccess, onError);
+}

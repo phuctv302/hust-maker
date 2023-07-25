@@ -1,6 +1,6 @@
 export { fetchAuthData } from './fetchData';
 
-export { updateTemplate, getTemplate, getTemplates, cloneTemplate } from './template';
+export { updateTemplate, getTemplate, getTemplates, cloneTemplate, searchMyTemplates } from './template';
 export {
 	createTemplatePermission,
 	updateTemplatePermission,
@@ -12,6 +12,6 @@ export {
 
 export { getProducts, updateProduct, deleteProduct } from './product';
 
-export { createDesignFromTemplate, createDesignFromProduct } from './design';
+export { createDesignFromTemplate, createDesignFromProduct, searchMyDesigns } from './design';
 
 export { getUsers, updateUser, updateMe, updateMyPassword } from './user';

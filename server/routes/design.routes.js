@@ -13,7 +13,10 @@ router.use('/:designId/permissions', permissionRouter);
 
 router.use(authController.protect);
 
+
+router.get('/mines/search', designController.searchMines);
 router.get('/mines', designController.getMyDesigns);
+router.get('/shared', designController.getSharedDesigns);
 
 router
 	.route('/')

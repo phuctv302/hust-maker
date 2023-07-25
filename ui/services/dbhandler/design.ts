@@ -18,3 +18,12 @@ export async function createDesignFromProduct(
 	const url = `http://localhost:4354/api/v1/designs/`;
 	return fetchAuthData(url, 'post', {productId: id}, onSuccess, onError);
 }
+
+export async function searchMyDesigns(
+	query: string,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<any> {
+	const url = `http://localhost:4354/api/v1/designs/mines/search`;
+	return fetchAuthData(url, 'get', {q: query}, onSuccess, onError);
+}

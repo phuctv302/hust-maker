@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ReactCSS from 'reactcss';
 
 // antd
@@ -29,6 +29,8 @@ import ProductMenu from '@components/menu/ProductMenu';
 
 import { createDesignFromProduct } from 'services/dbhandler';
 import { toast } from 'react-toastify';
+import { useRouter } from 'next/navigation';
+import DesignMenu from '@components/menu/DesignMenu';
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
@@ -68,6 +70,29 @@ export function HeaderAction() {
 		}
 	};
 
+	const [query, setQuery] = useState('');
+
+	const [showDropdown, setShowDropdown] = useState<boolean>(false);
+	const dropdownRef = useRef<HTMLElement>(null);
+	const inputRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		document.addEventListener('click', handleClick);
+
+		return () => {
+			// Remove the click event listener when the component is unmounted
+			document.removeEventListener('click', handleClick);
+		};
+	}, []);
+
+	const handleClick = (event: MouseEvent) => {
+		// Check if the clicked element is within the component (input or dropdown)
+		if (!inputRef.current.contains(event.target as Node) && !dropdownRef.current?.contains(event.target as Node)) {
+			setShowDropdown(false);
+		}
+	};
+
+
 	return (
 		<Flex
 			sx={{
@@ -77,7 +102,37 @@ export function HeaderAction() {
 			}}
 		>
 			<Box>
-				<Input size='large' placeholder='Search your designs' prefix={<SearchOutlined />} />
+				<div style={{ position: 'relative', width: '300px' }} ref={inputRef}>
+					<Input
+						onChange={(e) => setQuery(e.target.value)}
+						size='large'
+						placeholder='Search your designs'
+						prefix={<SearchOutlined />}
+						onFocus={() => setShowDropdown(true)}
+						onBlur={(e) => {
+							if (!dropdownRef.current.contains(e.relatedTarget)) {
+								setShowDropdown(false);
+							}
+						}}
+					/>
+
+					{showDropdown && (
+						<Flex
+							ref={dropdownRef}
+							sx={{
+								position: 'absolute',
+								left: 0,
+								background: '#fff',
+								flexDirection: 'column',
+								maxHeight: '500px',
+								overflowY: 'auto',
+								zIndex: 19999,
+							}}
+						>
+							<DesignMenu query={query} />
+						</Flex>
+					)}
+				</div>
 			</Box>
 
 			<Box>

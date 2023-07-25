@@ -36,6 +36,8 @@ const designSchema = new mongoose.Schema(
 	}
 );
 
+designSchema.index({name: 'text'});
+
 // middleware on CREATING new design
 designSchema.pre('save', async function(next){
 	if (!this.isNew){

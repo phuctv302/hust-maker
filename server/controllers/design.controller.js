@@ -8,18 +8,36 @@ const catchAsync = require('../utils/catch.async');
 const factory = require('./handler.factory');
 const APIFeatures = require('../utils/api.features');
 const Template = require('../models/template.model');
+const DesignPermission = require('../models/design.permission.model');
+
+exports.searchMines = catchAsync(async (req, res, next) => {
+	const searchQuery = req.query.q;
+
+	const filtersQuery = { user: req.user.id };
+	if (searchQuery) {
+		filtersQuery.$text = { $search: searchQuery, $diacriticSensitive: true };
+	}
+
+	const features = new APIFeatures(Design.find(filtersQuery).skip(0).limit(20), req.query);
+
+	const myDesigns = await features.query;
+
+	// SEND RESPONSE
+	res.status(200).json({
+		status: 'success',
+		result: myDesigns.length,
+		data: myDesigns,
+	});
+});
 
 exports.getMyDesigns = catchAsync(async (req, res, next) => {
-	const features = new APIFeatures(
-		Design.find({ user: req.user.id }),
-		req.query
-	)
+	const features = new APIFeatures(Design.find({ user: req.user.id }), req.query)
 		.filter()
 		.sort()
 		.limitFields()
 		.paginate();
 
-	const myDesigns = await features.query;
+	const myDesigns = await features.query.populate('product');
 	const total = await Design.count({ user: req.user.id });
 
 	// SEND RESPONSE
@@ -31,35 +49,56 @@ exports.getMyDesigns = catchAsync(async (req, res, next) => {
 	});
 });
 
+exports.getSharedDesigns = catchAsync(async (req, res, next) => {
+	const permissions = await DesignPermission.find({ user: req.user.id, status: 'accepted', type: { $ne: 'none' } });
+
+	const designIds = permissions.map((el) => el.design);
+
+	const features = new APIFeatures(Design.find({ _id: { $in: designIds } }), req.query)
+		.filter()
+		.sort()
+		.limitFields()
+		.paginate();
+
+	const sharedDesigns = await features.query.populate('user').populate('design');
+	const total = await Design.countDocuments({ _id: { $in: designIds } });
+
+	res.status(200).json({
+		status: 'success',
+		result: sharedDesigns.length,
+		total,
+		data: sharedDesigns,
+	});
+});
+
 exports.createDesign = catchAsync(async (req, res, next) => {
 	const { productId } = req.body;
-	const {templateId} = req.params;
-	
+	const { templateId } = req.params;
+
 	const product = await Product.findById(productId);
 	if (!product) {
 		return next(new AppError('No product found with that id', 404));
 	}
-	
+
 	req.body.product = product.id;
 
-	
-	if (templateId){
+	if (templateId) {
 		const template = await Template.findById(templateId).populate('user');
-		if (!template){
+		if (!template) {
 			return next(new AppError('No template found with that id', 404));
 		}
 
-		if (!template.canAccessByUser(req.user)){
+		if (!template.canAccessByUser(req.user)) {
 			return next(new AppError('No permission to access this template', 40``));
 		}
 
 		req.body.elements = template.objects;
 
 		// update clone count
-		if (template.user.id != req.user.id && !template.cloneUsers.includes(req.user.id)){
+		if (template.user.id != req.user.id && !template.cloneUsers.includes(req.user.id)) {
 			template.numUsed += 1;
 			template.cloneUsers.push(req.user.id);
-			await template.save({validateBeforeSave: true});
+			await template.save({ validateBeforeSave: true });
 		}
 	}
 	req.body.user = req.user.id;
@@ -97,6 +136,7 @@ exports.getDesign = catchAsync(async (req, res, next) => {
 	});
 });
 exports.getAllDesigns = factory.getAll(Design);
+
 exports.updateDesign = catchAsync(async (req, res, next) => {
 	const { id } = req.params;
 
@@ -119,7 +159,7 @@ exports.updateDesign = catchAsync(async (req, res, next) => {
 
 	res.status(200).json({
 		status: 'success',
-		data: updatedDesign
+		data: updatedDesign,
 	});
 });
 exports.deleteDesign = factory.deleteOne(Design);
