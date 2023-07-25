@@ -1,10 +1,9 @@
 import type { NextPage } from 'next';
 import Head from 'next/head';
-import LoginForm from '../components/LoginForm';
+import LoginForm from '@components/form/LoginForm';
 
 import { useRouter } from 'next/router';
-import { useSession } from 'next-auth/react';
-import { getAuthTokenFromCookie } from '../utils/cookie';
+import { getAuthTokenFromCookie } from '@utils/cookie';
 import { useEffect } from 'react';
 
 const Home: NextPage = () => {

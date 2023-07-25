@@ -15,8 +15,13 @@ import { Avatar, Typography, Card, Input } from 'antd';
 import { Layout, theme } from 'antd';
 
 // mui
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import { Flex, Box } from 'theme-ui';
+import Menu from '@mui/material/Menu';
+import { Divider, MenuItem as MenuItemMui } from '@mui/material';
+import Logout from '@mui/icons-material/Logout';
+import ListItemIcon from '@mui/material/ListItemIcon';
 
 // custom
 import CustomSider from '@components/sider/CustomSider';
@@ -27,10 +32,12 @@ import CustomDropdown from '@components/dropdown/Dropdown';
 import { IconButton } from '@mui/material';
 import ProductMenu from '@components/menu/ProductMenu';
 
-import { createDesignFromProduct } from 'services/dbhandler';
+import { createDesignFromProduct, logout } from 'services/dbhandler';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/navigation';
 import DesignMenu from '@components/menu/DesignMenu';
+import { CDropdown, CDropdownToggle } from '@coreui/react';
+import Link from 'next/link';
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
@@ -91,7 +98,6 @@ export function HeaderAction() {
 			setShowDropdown(false);
 		}
 	};
-
 
 	return (
 		<Flex
@@ -168,6 +174,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 
 	const [collapsed, setCollapsed] = useState(false);
 	const currentUser = useAppSelector((state) => state.app.currentUser);
+	const router = useRouter();
 
 	if (!currentUser) {
 		return <>...</>;
@@ -236,10 +243,38 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 						</Box>
 
 						<Box>
-							<Avatar
-								size={50}
-								src={`http://localhost:4354/images/users/${currentUser?.image}`}
-								style={{ transition: 'all 0.3s ease' }}
+							<CustomDropdown
+								toggle={
+									<Avatar
+										size={50}
+										src={`http://localhost:4354/images/users/${currentUser?.image}`}
+										style={{ transition: 'all 0.3s ease', cursor: 'pointer' }}
+									/>
+								}
+								menu={
+									<>
+										<MenuItemMui onClick={() => router.push('/profile')}>
+											<ListItemIcon>
+												<AccountCircleIcon fontSize='small' />
+											</ListItemIcon>
+											Profile
+										</MenuItemMui>
+										<Divider />
+										<MenuItemMui
+											onClick={() => {
+												logout(
+													() => router.push('/login'),
+													(err) => toast.error(err.response.data.message)
+												);
+											}}
+										>
+											<ListItemIcon>
+												<Logout fontSize='small' />
+											</ListItemIcon>
+											Logout
+										</MenuItemMui>
+									</>
+								}
 							/>
 						</Box>
 					</Flex>

@@ -40,6 +40,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({ toggle, menu }) => {
 					onClose={handleClose}
 					transformOrigin={{ horizontal: 'right', vertical: 'top' }}
 					anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+					onClick={handleClose}
 				>
 					{menu}
 				</Menu>

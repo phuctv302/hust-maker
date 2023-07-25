@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { fetchAuthData } from './fetchData';
-import { getAuthTokenFromCookie } from 'utils/cookie';
+import { getAuthTokenFromCookie, removeAuthTokenCookie } from 'utils/cookie';
 
 export async function getUsers(
 	page?: number,
@@ -71,5 +71,23 @@ export async function updateMyPassword(
 ) {
 	const url = `http://localhost:4354/api/v1/users/my-password`;
 	return fetchAuthData(url, 'patch', data, onSuccess, onError);
+}
+
+export async function logout(
+	onSuccess?: () => void,
+	onError?: (error: any) => void
+) {
+	const url = `http://localhost:4354/api/v1/users/logout`;
+	try {
+		const res = await axios.get(url);
+
+		if (res.data.status === 'success'){
+			removeAuthTokenCookie();
+			onSuccess && onSuccess();
+		}
+	} catch (err){
+		console.error(err);
+		onError && onError(err);
+	}
 }
 
