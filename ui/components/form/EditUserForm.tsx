@@ -36,9 +36,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user }) => {
 			setTimeout(() => {
 				router.refresh();
 			}, 2000);
+			setHasChange(false);
 		}
-		form.resetFields(['name']);
-		setHasChange(false);
 	};
 
 	return (

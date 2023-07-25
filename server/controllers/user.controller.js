@@ -7,6 +7,7 @@ const catchAsync = require('../utils/catch.async');
 const factory = require('./handler.factory');
 const AppError = require('../utils/app.error');
 const APIFeatures = require('../utils/api.features');
+const handlerFactory = require('./handler.factory');
 
 exports.getUserFromToken = catchAsync(async (req, res, next) => {
 	const { token } = req.body;
@@ -20,7 +21,7 @@ exports.getUserFromToken = catchAsync(async (req, res, next) => {
 	});
 });
 
-exports.getAllUsers = catchAsync(async (req, res, next) => {
+exports.getUsers = catchAsync(async (req, res, next) => {
 	const filters = req.body.filters || {};
 	const searchQuery = req.query.q;
 	const filtersQuery = {};
@@ -60,7 +61,7 @@ exports.updateMe = catchAsync(async (req, res, next) => {
 		);
 
 	// 2) Allow fields to be updated
-	const filteredBody = this.filterObj(req.body, 'name', 'email');
+	const filteredBody = handlerFactory.filterObj(req.body, 'name', 'email');
 
 	if (req.file) {
 		filteredBody.image = req.file.filename;
@@ -111,10 +112,10 @@ exports.updateUser = catchAsync(async (req, res, next) => {
 	let filteredBody;
 
 	if (req.user.role === 'owner') {
-		filteredBody = this.filterObj(req.body, 'name', 'role');
+		filteredBody = handlerFactory.filterObj(req.body, 'name', 'role');
 	}
 	if (req.user.role === 'admin') {
-		filteredBody = this.filterObj(req.body, 'name');
+		filteredBody = handlerFactory.filterObj(req.body, 'name');
 	}
 
 	const updatedUser = await User.findByIdAndUpdate(req.params.id, filteredBody, {
@@ -137,14 +138,3 @@ exports.getUser = factory.getOne(User);
 
 // Do NOT update passwords with this!
 exports.deleteUser = factory.deleteOne(User);
-
-// helpers
-// filter object to be updated
-exports.filterObj = (obj, ...allowFields) => {
-	const newObj = {};
-	Object.keys(obj).forEach((el) => {
-		if (allowFields.includes(el)) newObj[el] = obj[el];
-	});
-
-	return newObj;
-};

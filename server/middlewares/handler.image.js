@@ -36,18 +36,26 @@ exports.uploadImage = (fileName, folder, isResized = false) => {
 	return upload.single(fileName);
 };
 
-exports.resizeImage = (width, height) =>
+exports.resizeImage = (folder, width, height) =>
 	catchAsync(async (req, res, next) => {
 		if (!req.file) return next();
 
 		// for updateMe to use
 		req.file.filename = `user-${req.user.id}-${Date.now()}.jpeg`;
 
-		await sharp(req.file.buffer)
-			.resize(width, height)
-			.toFormat('jpeg')
-			.jpeg({ quality: 90 })
-			.toFile(`public/images/users/${req.file.filename}`);
+		if (height){
+			await sharp(req.file.buffer)
+				.resize(width, height)
+				.toFormat('jpeg')
+				.jpeg({ quality: 90 })
+				.toFile(`public/images/${folder}/${req.file.filename}`);
+		} else {
+			await sharp(req.file.buffer)
+				.resize({width, fit: sharp.fit.contain})
+				.toFormat('jpeg')
+				.jpeg({ quality: 90 })
+				.toFile(`public/images/${folder}/${req.file.filename}`);
+		}
 
 		next();
 	});

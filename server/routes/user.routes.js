@@ -17,13 +17,13 @@ router.patch('/my-password', userController.updatePassword);
 router.patch(
   '/me',
   handlerImage.uploadImage('image', 'users', true),
-  handlerImage.resizeImage(500, 500),
+  handlerImage.resizeImage('users', 500, 500),
   userController.updateMe
 );
 
 
 router.use(authController.restrictTo('admin', 'owner'));
 router.route('/:id').patch(userController.updateUser);
-router.route('/').post(userController.getAllUsers);
+router.route('/').post(userController.getUsers);
 
 module.exports = router;

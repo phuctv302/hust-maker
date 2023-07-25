@@ -94,7 +94,7 @@ function Section({ title, action, api, imagePath }: SectionProps) {
 			<Carousel
 				slidesToScroll={5}
 				slidesToShow={5}
-				infinite={true}
+				infinite={false}
 				speed={500}
 			>
 				{data.map((el: any, index: number) => {

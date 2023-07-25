@@ -6,10 +6,22 @@ const productSchema = new mongoose.Schema(
 			type: String,
 			required: [true, 'Please enter product name!'],
 			trim: true,
-			unique: [true, 'Duplicate product name']
+			unique: [true, 'Duplicate product name'],
 		},
-		image: String,
-
+		description: String,
+		user: {
+			required: true,
+			type: mongoose.Schema.ObjectId,
+			ref: 'User',
+		},
+		image: {
+			type: String,
+			required: [true, 'Product must have an image']
+		},
+		numDesigns: {
+			type: Number,
+			default: 0,
+		},
 	},
 	{
 		timestamps: true,
@@ -17,6 +29,8 @@ const productSchema = new mongoose.Schema(
 		toObject: { virtuals: true },
 	}
 );
+
+productSchema.index({ name: 'text', email: 'text' });
 
 const Product = mongoose.model('Product', productSchema);
 module.exports = Product;

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
-
-const defaultPreviews = require('../data/default.previews');
+const Product = require('./product.model');
+const AppError = require('../utils/app.error');
 
 const designSchema = new mongoose.Schema(
 	{
@@ -15,7 +15,13 @@ const designSchema = new mongoose.Schema(
 			ref: 'User',
 			required: true
 		},
-		product: Object,
+		product: {
+			type: mongoose.Schema.ObjectId,
+			ref: 'Product',
+			required: [true, 'A design should belong to a product']
+		},
+		product_export: Object,
+
 		elements: {
 			type: [Object],
 			default: []
@@ -30,12 +36,21 @@ const designSchema = new mongoose.Schema(
 	}
 );
 
-designSchema.pre('save', function(next){
+// middleware on CREATING new design
+designSchema.pre('save', async function(next){
 	if (!this.isNew){
 		return next();
 	}
 
-	this.previews = defaultPreviews;
+	const id = this.product.id ? this.product.id : this.product;
+	const product = await Product.findById(id);
+	if (!product){
+		return next(new AppError('No product found with that id', 404));
+	}
+
+	product.numDesign += 1;
+	await product.save();
+	
 	next();
 });
 

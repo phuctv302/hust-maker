@@ -3,13 +3,7 @@ import ReactCSS from 'reactcss';
 
 // antd
 import { Button } from 'antd';
-import {
-	HomeOutlined,
-	ProjectOutlined,
-	AntDesignOutlined,
-	SearchOutlined,
-	UserOutlined
-} from '@ant-design/icons';
+import { HomeOutlined, ProjectOutlined, AntDesignOutlined, SearchOutlined, UserOutlined, HeartOutlined } from '@ant-design/icons';
 import { Avatar, Typography, Card, Input } from 'antd';
 import { Layout, theme } from 'antd';
 
@@ -45,9 +39,7 @@ export function Logo() {
 				<img src='/logo.svg' width={64} height={64} alt='logo' />
 			</Box>
 			<Box>
-				<div style={{ fontFamily: 'Pacifico', fontSize: '18px' }}>
-					Hust Maker
-				</div>
+				<div style={{ fontFamily: 'Pacifico', fontSize: '18px' }}>Hust Maker</div>
 			</Box>
 		</Flex>
 	);
@@ -63,11 +55,7 @@ export function HeaderAction() {
 			}}
 		>
 			<Box>
-				<Input
-					size='large'
-					placeholder='Search your designs'
-					prefix={<SearchOutlined />}
-				/>
+				<Input size='large' placeholder='Search your designs' prefix={<SearchOutlined />} />
 			</Box>
 
 			<Box>
@@ -95,17 +83,20 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 	} = theme.useToken();
 
 	const [collapsed, setCollapsed] = useState(false);
-	const currentUser = useAppSelector(state => state.app.currentUser);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
 
-
-	if (!currentUser){
-		return <>...</>
+	if (!currentUser) {
+		return <>...</>;
 	}
 
-	if (currentUser && currentUser.role === 'owner' && !items.find(el => el.key === '/accounts')){
-		items.push(getMenuItem('Accounts', '/accounts', <UserOutlined />));
+	if (currentUser && ['owner', 'admin'].includes(currentUser.role) ) {
+		if (!items.find((el) => el.key === '/accounts')){
+			items.push(getMenuItem('Accounts', '/accounts', <UserOutlined />));
+		}
+		if (!items.find((el) => el.key === '/products')){
+			items.push(getMenuItem('Products', '/products', <HeartOutlined />));
+		}
 	}
-
 
 	// PROFILE CSS TRANSITION STYLES
 	const profileStyle = ReactCSS({
@@ -113,19 +104,16 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 			default: {
 				flex: 1,
 				paddingLeft: 10,
-				transition:
-					'opacity 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),margin 0.3s,color 0.3s, width: 3s',
+				transition: 'opacity 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),margin 0.3s,color 0.3s, width: 3s',
 			},
 			collapsed: {
 				width: 0,
 				opacity: 0,
 				overflow: 'hidden',
-				transition:
-					'opacity 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),margin 0.3s,color 0.3s, width: 0.3s',
+				transition: 'opacity 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),margin 0.3s,color 0.3s, width: 0.3s',
 			},
 		},
 	});
-
 
 	return (
 		<Layout style={{ height: '100vh', overflow: 'hidden' }}>
@@ -175,18 +163,12 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 			</Header>
 
 			<Layout>
-				<CustomSider
-					collapsible
-					collapsed={collapsed}
-					onCollapse={(value) => setCollapsed(value)}
-				>
+				<CustomSider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
 					<Flex
 						padding='8px 10px 15px'
 						sx={{
 							alignItems: 'center',
-							justifyContent: `${
-								collapsed ? 'center' : 'flex-start'
-							}`,
+							justifyContent: `${collapsed ? 'center' : 'flex-start'}`,
 						}}
 					>
 						<Box
@@ -206,16 +188,14 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 						<Box hidden={collapsed} sx={profileStyle.default}>
 							<Flex sx={{ flexDirection: 'column' }}>
 								<Box>
-									<Title style={{ fontSize: '24px' }}>
-										{currentUser?.name}
-									</Title>
+									<Title style={{ fontSize: '24px' }}>{currentUser?.name}</Title>
 								</Box>
 								<Box>
 									<Text
 										ellipsis={{
 											tooltip: 'Ky thuat may tinh 04',
 										}}
-										style={{textTransform: 'capitalize'}}
+										style={{ textTransform: 'capitalize' }}
 									>
 										{currentUser?.role}
 									</Text>
@@ -224,12 +204,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 						</Box>
 					</Flex>
 
-					<CustomMenu
-						mode='inline'
-						theme='light'
-						items={items}
-						style={{ borderRight: 0 }}
-					/>
+					<CustomMenu mode='inline' theme='light' items={items} style={{ borderRight: 0 }} />
 				</CustomSider>
 				<Layout
 					style={{
@@ -245,9 +220,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 							background: colorBgContainer,
 						}}
 					>
-						<div style={{ padding: '24px 32px 120px 16px' }}>
-							{children}
-						</div>
+						<div style={{ padding: '24px 32px 120px 16px' }}>{children}</div>
 					</Content>
 				</Layout>
 			</Layout>

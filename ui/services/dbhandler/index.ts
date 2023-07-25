@@ -10,7 +10,7 @@ export {
 	getTemplatePermission,
 } from './template.permission';
 
-export { getProducts } from './product';
+export { getProducts, updateProduct, deleteProduct } from './product';
 
 export { createDesignFromTemplate } from './design';
 

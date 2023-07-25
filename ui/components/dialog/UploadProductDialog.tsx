@@ -1,22 +1,25 @@
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 
-import Button from '@mui/material/Button';
+import AddIcon from '@mui/icons-material/Add';
+import { Button } from 'antd';
 import TextField from '@mui/material/TextField';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 
 import Uploader from '../Upload/Uploader';
 
-export default function FormDialog() {
+import { getAuthTokenFromCookie } from '@utils/cookie';
+
+export default function UploadProductDialog() {
 	const router = useRouter();
 	const [open, setOpen] = React.useState(false);
-	
+
 	const imageRef = useRef<any>(null);
 	const nameRef = useRef<any>('');
 	const desRef = useRef<any>('');
@@ -36,27 +39,40 @@ export default function FormDialog() {
 		formData.append('name', name);
 		formData.append('description', description);
 		formData.append('image', image);
+		
+		const token = getAuthTokenFromCookie();
+
 		try {
 			const url = 'http://127.0.0.1:4354/api/v1/products';
-			const res = await axios.post(url, formData);
+			const res = await axios.post(url, formData, {
+				headers: {
+					Authorization: `Bearer ${token}`
+				}
+			});
 
-			if (res.data.status === 'success'){
+			if (res.data.status === 'success') {
 				toast.success('Upload product successfully!', {
 					onClose: () => {
-						router.push(`/products/${res.data.data.id}`);
-					}
+						router.refresh();
+					},
 				});
 			}
-		} catch (err){
+		} catch (err) {
 			toast.error(err.response?.data?.message || 'Error creating product!');
 		}
 	};
 
-	
-
 	return (
 		<div>
-			<Button variant='outlined' onClick={handleClickOpen}>
+			<Button
+				onClick={handleClickOpen}
+				style={{
+					background: '#f5f5f5',
+					fontWeight: 500,
+				}}
+				size='large'
+				icon={<AddIcon />}
+			>
 				Upload new Product
 			</Button>
 			<Dialog open={open} onClose={handleClose}>
@@ -84,7 +100,7 @@ export default function FormDialog() {
 						inputRef={desRef}
 					/>
 
-					<Uploader inputRef={imageRef}/>
+					<Uploader inputRef={imageRef} />
 				</DialogContent>
 				<DialogActions>
 					<Button onClick={handleClose}>Cancel</Button>

@@ -12,7 +12,7 @@ export async function fetchAuthData(
 		let res:any;
 		const authToken = getAuthTokenFromCookie();
 
-		if (method === 'get'){
+		if (method === 'get' || method === 'delete'){
 			res = await axios[method](url, {
 				headers: {
 					Authorization: `Bearer ${authToken}`,

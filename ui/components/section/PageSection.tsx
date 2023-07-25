@@ -49,20 +49,23 @@ const PageSection: React.FC<PageSectionProps> = ({
 			<Carousel
 				slidesToScroll={5}
 				slidesToShow={Math.min(data.length, 5)}
-				infinite={true}
 				speed={500}
+				infinite={false}
 				disabled={data.length <= 5}
 			>
 				{data.map((el: any, index: number) => {
 					return (
-						<CustomCard
-							key={index}
-							title={el.name + index}
-							imageUrl={`http://127.0.0.1:4354${imagePath}/${
-								el.url || el.thumbnail || el.image
-							}`}
-							tiny
-						/>
+						<Box padding='5px 10px'>
+							<CustomCard
+								style={{padding: '5px 10px'}}
+								key={index}
+								title={el.name + index}
+								imageUrl={`http://127.0.0.1:4354${imagePath}/${
+									el.url || el.thumbnail || el.image
+								}`}
+								tiny
+							/>
+						</Box>
 					);
 				})}
 			</Carousel>

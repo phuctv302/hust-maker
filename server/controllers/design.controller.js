@@ -35,16 +35,13 @@ exports.createDesign = catchAsync(async (req, res, next) => {
 	const { productId } = req.body;
 	const {templateId} = req.params;
 	
-	
 	const product = await Product.findById(productId);
 	if (!product) {
 		return next(new AppError('No product found with that id', 404));
 	}
 	
-	req.body.product = {
-		name: product.name,
-		image: product.image,
-	};
+	req.body.product = product.id;
+
 	
 	if (templateId){
 		const template = await Template.findById(templateId).populate('user');
@@ -74,6 +71,7 @@ exports.createDesign = catchAsync(async (req, res, next) => {
 		data: newDesign,
 	});
 });
+
 exports.getDesign = catchAsync(async (req, res, next) => {
 	const { id } = req.params;
 

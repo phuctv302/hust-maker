@@ -80,3 +80,15 @@ exports.getAll = (Model) =>
 			data: doc
 		});
 	});
+
+// helpers
+
+// filter object to be updated
+exports.filterObj = (obj, ...allowFields) => {
+	const newObj = {};
+	Object.keys(obj).forEach((el) => {
+		if (allowFields.includes(el)) newObj[el] = obj[el];
+	});
+
+	return newObj;
+};
