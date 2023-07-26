@@ -1,13 +1,14 @@
 import React, { RefObject, useContext, useEffect, useState } from 'react';
 import { fabric } from 'fabric';
 
-import { Button } from '@mui/material';
+import { Button, IconButton } from '@mui/material';
 import { Box, Flex, Grid } from 'theme-ui';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
+import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import Upload from '@components/Upload/Upload';
-import { getMyImageAssets } from 'services/dbhandler';
+import { deleteImageAsset, getMyImageAssets } from 'services/dbhandler';
 
 interface ImagePanelContentProps {
 	setIsSidebarOpen: (value: boolean) => void;
@@ -44,6 +45,17 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 			{ crossOrigin: 'anonymous' }
 		);
 	};
+
+	const removeImage = async (image: any) => {
+		await deleteImageAsset(
+			image.id,
+			() => {
+				setImageAssets((pre) => pre.filter((el) => el.id != image.id));
+			},
+			(err) => toast.error(err.response.data.message)
+		);
+	};
+
 	return (
 		<Box
 			sx={{
@@ -77,13 +89,17 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 							onClick={() => addImageToCanvas(imageUrl)}
 							sx={{
 								alignItems: 'center',
+								position: 'relative',
 								cursor: 'pointer',
 								borderRadius: '10px',
 								overflow: 'hidden',
 								transition: 'all 0.3s ease',
-								'&:hover': {
-									filter: 'brightness(0.6)',
+								':hover': {
 									backgroundColor: '#dddddd50',
+									'& .delete-button': {
+										color: 'green',
+										display: 'block',
+									},
 								},
 							}}
 						>
@@ -94,6 +110,21 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 									width: '-webkit-fill-available',
 								}}
 							/>
+
+							<Box
+								className='delete-button'
+								sx={{ position: 'absolute', right: -1, top: -1, display: 'none', zIndex: 9999 }}
+							>
+								<IconButton
+									onClick={(e) => {
+										e.stopPropagation();
+										removeImage(el);
+									}}
+									style={{ color: '#B70404' }}
+								>
+									<HighlightOffIcon />
+								</IconButton>
+							</Box>
 						</Flex>
 					);
 				})}

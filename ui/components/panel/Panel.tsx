@@ -1,27 +1,17 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext } from 'react';
 import { fabric } from 'fabric';
-import { FabricJSEditor } from 'fabricjs-react';
-import { v4 as uuid } from 'uuid';
-import axios, { AxiosError } from 'axios';
-import { toast } from 'react-toastify';
-import { useCookies } from 'react-cookie';
+
 import reactCSS from 'reactcss';
 
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import { Button } from '@mui/material';
-import Typography from '@mui/material/Typography';
-import { Box, Flex, Grid } from 'theme-ui';
+
+import { Box } from 'theme-ui';
 import ViewListIcon from '@mui/icons-material/ViewList';
 import InterestsIcon from '@mui/icons-material/Interests';
 import ImageIcon from '@mui/icons-material/Image';
 import FormatColorTextIcon from '@mui/icons-material/FormatColorText';
 import DrawIcon from '@mui/icons-material/Draw';
-import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
-
-import Upload from '../../components/Upload/Upload';
-import Pencils from '../pencil/Pencil';
-import FabricCanvasContext from '../canvas/CanvasContext';
 
 import styles from './Panel.module.css';
 import TemplatePanelContent from './TemplatePanelContent';
@@ -84,13 +74,7 @@ function a11yProps(index: number): { id: string; 'aria-controls': string } {
 	};
 }
 
-interface CanvasRefProps {
-	current: fabric.Canvas;
-}
-
 const Panel: React.FC = () => {
-	const canvas: CanvasRefProps = useContext(FabricCanvasContext);
-
 	const [value, setValue] = React.useState(0);
 	const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
 
