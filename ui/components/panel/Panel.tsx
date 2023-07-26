@@ -5,6 +5,7 @@ import { v4 as uuid } from 'uuid';
 import axios, { AxiosError } from 'axios';
 import { toast } from 'react-toastify';
 import { useCookies } from 'react-cookie';
+import reactCSS from 'reactcss';
 
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
@@ -18,13 +19,16 @@ import FormatColorTextIcon from '@mui/icons-material/FormatColorText';
 import DrawIcon from '@mui/icons-material/Draw';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
 
-
 import Upload from '../../components/Upload/Upload';
 import Pencils from '../pencil/Pencil';
 import FabricCanvasContext from '../canvas/CanvasContext';
 
 import styles from './Panel.module.css';
-
+import TemplatePanelContent from './TemplatePanelContent';
+import ShapePanelContent from './ShapePanelContent';
+import ImagePanelContent from './ImagePanelContent';
+import TextPanelContent from './TextPanelContent';
+import DrawPanelContent from './DrawPanelContent';
 
 interface PanelSidebarProps {
 	children: React.ReactNode;
@@ -43,7 +47,21 @@ interface CanvasRefProps {
  * @param props
  */
 function PanelSidebar(props: PanelSidebarProps) {
-	const { children, value, index, ...other } = props;
+	const { isOpen, children, value, index, ...other } = props;
+
+	const sidebarStyles = reactCSS({
+		default: {
+			open: {
+				minWidth: '250px',
+				transition: 'all 0.3s ease',
+			},
+			close: {
+				maxWidth: 0,
+				opacity: 0,
+				transition: 'all 0.3s ease',
+			},
+		},
+	});
 
 	return (
 		<div
@@ -52,7 +70,7 @@ function PanelSidebar(props: PanelSidebarProps) {
 			hidden={value !== index}
 			id={`vertical-tabpanel-${index}`}
 			{...other}
-			style={{ minWidth: '250px' }}
+			style={isOpen ? sidebarStyles.open : sidebarStyles.close}
 		>
 			{value === index && <div>{children}</div>}
 		</div>
@@ -74,223 +92,13 @@ const Panel: React.FC = () => {
 	const canvas: CanvasRefProps = useContext(FabricCanvasContext);
 
 	const [value, setValue] = React.useState(0);
-	const [isSidebarOpen, closeSidebar] = React.useState(true);
-	const [cookies] = useCookies(['jwt']);
+	const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
 
 	const handleChange = (event: React.SyntheticEvent, newValue: any) => {
+		setIsSidebarOpen(true);
 		setValue(newValue);
 	};
 
-	// NOTE: ** preview of select item **
-
-	// 1. text
-	const addHeading = () => {
-		const headingText = new fabric.Textbox('Add a heading text', {
-			left: canvas.current.width / 2,
-			top: canvas.current.height / 2,
-			originX: 'center',
-			originY: 'center',
-			fontSize: 24,
-			fontFamily: 'Arial',
-			fill: 'black',
-			fontWeight: 700,
-			textAlign: 'center',
-			width: 300,
-			lineHeight: 1.16,
-			superType: 'textbox'
-		});
-
-		console.log('Adding heading text: ', headingText);
-		canvas.current.add(headingText);
-	};
-	const addSubHeading = () => {
-		const subHeadingText = new fabric.Textbox('Add a sub heading text', {
-			left: canvas.current.width / 2,
-			top: canvas.current.height / 2,
-			originX: 'center',
-			originY: 'center',
-			fontSize: 18,
-			fontFamily: 'Arial',
-			fill: 'black',
-			fontWeight: 500,
-			textAlign: 'center',
-			width: 300,
-			lineHeight: 1.16,
-			superType: 'textbox'
-		});
-
-		console.log('Adding sub heading text: ', subHeadingText);
-		canvas.current.add(subHeadingText);
-	};
-	const addBodyText = () => {
-		const bodyText = new fabric.Textbox('Add a little bit of body text', {
-			left: canvas.current.width / 2,
-			top: canvas.current.height / 2,
-			originX: 'center',
-			originY: 'center',
-			fontSize: 14,
-			fontFamily: 'Arial',
-			fill: 'black',
-			fontWeight: 300,
-			textAlign: 'center',
-			width: 300,
-			lineHeight: 1.16,
-			superType: 'textbox'
-		});
-
-		console.log('Adding body text: ', bodyText);
-		canvas.current.add(bodyText);
-	};
-
-	// 2. shapes (rectangle, line, circle, triangle)
-	const shapes = [
-		{
-			type: 'rectangle',
-			previewImage: '/images/elements/shapes/rectangle.png',
-		},
-		{
-			type: 'circle',
-			previewImage: '/images/elements/shapes/circle.png',
-		},
-		{
-			type: 'line',
-			previewImage: '/images/elements/shapes/line.svg',
-		},
-		{
-			type: 'triangle',
-			previewImage: '/images/elements/shapes/triangle.png',
-		},
-	];
-
-	const onAddShape = (type: string) => {
-		const options: fabric.Object = {
-			width: 100,
-			height: 100,
-			fill: '#878787',
-			left: canvas.current.width / 2,
-			top: canvas.current.height / 2,
-			originX: 'top',
-			originY: 'left',
-			stroke: null,
-			superType: 'shape',
-			strokeUniform: true,
-			strokeWidth: 0,
-			noScaleCache: false
-		};
-		let shape: fabric.Object = null;
-		switch (type) {
-			case 'rectangle':
-				shape = new fabric.Rect(options);
-				break;
-			case 'circle':
-				shape = new fabric.Circle({ radius: 50, ...options });
-				break;
-			case 'triangle':
-				shape = new fabric.Triangle(options);
-				break;
-			case 'line':
-				const lineLength = 100;
-				const lineStartX = canvas.current.width / 2 - lineLength / 2;
-				const lineStartY = canvas.current.height / 2;
-				const lineEndX = canvas.current.width / 2 + lineLength / 2;
-				const lineEndY = canvas.current.height / 2;
-				shape = new fabric.Line(
-					[lineStartX, lineStartY, lineEndX, lineEndY],
-					{
-						stroke: '#878787',
-						strokeWidth: 4,
-					}
-				);
-				break;
-			default:
-				break;
-		}
-
-		if (shape) {
-			canvas.current.add(shape);
-		}
-
-		canvas.current.requestRenderAll();
-	};
-
-	// 3. images
-	// TODO: actually fetch images from db: /api/v1/imageassets
-	const [images, setImages] = useState<Array<string>>([]);
-	useEffect(() => {
-		const url = 'http://127.0.0.1:4354/api/v1/imageassets/';
-		const fetchData = async () => {
-			try {
-				const res = await axios.get(url, {
-					headers: {
-						Authorization: `Bearer ${cookies.jwt}`,
-					},
-				});
-
-				const imageUrls = res.data.data.map((el) => el.image);
-				setImages(imageUrls);
-			} catch (err) {
-				toast.error(err.response.data.message);
-			}
-		};
-
-		fetchData();
-	}, []);
-
-	const onAddImage = (url: string) => {
-		fabric.Image.fromURL(
-			url,
-			function (img) {
-				img.set({
-					left: canvas.current.width / 2,
-					top: canvas.current.height / 2,
-					originX: 'center',
-					originY: 'center',
-					superType: 'image'
-				});
-				img.scaleToWidth(200);
-				canvas.current.add(img);
-			},
-			{ crossOrigin: 'anonymous' }
-		);
-	};
-
-	// 4. Draw
-	
-
-	// 5. templates
-	const [templates, setTemplates] = useState([]);
-	useEffect(() => {
-		const fetchData = async () => {
-			const url = `http://127.0.0.1:4354/api/v1/templates`;
-			try {
-				const res = await axios.get(url, {
-					headers: {
-						Authorization: `Bearer ${cookies.jwt}`,
-					},
-				});
-
-				if (res.data.status === 'success') {
-					setTemplates(res.data.data);
-				}
-			} catch (err) {
-				toast.error(err.response.data.message);
-			}
-		};
-
-		fetchData();
-	}, []);
-
-	function onAddTemplate(metadata: Array<fabric.Object>) {
-		fabric.util.enlivenObjects(
-			metadata,
-			(enlivenedObjects: fabric.Object[]) => {
-				enlivenedObjects.forEach((object) => {
-					canvas.current.add(object);
-				});
-			},
-			'fabric'
-		);
-	}
 
 	return (
 		<Box
@@ -305,6 +113,7 @@ const Panel: React.FC = () => {
 				orientation='vertical'
 				variant='scrollable'
 				value={value}
+				onClick={() => setIsSidebarOpen(true)}
 				onChange={handleChange}
 				aria-label='Vertical tabs example'
 				sx={{
@@ -314,298 +123,32 @@ const Panel: React.FC = () => {
 					overflow: 'auto',
 				}}
 			>
-				<Tab
-					label='Templates'
-					{...a11yProps(0)}
-					icon={<ViewListIcon />}
-				/>
-				<Tab
-					label='Shapes'
-					{...a11yProps(1)}
-					icon={<InterestsIcon />}
-				/>
+				<Tab label='Templates' {...a11yProps(0)} icon={<ViewListIcon />} />
+				<Tab label='Shapes' {...a11yProps(1)} icon={<InterestsIcon />} />
 				<Tab label='Images' {...a11yProps(2)} icon={<ImageIcon />} />
-				<Tab
-					label='Texts'
-					{...a11yProps(3)}
-					icon={<FormatColorTextIcon />}
-				/>
+				<Tab label='Texts' {...a11yProps(3)} icon={<FormatColorTextIcon />} />
 				<Tab label='Draw' {...a11yProps(4)} icon={<DrawIcon />} />
 			</Tabs>
 
-			<PanelSidebar value={value} index={0}>
-				{/* Templatessssssssssssss */}
-				<Box
-					sx={{
-						padding: '0 10px',
-						color: '#000',
-						fontFamily: 'Arial',
-					}}
-				>
-					<Flex
-						sx={{
-							fontWeight: 600,
-							fontSize: '0.84rem',
-							padding: '0.8rem 0',
-							color: '#666',
-							alignItems: 'center',
-							justifyContent: 'space-between',
-						}}
-					>
-						<div>Templates</div>
-						<Button sx={{ color: '#666' }}>
-							<KeyboardDoubleArrowLeftIcon />
-						</Button>
-					</Flex>
-
-					<Grid gap={2} columns={[2]}>
-						{templates ? (
-							templates.map((el, i) => {
-								const thumbnailUrl = `http://127.0.0.1:4354/images/templates/${el.thumbnail}`;
-								return (
-									<Flex
-										key={i}
-										onClick={() =>
-											onAddTemplate(el.metadata)
-										}
-										sx={{
-											alignItems: 'center',
-											cursor: 'pointer',
-											borderRadius: '10px',
-											overflow: 'hidden',
-											transition: 'all 0.3s ease',
-											'&:hover': {
-												filter: 'brightness(0.6)',
-												backgroundColor: '#dddddd50',
-											},
-										}}
-									>
-										<img
-											src={thumbnailUrl}
-											alt='Preview for template'
-											style={{
-												width: '-webkit-fill-available',
-											}}
-										/>
-									</Flex>
-								);
-							})
-						) : (
-							<></>
-						)}
-					</Grid>
-				</Box>
-			</PanelSidebar>
-			<PanelSidebar value={value} index={1}>
-				{/* Shapes */}
-				<Box
-					sx={{
-						padding: '0 10px',
-						color: '#000',
-						fontFamily: 'Arial',
-					}}
-				>
-					<Flex
-						sx={{
-							fontWeight: 600,
-							fontSize: '0.84rem',
-							padding: '0.8rem 0',
-							color: '#666',
-							alignItems: 'center',
-							justifyContent: 'space-between',
-						}}
-					>
-						<div>Shapes</div>
-						<Button sx={{ color: '#666' }}>
-							<KeyboardDoubleArrowLeftIcon />
-						</Button>
-					</Flex>
-
-					<Grid gap={3} columns={[2]}>
-						{shapes.map((el, i) => {
-							return (
-								<Flex
-									key={i}
-									onClick={() => onAddShape(el.type)}
-									sx={{
-										alignItems: 'center',
-										cursor: 'pointer',
-									}}
-								>
-									<img
-										src={el.previewImage}
-										alt='Preview for shapes'
-										style={{
-											width: '-webkit-fill-available',
-										}}
-									/>
-								</Flex>
-							);
-						})}
-					</Grid>
-				</Box>
-			</PanelSidebar>
-			<PanelSidebar value={value} index={2}>
-				{/* Images */}
-				<Box
-					sx={{
-						padding: '0 10px',
-						color: '#000',
-						fontFamily: 'Arial',
-					}}
-				>
-					<Flex
-						sx={{
-							fontWeight: 600,
-							fontSize: '0.84rem',
-							padding: '0.8rem 0',
-							color: '#666',
-							alignItems: 'center',
-							justifyContent: 'space-between',
-						}}
-					>
-						<div>Images</div>
-						<Button sx={{ color: '#666' }}>
-							<KeyboardDoubleArrowLeftIcon />
-						</Button>
-					</Flex>
-
-					<Grid gap={2} columns={[2]}>
-						{images.map((el, i) => {
-							const imageUrl = `http://127.0.0.1:4354/images/image.assets/${el}`;
-							return (
-								<Flex
-									key={i}
-									onClick={() => onAddImage(imageUrl)}
-									sx={{
-										alignItems: 'center',
-										cursor: 'pointer',
-										borderRadius: '10px',
-										overflow: 'hidden',
-										transition: 'all 0.3s ease',
-										'&:hover': {
-											filter: 'brightness(0.6)',
-											backgroundColor: '#dddddd50',
-										},
-									}}
-								>
-									<img
-										src={imageUrl}
-										alt='Preview for images'
-										style={{
-											width: '-webkit-fill-available',
-										}}
-									/>
-								</Flex>
-							);
-						})}
-						<Flex sx={{ alignItems: 'center', cursor: 'pointer' }}>
-							<Upload images={images} setImages={setImages} />
-						</Flex>
-					</Grid>
-				</Box>
-			</PanelSidebar>
-			<PanelSidebar value={value} index={3}>
-				{/* Text */}
-				<Box
-					sx={{
-						padding: '0 10px',
-						color: '#000',
-						fontFamily: 'Arial',
-					}}
-				>
-					<Flex
-						sx={{
-							fontWeight: 600,
-							fontSize: '0.84rem',
-							padding: '0.8rem 0',
-							color: '#666',
-							alignItems: 'center',
-							justifyContent: 'space-between',
-						}}
-					>
-						<div>Texts</div>
-						<Button sx={{ color: '#666' }}>
-							<KeyboardDoubleArrowLeftIcon />
-						</Button>
-					</Flex>
-
-					<Grid sx={{ gridTemplateRows: 'repeat(3, 50px)' }}>
-						<Flex
-							sx={{
-								paddingLeft: '1rem',
-								fontSize: '1.66rem',
-								alignItems: 'center',
-								fontWeight: 700,
-								background: '#f5f5f5',
-								borderRadius: '10px',
-								cursor: 'pointer',
-							}}
-							onClick={addHeading}
-						>
-							Add a heading
-						</Flex>
-						<Flex
-							sx={{
-								paddingLeft: '1rem',
-								fontSize: '1.12rem',
-								alignItems: 'center',
-								fontWeight: 500,
-								background: '#f5f5f5',
-								borderRadius: '10px',
-								cursor: 'pointer',
-							}}
-							onClick={addSubHeading}
-						>
-							Add a subheading
-						</Flex>
-						<Flex
-							sx={{
-								paddingLeft: '1rem',
-								fontSize: '0.76rem',
-								alignItems: 'center',
-								fontWeight: 300,
-								background: '#f5f5f5',
-								borderRadius: '10px',
-								cursor: 'pointer',
-							}}
-							onClick={addBodyText}
-						>
-							Add a litle bit of body text
-						</Flex>
-					</Grid>
-				</Box>
+			{/* Panel content */}
+			<PanelSidebar value={value} index={0} isOpen={isSidebarOpen}>
+				<TemplatePanelContent setIsSidebarOpen={setIsSidebarOpen} />
 			</PanelSidebar>
 
-			<PanelSidebar value={value} index={4}>
-				{/* Draw */}
-				<Box
-					sx={{
-						padding: '0 10px',
-						color: '#000',
-						fontFamily: 'Arial',
-					}}
-				>
-					<Flex
-						sx={{
-							fontWeight: 600,
-							fontSize: '0.84rem',
-							padding: '0.8rem 0',
-							color: '#666',
-							alignItems: 'center',
-							justifyContent: 'space-between',
-						}}
-					>
-						<div>Draw</div>
-						<Button sx={{ color: '#666' }}>
-							<KeyboardDoubleArrowLeftIcon />
-						</Button>
-					</Flex>
+			<PanelSidebar value={value} index={1} isOpen={isSidebarOpen}>
+				<ShapePanelContent setIsSidebarOpen={setIsSidebarOpen} />
+			</PanelSidebar>
 
-					<Box>
-						<Pencils />
-					</Box>
-				</Box>
+			<PanelSidebar value={value} index={2} isOpen={isSidebarOpen}>
+				<ImagePanelContent setIsSidebarOpen={setIsSidebarOpen} />
+			</PanelSidebar>
+			
+			<PanelSidebar value={value} index={3} isOpen={isSidebarOpen}>
+				<TextPanelContent setIsSidebarOpen={setIsSidebarOpen} />
+			</PanelSidebar>
+
+			<PanelSidebar value={value} index={4} isOpen={isSidebarOpen}>
+				<DrawPanelContent setIsSidebarOpen={setIsSidebarOpen} />
 			</PanelSidebar>
 		</Box>
 	);

@@ -27,3 +27,12 @@ export async function createImageAsset(
 	const url = `http://localhost:4354/api/v1/imageassets`;
 	return fetchAuthData(url, 'post', data, onSuccess, onError);
 }
+
+export async function getMyImageAssets(
+	query?: any,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<Array<any>> {
+	const url = `http://localhost:4354/api/v1/imageassets`;
+	return fetchAuthData(url, 'get', query, onSuccess, onError);
+}

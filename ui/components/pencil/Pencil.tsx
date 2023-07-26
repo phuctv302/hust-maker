@@ -30,17 +30,30 @@ const Pencils: React.FC<PencilsProps> = ({}) => {
 	const [color, setColor] = useState<string>(null);
 
 	useEffect(() => {
+		if (!canvas.current) {
+			return;
+		}
+
+		const canvasObj = canvas.current;
+
 		// turn off drawing mode when leave this tab
 		return () => {
-			canvas.current.isDrawingMode = false;
+			canvasObj.isDrawingMode = false;
 		};
 	}, []);
-
+	
+	// toggle drawing mode
 	useEffect(() => {
+		if (!canvas.current) {
+			return;
+		}
+
 		if (!mode) {
 			canvas.current.isDrawingMode = false;
 			return;
 		}
+
+		console.log('hier');
 
 		canvas.current.isDrawingMode = true;
 
@@ -56,21 +69,21 @@ const Pencils: React.FC<PencilsProps> = ({}) => {
 				break;
 		}
 
-		if (color){
-			console.log(color)
+		if (color) {
 			canvas.current.freeDrawingBrush.color = color;
 		} else {
-			setColor(canvas.current.freeDrawingBrush.color)
+			setColor(canvas.current.freeDrawingBrush.color);
 		}
-	}, [mode]);
+	}, [canvas.current, mode]);
 
+	// change color
 	useEffect(() => {
-		if (!color){
+		if (!color) {
 			return;
 		}
 
 		canvas.current.freeDrawingBrush.color = color;
-	}, [color])
+	}, [color]);
 
 	const onClickPencil = () => {
 		if (mode === 'pencil') {
@@ -92,22 +105,12 @@ const Pencils: React.FC<PencilsProps> = ({}) => {
 		setMode(null);
 	};
 
-	
-
 	return (
 		<Flex sx={{ flexDirection: 'column', rowGap: '10px' }}>
-			<PencilIcon
-				selected={mode === 'pencil'}
-				onClick={onClickPencil}
-				style={{ color: 'rgb(45, 144, 235)' }}
-			/>
-			<MarkerIcon
-				selected={mode === 'marker'}
-				onClick={onClickMarker}
-				style={{ color: 'red' }}
-			/>
+			<PencilIcon selected={mode === 'pencil'} onClick={onClickPencil} style={{ color: 'rgb(45, 144, 235)' }} />
+			<MarkerIcon selected={mode === 'marker'} onClick={onClickMarker} style={{ color: 'red' }} />
 
-			<Flex sx={{alignItems: 'center', justifyContent: 'flex-start', columnGap: '20px'}}>
+			<Flex sx={{ alignItems: 'center', justifyContent: 'flex-start', columnGap: '20px' }}>
 				<Box>
 					<PointerIcon onClick={onClickPointer} selected={!mode} />
 				</Box>

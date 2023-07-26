@@ -30,4 +30,4 @@ export {
 
 export { getUsers, updateUser, updateMe, updateMyPassword, logout, login, signup } from './user';
 
-export { deleteImageAsset, createImageAsset, updateImageAsset } from './image.asset';
+export { deleteImageAsset, createImageAsset, updateImageAsset, getMyImageAssets } from './image.asset';
