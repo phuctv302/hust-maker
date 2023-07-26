@@ -1,7 +1,7 @@
 // components/ProtectedRoute.js
 import React, { useEffect } from 'react';
 import { getAuthTokenFromCookie, removeAuthTokenCookie } from '../../utils/cookie';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import { useAppDispatch } from '@store/hooks';
@@ -23,7 +23,7 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 							'Something went wrong. Please log in again'
 						);
 						removeAuthTokenCookie();
-						router.push('/login');
+						router.push('/auth/login');
 						return;
 					}
 
@@ -37,25 +37,21 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 						err.response?.data?.message || 'An error occurred.'
 						);
 						removeAuthTokenCookie();
-						router.push('/login');
+						router.push('/auth/login');
 					}
 				}
 		};
 
 		useEffect(() => {
-			if (!router.isReady) {
-				return;
-			}
-
 			// Check if the token is not present and the router is ready
 			if (!token) {
 				toast('Please log in to continue');
-				router.replace('/login'); // Or replace with your login page URL
+				router.replace('/auth/login'); // Or replace with your login page URL
 				return;
 			}
 
 			fetchData();
-		}, [router.isReady]);
+		}, []);
 
 		
 		// If the token is present or the router is not ready yet, render the component

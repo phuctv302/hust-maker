@@ -1,0 +1,14 @@
+import React from 'react';
+
+interface SvgIconProps {
+	width?: number;
+	height?: number;
+}
+
+export const LogoIcon: React.FC<SvgIconProps> = ({ width, height }) => {
+	return <img src='/images/icons/svg/logo.svg' alt='app logo' width={width || 32} height={height || 32} />;
+};
+
+export const HandShakeIcon: React.FC<SvgIconProps> = ({ width, height }) => {
+	return <img src='/images/icons/svg/hand-shake.svg' alt='shake hand' width={width || 32} height={height || 32} />;
+};

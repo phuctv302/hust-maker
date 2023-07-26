@@ -263,7 +263,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 										<MenuItemMui
 											onClick={() => {
 												logout(
-													() => router.push('/login'),
+													() => router.push('/auth/login'),
 													(err) => toast.error(err.response.data.message)
 												);
 											}}

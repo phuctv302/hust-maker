@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/user.model');
 const catchAsync = require('../utils/catch.async');
 const AppError = require('../utils/app.error');
+const handlerFactory = require('./handler.factory');
 
 const signToken = (id) => {
 	return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -27,14 +28,14 @@ const createSendToken = (user, statusCode, req, res) => {
 	res.status(statusCode).json({
 		status: 'success',
 		token,
-		data: {
-			user,
-		},
+		data: user
 	});
 };
 
 exports.signup = catchAsync(async (req, res, next) => {
-	const newUser = await User.create(req.body);
+	const filteredBody = handlerFactory.filterObj(req.body, 'name', 'email', 'password', 'passwordConfirm')
+
+	const newUser = await User.create(filteredBody);
 
 	createSendToken(newUser, 201, req, res);
 });

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { fetchAuthData } from './fetchData';
-import { getAuthTokenFromCookie, removeAuthTokenCookie } from 'utils/cookie';
+import { getAuthTokenFromCookie, removeAuthTokenCookie, setAuthTokenCookie } from 'utils/cookie';
 
 export async function getUsers(
 	page?: number,
@@ -84,6 +84,44 @@ export async function logout(
 		if (res.data.status === 'success'){
 			removeAuthTokenCookie();
 			onSuccess && onSuccess();
+		}
+	} catch (err){
+		console.error(err);
+		onError && onError(err);
+	}
+}
+
+export async function login(
+	data: {email: string, password: string},
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+) {
+	const url = `http://localhost:4354/api/v1/users/login`;
+	try {
+		const res = await axios.post(url, data);
+
+		if (res.data.status === 'success'){
+			setAuthTokenCookie(res.data.token);
+			onSuccess && onSuccess(res.data);
+		}
+	} catch (err){
+		console.error(err);
+		onError && onError(err);
+	}
+}
+
+export async function signup(
+	data: any,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+) {
+	const url = `http://localhost:4354/api/v1/users/signup`;
+	try {
+		const res = await axios.post(url, data);
+
+		if (res.data.status === 'success'){
+			setAuthTokenCookie(res.data.token);
+			onSuccess && onSuccess(res.data);
 		}
 	} catch (err){
 		console.error(err);

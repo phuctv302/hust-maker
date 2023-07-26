@@ -1,0 +1,71 @@
+import type { NextPage } from 'next';
+import Head from 'next/head';
+import LoginForm from '@components/form/LoginForm';
+
+import { Typography } from 'antd';
+import { useRouter } from 'next/navigation';
+import { getAuthTokenFromCookie } from '@utils/cookie';
+import { Box, Flex } from 'theme-ui';
+import { HandShakeIcon, LogoIcon } from '@components/icons/SvgIcon';
+import SignupForm from '@components/form/SignupForm';
+
+const { Text, Paragraph } = Typography;
+
+const Signup: NextPage = () => {
+	const router = useRouter();
+
+	const token = getAuthTokenFromCookie();
+	if (token) {
+		router.replace('/');
+	}
+
+	return (
+		<div>
+			<Head>
+				<title>Sign up new account</title>
+				<meta name='viewport' content='width=device-width, initial-scale=1' />
+				<link rel='icon' href='/favicon.ico' />
+			</Head>
+
+			<main className='vh-100 d-flex justify-content-center align-items-center'>
+				<Flex className='page-content' sx={{ background: '#fff', width: '80%', height: '80%' }}>
+					<Box
+						className='background'
+						sx={{ width: '45%', borderTopRightRadius: 50, borderBottomRightRadius: 50, overflow: 'hidden' }}
+					>
+						<img
+							style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+							src='/images/login.png'
+							alt='login bg'
+						/>
+					</Box>
+
+					<Flex
+						className='form-container'
+						sx={{ alignItems: 'center', justifyContent: 'center', flexGrow: 1, overflow: 'auto' }}
+					>
+						<Flex sx={{ flexDirection: 'column', rowGap: 20 }}>
+							<Box className='logo'>
+								<LogoIcon width={50} height={50} />
+							</Box>
+
+							<Box className='welcome-header'>
+								<Flex sx={{ alignItems: 'center', columnGap: 10 }}>
+									<Box>
+										<Text strong style={{fontSize: 26}}>Sign up new account</Text>
+									</Box>
+								</Flex>
+							</Box>
+
+							<Box>
+								<SignupForm />
+							</Box>
+						</Flex>
+					</Flex>
+				</Flex>
+			</main>
+		</div>
+	);
+};
+
+export default Signup;

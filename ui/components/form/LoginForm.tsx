@@ -1,88 +1,105 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import { useCookies } from 'react-cookie';
 import axios from 'axios';
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 
-import { Formik, Field, Form, FormikHelpers } from 'formik';
+import { LockOutlined, UserOutlined } from '@ant-design/icons';
+import { Button, Form, Input, Typography } from 'antd';
+import { Flex, Box } from 'theme-ui';
 
 import { setAuthTokenCookie } from '@utils/cookie';
 
 import styles from './LoginForm.module.css';
 import { setCurrentUser } from '../slice/AppSlice';
 import { useAppDispatch } from '@store/hooks';
+import Link from 'next/link';
+import { login } from 'services/dbhandler';
 
+const { Item } = Form;
 interface Values {
 	email: string;
 	password: string;
 }
 
 export default function LoginForm() {
-	const router = useRouter();
+	const [loading, setLoading] = useState(false);
+	const [success, setSuccess] = useState(false);
+
 	const dispatch = useAppDispatch();
+	const router = useRouter();
 
-	const handleFormSubmit = async ({email, password}) => {
-		try {
-		const response = await axios.post('http://127.0.0.1:4354/api/v1/users/login', {
-			email,
-			password,
-		});
-
-		if (response.data.status === 'success') {
-			// Login successful, perform necessary actions (e.g., store token)
-			// setCookie('jwt', response.data.token, {path: '/'});
-			setAuthTokenCookie(response.data.token);
-			dispatch(setCurrentUser(response.data.data.user));
-			router.push('/'); // Redirect to dashboard or protected route
-		} else {
-			toast.error('Login fail');
-		}
-		} catch (error) {
-			toast.error(error.response?.data?.message);
-		}
-	}
+	const handleOnSubmit = async (values: Values) => {
+		setLoading(true);
+		await login(
+			values,
+			(data) => {
+				setSuccess(true);
+				dispatch(setCurrentUser(data.data));
+				
+				toast.success('Login successfully');
+				setTimeout(() => {
+					router.push('/');
+				}, 1000);
+			},
+			(err) => {
+				toast.error(err.response?.data?.message);
+				setSuccess(false);
+			}
+		);
+		setLoading(false);
+	};
 
 	return (
-		<div className={styles.login_box + ' p-3'}>
-			<h1 className='display-6 mb-3'>Login</h1>
-			<Formik
-				initialValues={{
-					email: '',
-					password: '',
-				}}
-				onSubmit={(
-					values: Values,
-					{ setSubmitting }: FormikHelpers<Values>
-				) => {
-					handleFormSubmit(values);
-				}}
+		<Form
+			initialValues={{ email: '', password: '' }}
+			style={{ minWidth: 300 }}
+			layout='vertical'
+			onFinish={handleOnSubmit}
+		>
+			<Item
+				style={{ marginBottom: 30 }}
+				name='email'
+				rules={[
+					{ required: true, message: 'Please input your email!' },
+					{
+						type: 'email',
+						message: 'Please provide a valid email!',
+					},
+				]}
 			>
-				<Form>
-					<div className='mb-3'>
-						<Field
-							className='form-control'
-							id='email'
-							name='email'
-							placeholder='Email'
-							aria-describedby='EmailHelper'
-						/>
-					</div>
+				<Input size='large' prefix={<UserOutlined />} placeholder='Your email' />
+			</Item>
 
-					<div className='mb-3'>
-						<Field
-							className='form-control'
-							id='password'
-							name='password'
-							placeholder='Password'
-							type='password'
-						/>
-					</div>
+			<Item
+				style={{ marginBottom: 40 }}
+				name='password'
+				rules={[{ required: true, message: 'Please input your Password!' }]}
+			>
+				<Input size='large' prefix={<LockOutlined />} type='password' placeholder='Password' />
+			</Item>
 
-					<button type='submit' className='btn btn-primary'>
-						Login
-					</button>
-				</Form>
-			</Formik>
-		</div>
+			<Item>
+				<Button
+					loading={loading}
+					icon={success ? 'check-circle' : null}
+					style={{ width: '100%', fontWeight: 500, background: '#7C73C0' }}
+					htmlType='submit'
+					type='primary'
+				>
+					{success ? 'Success' : 'Log in using account'}
+				</Button>
+			</Item>
+
+			<Item style={{ fontSize: 14, color: '#666', textAlign: 'center' }}>
+				Don't have an account? <Link href='/auth/signup'>Sign up</Link>
+			</Item>
+
+			<Item style={{ textAlign: 'center' }}>
+				<Link style={{ fontSize: 14 }} href='/auth/forgot-password'>
+					Forgot password
+				</Link>
+			</Item>
+		</Form>
 	);
 }
