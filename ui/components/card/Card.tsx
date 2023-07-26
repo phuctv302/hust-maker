@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Flex, Box } from 'theme-ui';
 
 import { Card, CardProps, Typography } from 'antd';
-import type { CardInterface } from 'antd/es/card';
 
 const { Meta } = Card;
 const { Text } = Typography;
@@ -15,8 +14,9 @@ export interface CustomCardProps extends CardProps {
 	actions?: React.ReactNode[];
 	avatar?: React.ReactNode;
 	title: string;
-	description?: string;
-	tiny?: boolean;
+	description?: React.ReactNode;
+	width?: number | string;
+	height?: number | string;
 }
 
 const CustomCard: React.FC<CustomCardProps> = forwardRef<HTMLDivElement, CustomCardProps>(({
@@ -26,23 +26,26 @@ const CustomCard: React.FC<CustomCardProps> = forwardRef<HTMLDivElement, CustomC
 	href = '',
 	actions,
 	avatar,
-	tiny = false,
+	width = '100%',
+	height = 200,
 	...other
 }, ref) => {
 	return (
 		<Card
+			className='custom-card'
 			ref={ref}
-			style={{ width: `${tiny ? '200px' : '100%'}`, overflow: 'hidden' }}
+			style={{ width: width, overflow: 'hidden' }}
 			size='small'
 			cover={
-				<Link href={href} target='_blank'>
+				<Link href={href} target={href ? '_blank' : ''}>
 					<Flex
+						margin={10}
 						padding={10}
 						backgroundColor='#f5f5f5'
 						sx={{
 							alignItems: 'center',
 							justifyContent: 'center',
-							height: `${tiny ? '150px' : '200px'}`,
+							height: height,
 						}}
 					>
 						<img
@@ -63,8 +66,8 @@ const CustomCard: React.FC<CustomCardProps> = forwardRef<HTMLDivElement, CustomC
 		>
 			<Meta
 				avatar={avatar}
-				title={<Text ellipsis>{title}</Text>}
-				description={<Typography.Paragraph ellipsis>{description || title}</Typography.Paragraph>}
+				title={<Text ellipsis={{tooltip: title}}>{title}</Text>}
+				description={description}
 			/>
 		</Card>
 	);

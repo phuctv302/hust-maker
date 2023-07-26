@@ -10,6 +10,10 @@ const designSchema = new mongoose.Schema(
 			required: [true, 'Please provide your name!'],
 			trim: true,
 		},
+		description: {
+			type: String,
+			trim: true,
+		},
 		user: {
 			type: mongoose.Schema.ObjectId,
 			ref: 'User',

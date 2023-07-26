@@ -38,13 +38,12 @@ export async function getTemplate(id: string, onSuccess?: (data: any) => void, o
 }
 
 export async function getTemplates(
-	page?: number,
-	limit?: number,
+	query?: { page?: number; limit?: number; sort?: string; q?: string },
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<Array<any>> {
-	const url = `http://localhost:4354/api/v1/templates?page=${page}&limit=${limit}`;
-	return fetchAuthData(url, 'get', null, onSuccess, onError);
+	const url = `http://localhost:4354/api/v1/templates`;
+	return fetchAuthData(url, 'get', query, onSuccess, onError);
 }
 
 export async function cloneTemplate(id: string, onSuccess?: (data: any) => void, onError?: (error: any) => void) {
@@ -59,4 +58,13 @@ export async function searchMyTemplates(
 ) {
 	const url = `http://localhost:4354/api/v1/templates/mines/search`;
 	return fetchAuthData(url, 'get', { q: query }, onSuccess, onError);
+}
+
+export async function deleteTemplate(
+	id: string,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+) {
+	const url = `http://localhost:4354/api/v1/templates/mines/search`;
+	return fetchAuthData(url, 'delete', null, onSuccess, onError);
 }

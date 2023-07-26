@@ -253,7 +253,7 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 }
 
 let allProducts = [];
-function ProductsModalContent({ template }) {
+export function ProductsModalContent({ template }) {
 	const [products, setProducts] = useState([]);
 	const [query, setQuery] = useState('');
 

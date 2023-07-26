@@ -148,7 +148,7 @@ export function HeaderAction() {
 							Create new design
 						</Button>
 					}
-					menu={<ProductMenu onSelect={(product) => createNewDesign(product)} />}
+					menu={<ProductMenu onSelect={async (product) => await createNewDesign(product)} />}
 				/>
 			</Box>
 		</Flex>

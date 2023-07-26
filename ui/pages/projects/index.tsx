@@ -25,6 +25,10 @@ import Filters from '../../components/filter/ProjectFilters';
 import ProtectedRoute from '../../components/auth/ProtectedRoute';
 import { toast } from 'react-toastify';
 import { getAuthTokenFromCookie } from 'utils/cookie';
+import CustomDropdown from '@components/dropdown/Dropdown';
+import ProductMenu from '@components/menu/ProductMenu';
+import { createDesignFromProduct } from 'services/dbhandler';
+import UploadImageAssetDialog from '@components/dialog/UploadImageAssetDialog';
 
 const { Title } = Typography;
 
@@ -38,13 +42,16 @@ const Projects: React.FC = () => {
 		setFilters(filters);
 	};
 
-	const createNewItem = async (e: MouseEvent, type: string) => {
+	const createNewItem = async (
+		e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement, MouseEvent>,
+		type: string
+	) => {
 		e.preventDefault();
 
 		if (type === 'template') {
 			const newTemplate = await createNewTemplate();
 			if (newTemplate) {
-				router.replace(`/templates/${newTemplate.id || newTemplate._id}`);
+				window.open(`/templates/${newTemplate.id || newTemplate._id}`, '_blank');
 			}
 		}
 	};
@@ -69,6 +76,14 @@ const Projects: React.FC = () => {
 		},
 	];
 
+	const createNewDesign = async (product: any) => {
+		const newDesign = await createDesignFromProduct(product.id, null, (err) =>
+			toast.error(err.response.data.message)
+		);
+		if (newDesign) {
+			window.open(`/designs/${newDesign.id}`, '_blank');
+		}
+	};
 	return (
 		<GeneralLayout>
 			<Flex
@@ -82,7 +97,7 @@ const Projects: React.FC = () => {
 				</Box>
 
 				<Box>
-					<CDropdown>
+					<CDropdown autoClose={false}>
 						<CDropdownToggle
 							color='light'
 							style={{
@@ -94,9 +109,19 @@ const Projects: React.FC = () => {
 							Add new
 						</CDropdownToggle>
 						<CDropdownMenu>
-							<CDropdownItem href='#'>Create new design</CDropdownItem>
-							<CDropdownItem onClick={(e) => createNewItem(e, 'template')}>Create new template</CDropdownItem>
-							<CDropdownItem href='#'>Upload image asset</CDropdownItem>
+							<CDropdownItem>
+								<CustomDropdown
+									closeOnClick={false}
+									toggle={<>Create new design</>}
+									menu={<ProductMenu onSelect={async (product) => await createNewDesign(product)} />}
+								/>
+							</CDropdownItem>
+							<CDropdownItem onClick={(e) => createNewItem(e, 'template')}>
+								Create new template
+							</CDropdownItem>
+							<CDropdownItem>
+								<UploadImageAssetDialog />
+							</CDropdownItem>
 						</CDropdownMenu>
 					</CDropdown>
 				</Box>

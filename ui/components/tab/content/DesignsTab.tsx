@@ -1,26 +1,33 @@
 import React, { useState, useEffect } from 'react';
-import { useCookies } from 'react-cookie';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
 import { EditOutlined, SettingOutlined } from '@ant-design/icons';
 import { Flex, Box, Grid } from 'theme-ui';
-import { Avatar, Pagination } from 'antd';
+import { Avatar, Pagination, Dropdown, MenuProps, Modal } from 'antd';
 
-import AppEmpty from '../../empty/AppEmpty';
-import CustomCard from '../../card/Card';
+import AppEmpty from '@components/empty/AppEmpty';
+import CustomCard from '@components/card/Card';
 
 import { TabContentProps } from './TabContentProps';
-import { getAuthTokenFromCookie } from '../../../utils/cookie';
-import { useAppSelector } from '../../../store/hooks';
+import { getAuthTokenFromCookie } from '@utils/cookie';
+import { useAppSelector } from '@store/hooks';
+import Link from 'next/link';
+import { CModalBody } from '@coreui/react';
+import EditDesignForm from '@components/form/EditDesignForm';
+import { deleteDesign } from 'services/dbhandler';
+import { useRouter } from 'next/navigation';
 
 const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [designs, setDesigns] = useState([]);
 	const [total, setTotal] = useState(0);
 	const [page, setPage] = useState<number>(1);
 	const [loading, setLoading] = useState(false);
+	const [showEditModal, setShowEditModal] = useState(false);
+	const [selectedDesign, setSelectedDesign] = useState<any>(null);
 
 	const currentUser = useAppSelector((state) => state.app.currentUser);
+	const router = useRouter();
 
 	const fetchData = async (curPage?: number) => {
 		setLoading(true);
@@ -56,19 +63,72 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 			>
 				<Grid sx={{ gridTemplateColumns: '1fr 1fr 1fr', width: '100%' }}>
 					{designs.map((el, index) => {
+						const items: MenuProps['items'] = [
+							{
+								key: '1',
+								label: (
+									<Link
+										style={{ textDecoration: 'none', color: 'inherit' }}
+										href={`/designs/${el.id}`}
+									>
+										View
+									</Link>
+								),
+							},
+							{
+								key: '2',
+								label: (
+									<Box
+										onClick={() => {
+											setSelectedDesign(el);
+											setShowEditModal(true);
+										}}
+									>
+										Edit
+									</Box>
+								),
+								disabled: currentUser.id != el.user.id,
+							},
+							{
+								key: '3',
+								danger: true,
+								label: (
+									<Box
+										onClick={async () => {
+											await deleteDesign(
+												el.id,
+												() =>
+													toast.success('Delete successfully', {
+														onClose: () => router.refresh(),
+													}),
+												(err) => toast.error(err.response.data.message)
+											);
+										}}
+									>
+										Delete
+									</Box>
+								),
+								disabled: currentUser.id != el.user.id,
+							},
+						];
+
 						return (
 							<Box key={index}>
 								<CustomCard
 									href={`http://localhost:3000/designs/${el.id}`}
 									title={el.name}
-									description={el.description}
+									description={el.description || '...'}
 									imageUrl={
 										el.thumbnail
 											? `http://127.0.0.1:4354/images/designs/${el.thumbnail}`
 											: `http://127.0.0.1:4354/images/products/${el.product.image}`
 									}
-									actions={[<EditOutlined key='edit' />, <SettingOutlined key='setting' />]}
-									avatar={<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />}
+									actions={[
+										<Dropdown placement='bottom' menu={{ items }}>
+											<SettingOutlined key='setting' />
+										</Dropdown>,
+									]}
+									avatar={<Avatar src={`http://localhost:4354/images/users/${el.user?.image}`} />}
 								/>
 							</Box>
 						);
@@ -86,6 +146,18 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 						}}
 					/>
 				</Box>
+
+				<Modal
+					title='Edit product'
+					open={showEditModal}
+					onCancel={() => {
+						setShowEditModal(false);
+						setSelectedDesign(null);
+					}}
+					footer={null}
+				>
+					<CModalBody>{selectedDesign && <EditDesignForm design={selectedDesign} />}</CModalBody>
+				</Modal>
 			</Flex>
 		);
 	}

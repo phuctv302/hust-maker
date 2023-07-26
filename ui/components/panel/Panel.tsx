@@ -226,7 +226,7 @@ const Panel: React.FC = () => {
 					},
 				});
 
-				const imageUrls = res.data.data.map((el) => el.url);
+				const imageUrls = res.data.data.map((el) => el.image);
 				setImages(imageUrls);
 			} catch (err) {
 				toast.error(err.response.data.message);

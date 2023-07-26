@@ -24,10 +24,6 @@ const DesignMenu: React.FC<DesignMenuProps> = ({ query }) => {
 		fetchData();
 	}, [query]);
 
-	useEffect(() => {
-		fetchData();
-	}, []);
-
 	return (
 		<Flex sx={{ flexDirection: 'column', rowGap: 9, width: 350 }}>
 			{designs.map((el, index) => (

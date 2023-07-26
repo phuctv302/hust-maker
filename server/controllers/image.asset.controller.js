@@ -3,12 +3,13 @@ const ImageAsset = require('../models/image.asset.model');
 
 const catchAsync = require('../utils/catch.async');
 const APIFeatures = require('../utils/api.features');
+const AppError = require('../utils/app.error');
 
 exports.createImageAsset = catchAsync(async (req, res, next) => {
-	if (!req.body.userId) {
-		req.body.userId = req.user.id || req.user._id;
+	if (!req.body.user) {
+		req.body.user = req.user.id || req.user._id;
 	}
-	req.body.url = req.file.filename;
+	req.body.image = req.file.filename;
 
 	const newImageAsset = await ImageAsset.create(req.body);
 
@@ -19,16 +20,10 @@ exports.createImageAsset = catchAsync(async (req, res, next) => {
 });
 
 exports.getImagesByUser = catchAsync(async (req, res, next) => {
-	const features = new APIFeatures(
-		ImageAsset.find({ userId: req.user.id }),
-		req.query
-	)
-		.sort()
-		.limitFields()
-		.paginate();
+	const features = new APIFeatures(ImageAsset.find({ user: req.user.id }), req.query).sort().limitFields().paginate();
 
-	const imageAssets = await features.query;
-	const total = await ImageAsset.count();
+	const imageAssets = await features.query.populate('user');
+	const total = await ImageAsset.countDocuments({ user: req.user.id });
 
 	// SEND RESPONSE
 	res.status(200).json({
@@ -36,6 +31,29 @@ exports.getImagesByUser = catchAsync(async (req, res, next) => {
 		result: imageAssets.length,
 		total,
 		data: imageAssets,
+	});
+});
+
+exports.updateImageAsset = catchAsync(async (req, res, next) => {
+	const { id } = req.params;
+	const imageAsset = await ImageAsset.findById(id);
+	if (!imageAsset) {
+		return next(new AppError('No image asset found', 404));
+	}
+
+	if (req.user.id != imageAsset.user) {
+		return next(new AppError('You are not creator of this image asset', 401));
+	}
+
+	if (req.body.name) {
+		imageAsset.name = req.body.name;
+		await imageAsset.save();
+	}
+
+	// SEND RESPONSE
+	res.status(200).json({
+		status: 'success',
+		data: imageAsset,
 	});
 });
 

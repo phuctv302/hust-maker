@@ -2,12 +2,13 @@ const mongoose = require('mongoose');
 
 const ImageAssetSchema = new mongoose.Schema(
 	{
-		userId: {
+		user: {
 			type: mongoose.Schema.ObjectId,
 			ref: 'User',
 			required: true
 		},
-		url: {
+		name: String,
+		image: {
 			type: String,
 			required: true
 		}
@@ -18,6 +19,16 @@ const ImageAssetSchema = new mongoose.Schema(
 		timestamps: true
 	}
 );
+
+ImageAssetSchema.pre('save', function(next) {
+	if (!this.isNew) return next();
+
+	if (!this.name) {
+		this.name = this.image;
+	}
+
+	next();
+})
 
 const ImageAsset = mongoose.model('ImageAsset', ImageAssetSchema);
 module.exports = ImageAsset;

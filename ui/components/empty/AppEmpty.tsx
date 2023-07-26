@@ -4,29 +4,31 @@ import { Typography } from 'antd';
 
 import EmptyIcon from './EmptyIcon';
 
-const {Title} = Typography;
+const { Paragraph } = Typography;
 
 interface AppEmptyProps {
-	title: string,
-	icon?: React.ReactNode
+	title: string;
+	icon?: React.ReactNode;
 }
 
-
-const AppEmpty:React.FC<AppEmptyProps> = ({title, icon=<EmptyIcon />}) => {
-
+const AppEmpty: React.FC<AppEmptyProps> = ({ title, icon = <EmptyIcon /> }) => {
 	return (
-		<Flex sx={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column'}}>
-			<Box>
-				{icon}
-			</Box>
-			
-			<Box>
-				<Title>{title}</Title>
-			</Box>
+		<Flex
+			padding='20px 0'
+			sx={{
+				alignItems: 'center',
+				justifyContent: 'center',
+				flexDirection: 'column',
+				color: 'rgba(0, 0, 0, 0.25)',
+			}}
+		>
+			<Box>{icon}</Box>
 
+			<Box>
+				<Paragraph style={{ color: 'rgba(0, 0, 0, 0.25)' }}>{title}</Paragraph>
+			</Box>
 		</Flex>
-	)
-}
-
+	);
+};
 
 export default AppEmpty;

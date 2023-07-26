@@ -29,20 +29,20 @@ const Home: React.FC<indexProps> = ({}) => {
 
 				<PageSection
 					title='Popular products'
-					api='http://127.0.0.1:4354/api/v1/products'
-					imagePath='/images/products'
+					type = 'products'
+					imageField='image'
 				/>
 
 				<PageSection
 					title='Recent Designs'
-					api='http://127.0.0.1:4354/api/v1/designs?sort=-updatedAt'
-					imagePath='/images/designs'
+					type = 'designs'
+					imageField='thumbnail'
 				/>
 
 				<PageSection
 					title='Hot templates'
-					api='http://127.0.0.1:4354/api/v1/templates'
-					imagePath='/images/templates'
+					type = 'templates'
+					imageField='thumbnail'
 				/>
 			</GeneralLayout>
 		</ProtectedPage>

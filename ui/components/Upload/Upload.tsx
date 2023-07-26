@@ -50,7 +50,7 @@ function Upload({images, setImages}) {
 
 								if (res.data.status === 'success') {
 									toast.success('Upload successfully!');
-									setImages([...images, res.data.data.url]);
+									setImages([...images, res.data.data.image]);
 								}
 							} catch (err) {
 								toast.error(

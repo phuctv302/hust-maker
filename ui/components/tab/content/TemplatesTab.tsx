@@ -1,20 +1,25 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCookies } from 'react-cookie';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import relativeTome from 'dayjs/plugin/relativeTime';
+import Link from 'next/link';
 
-
-import {Flex, Box, Grid, Avatar} from 'theme-ui';
-import CustomCard from '../../card/Card';
-import { SettingOutlined, EyeOutlined } from '@ant-design/icons';
+import { CModalBody } from '@coreui/react';
+import { Flex, Box, Grid, Avatar } from 'theme-ui';
+import CustomCard from '@components/card/Card';
+import { SettingOutlined } from '@ant-design/icons';
 import { TabContentProps } from './TabContentProps';
-import AppEmpty from '../../empty/AppEmpty';
-import CustomPagination from '../../pagination/CustomPagination';
-import { useAppSelector } from '../../../store/hooks';
-import { getAuthTokenFromCookie } from '../../../utils/cookie';
+import AppEmpty from '@components/empty/AppEmpty';
+import CustomPagination from '@components/pagination/CustomPagination';
+import { useAppSelector } from '@store/hooks';
+import { getAuthTokenFromCookie } from '@utils/cookie';
+import { Dropdown, MenuProps, Modal } from 'antd';
+import EditTemplateForm from '@components/form/EditTemplateForm';
+
+import { deleteTemplate } from 'services/dbhandler';
 
 dayjs.extend(relativeTome);
 
@@ -23,8 +28,11 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [total, setTotal] = useState(0);
 	const [page, setPage] = useState<number>(1);
 	const [loading, setLoading] = useState(false);
+	const [showEditModal, setShowEditModal] = useState(false);
+	const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
 
-	const currentUser = useAppSelector(state => state.app.currentUser);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
+	const router = useRouter();
 
 	const fetchData = async (curPage?: number) => {
 		setLoading(true);
@@ -38,10 +46,10 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 
 	// fetch right data when tab is changed
 	useEffect(() => {
-		if (tabKey !== '3'){
+		if (tabKey !== '3') {
 			return;
 		}
-		
+
 		fetchData(1);
 		setPage(1);
 	}, [filters]);
@@ -58,23 +66,69 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 					rowGap: 30,
 				}}
 			>
-				<Grid
-					sx={{ gridTemplateColumns: '1fr 1fr 1fr', width: '100%' }}
-				>
+				<Grid sx={{ gridTemplateColumns: '1fr 1fr 1fr', width: '100%' }}>
 					{templates.map((el, index) => {
+						const items: MenuProps['items'] = [
+							{
+								key: '1',
+								label: (
+									<Link
+										style={{ textDecoration: 'none', color: 'inherit' }}
+										href={`/templates/${el.id}`}
+									>
+										View
+									</Link>
+								),
+							},
+							{
+								key: '2',
+								label: (
+									<Box
+										onClick={() => {
+											setSelectedTemplate(el);
+											setShowEditModal(true);
+										}}
+									>
+										Edit
+									</Box>
+								),
+								disabled: currentUser.id != el.user.id,
+							},
+							{
+								key: '3',
+								danger: true,
+								label: (
+									<Box
+										onClick={async () => {
+											await deleteTemplate(
+												el.id,
+												() =>
+													toast.success('Delete successfully', {
+														onClose: () => router.refresh(),
+													}),
+												(err) => toast.error(err.response.data.message)
+											);
+										}}
+									>
+										Delete
+									</Box>
+								),
+								disabled: currentUser.id != el.user.id,
+							},
+						];
+
 						return (
 							<Box key={index}>
 								<CustomCard
 									title={el.name}
-									description={el.description}
+									description={el.description || <>...</>}
 									imageUrl={`http://127.0.0.1:4354/images/templates/${el.thumbnail}`}
 									actions={[
-										<EyeOutlined key='view' />,
-										<SettingOutlined key='setting' />,
+										<Dropdown placement='bottom' menu={{ items }}>
+											<SettingOutlined key='setting' />
+										</Dropdown>,
 									]}
-									avatar={
-										<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />
-									}
+									avatar={<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />}
 								/>
 							</Box>
 						);
@@ -92,6 +146,18 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 						}}
 					/>
 				</Box>
+
+				<Modal
+					title='Edit product'
+					open={showEditModal}
+					onCancel={() => {
+						setShowEditModal(false);
+						setSelectedTemplate(null);
+					}}
+					footer={null}
+				>
+					<CModalBody>{selectedTemplate && <EditTemplateForm template={selectedTemplate} />}</CModalBody>
+				</Modal>
 			</Flex>
 		);
 	}
@@ -106,23 +172,23 @@ async function getData(filters: any, options: any) {
 		const baseURL = 'http://127.0.0.1:4354/api/v1';
 		let apiPath = '/templates';
 
-		if (filters.template_type === 'mines'){
+		if (filters.template_type === 'mines') {
 			apiPath = '/templates/mines';
 		}
-		if (filters.template_type === 'shared'){
+		if (filters.template_type === 'shared') {
 			apiPath = '/templates/shared';
 		}
 
-		if (filters.sort === 'last_created'){
-			apiPath += '?sort=-createdAt'
+		if (filters.sort === 'last_created') {
+			apiPath += '?sort=-createdAt';
 		}
 
-		if (filters.sort === 'last_updated'){
-			apiPath += '?sort=-updatedAt'
+		if (filters.sort === 'last_updated') {
+			apiPath += '?sort=-updatedAt';
 		}
 
-		if (filters.sort === 'first_created'){
-			apiPath += '?sort=createdAt'
+		if (filters.sort === 'first_created') {
+			apiPath += '?sort=createdAt';
 		}
 
 		const url = baseURL + apiPath;

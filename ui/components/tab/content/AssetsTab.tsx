@@ -1,19 +1,22 @@
 import React, {useState, useEffect} from 'react';
-import { useCookies } from 'react-cookie';
-import { useRouter } from 'next/router';
+import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 
-
+import { Modal } from 'antd';
+import { CModalBody } from '@coreui/react';
 import {Flex, Box, Grid} from 'theme-ui';
-import CustomCard from '../../card/Card';
-import { SettingOutlined, EyeOutlined } from '@ant-design/icons';
+import CustomCard from '@components/card/Card';
+import { SettingOutlined, } from '@ant-design/icons';
 import { TabContentProps } from './TabContentProps';
-import AppEmpty from '../../empty/AppEmpty';
-import CustomPagination from '../../pagination/CustomPagination';
-import { Pagination } from 'antd';
+import AppEmpty from '@components/empty/AppEmpty';
+import { MenuProps, Pagination, Dropdown } from 'antd';
+import { deleteImageAsset } from 'services/dbhandler';
+import { getAuthTokenFromCookie } from '@utils/cookie';
+import { useAppSelector } from '@store/hooks';
+import EditImageAsset from '@components/form/EditImageAssetForm';
 
 dayjs.extend(relativeTime);
 
@@ -22,14 +25,16 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [total, setTotal] = useState(0);
 	const [page, setPage] = useState<number>(1);
 	const [loading, setLoading] = useState(false);
+	const [showEditModal, setShowEditModal] = useState(false);
+	const [selectedImageAsset, setSelectedImageAsset] = useState<any>(null);
 
-	const [cookies] = useCookies(['jwt']);
+	const router = useRouter();
+	const currentUser = useAppSelector(state => state.app.currentUser);
 
 	const fetchData = async (curPage?: number) => {
 		setLoading(true);
 		const response = await getData(filters, {
 			page: curPage || page,
-			cookies,
 		});
 		setAssets(response.data || []);
 		setTotal(response.total);
@@ -63,15 +68,54 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 					sx={{ gridTemplateColumns: '1fr 1fr 1fr', width: '100%' }}
 				>
 					{assets.map((el, index) => {
+						const items: MenuProps['items'] = [
+							{
+								key: '1',
+								label: (
+									<Box
+										onClick={() => {
+											setSelectedImageAsset(el);
+											setShowEditModal(true);
+										}}
+									>
+										Edit
+									</Box>
+								),
+								disabled: currentUser.id != el.user.id,
+							},
+							{
+								key: '2',
+								danger: true,
+								label: (
+									<Box
+										onClick={async () => {
+											await deleteImageAsset(
+												el.id,
+												() =>
+													toast.success('Delete successfully', {
+														onClose: () => router.refresh(),
+													}),
+												(err) => toast.error(err.response.data.message)
+											);
+										}}
+									>
+										Delete
+									</Box>
+								),
+								disabled: currentUser.id != el.user.id,
+							},
+						];
+
 						return (
 							<Box key={index}>
 								<CustomCard
-									title={el.url}
+									title={el.name || el.image}
 									description={`Image - Uploaded ${dayjs().to(dayjs(el.createdAt))}`}
-									imageUrl={`http://127.0.0.1:4354/images/image.assets/${el.url}`}
+									imageUrl={`http://127.0.0.1:4354/images/image.assets/${el.image}`}
 									actions={[
-										<EyeOutlined key='view' />,
-										<SettingOutlined key='setting' />,
+										<Dropdown placement='bottom' menu={{ items }}>
+											<SettingOutlined key='setting' />
+										</Dropdown>,
 									]}
 								/>
 							</Box>
@@ -90,6 +134,18 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 						}}
 					/>
 				</Box>
+
+				<Modal
+					title='Edit image asset'
+					open={showEditModal}
+					onCancel={() => {
+						setShowEditModal(false);
+						setSelectedImageAsset(null);
+					}}
+					footer={null}
+				>
+					<CModalBody>{selectedImageAsset && <EditImageAsset imageAsset={selectedImageAsset} />}</CModalBody>
+				</Modal>
 			</Flex>
 		);
 	}
@@ -98,6 +154,8 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 };
 async function getData(filters: any, options: any) {
 	try {
+		const token = getAuthTokenFromCookie();
+
 		const baseURL = 'http://127.0.0.1:4354/api/v1';
 		let apiPath = '/imageassets';
 
@@ -125,7 +183,7 @@ async function getData(filters: any, options: any) {
 		const res = await axios.get(url, {
 			params: { page: options.page, limit: 2 },
 			headers: {
-				Authorization: `Bearer ${options.cookies.jwt}`,
+				Authorization: `Bearer ${token}`,
 			},
 		});
 

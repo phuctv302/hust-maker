@@ -27,3 +27,31 @@ export async function searchMyDesigns(
 	const url = `http://localhost:4354/api/v1/designs/mines/search`;
 	return fetchAuthData(url, 'get', {q: query}, onSuccess, onError);
 }
+
+export async function getAllDesigns(
+	query: {page?:number, limit?:number, sort?:string},
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<any> {
+	const url = `http://localhost:4354/api/v1/designs`;
+	return fetchAuthData(url, 'get', query, onSuccess, onError);
+}
+
+export async function updateDesign(
+	id: string,
+	data: any,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<any> {
+	const url = `http://localhost:4354/api/v1/designs/${id}`;
+	return fetchAuthData(url, 'patch', data, onSuccess, onError);
+}
+
+export async function deleteDesign(
+	id: string,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<any> {
+	const url = `http://localhost:4354/api/v1/designs/${id}`;
+	return fetchAuthData(url, 'delete', null, onSuccess, onError);
+}

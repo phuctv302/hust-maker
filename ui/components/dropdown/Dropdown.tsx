@@ -6,9 +6,10 @@ import { Flex } from 'theme-ui';
 interface CustomDropdownProps {
 	toggle: React.ReactNode;
 	menu?: React.ReactNode;
+	closeOnClick?: boolean;
 }
 
-const CustomDropdown: React.FC<CustomDropdownProps> = ({ toggle, menu }) => {
+const CustomDropdown: React.FC<CustomDropdownProps> = ({ toggle, menu, closeOnClick = false }) => {
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const open = Boolean(anchorEl);
 	const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -40,7 +41,11 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({ toggle, menu }) => {
 					onClose={handleClose}
 					transformOrigin={{ horizontal: 'right', vertical: 'top' }}
 					anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-					onClick={handleClose}
+					onClick={() => {
+						if (closeOnClick) {
+							setAnchorEl(null);
+						}
+					}}
 				>
 					{menu}
 				</Menu>

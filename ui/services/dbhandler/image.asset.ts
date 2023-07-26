@@ -1,0 +1,29 @@
+import { fetchAuthData } from './fetchData';
+
+export async function deleteImageAsset(
+	id: string,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<Array<any>> {
+	const url = `http://localhost:4354/api/v1/imageassets/${id}`;
+	return fetchAuthData(url, 'delete', null, onSuccess, onError);
+}
+
+export async function updateImageAsset(
+	id: string,
+	data:any,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<Array<any>> {
+	const url = `http://localhost:4354/api/v1/imageassets/${id}`;
+	return fetchAuthData(url, 'patch', data, onSuccess, onError);
+}
+
+export async function createImageAsset(
+	data: any,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<Array<any>> {
+	const url = `http://localhost:4354/api/v1/imageassets`;
+	return fetchAuthData(url, 'post', data, onSuccess, onError);
+}
