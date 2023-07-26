@@ -11,6 +11,7 @@ import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActi
 import FabricCanvasContext from '../CanvasContext';
 import { SocketContext } from '../../../pages/designs/[designId]';
 import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
+import { getAuthTokenFromCookie } from '@utils/cookie';
 
 interface CustomObject {
 	id: string;
@@ -56,6 +57,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const designPermission = useAppSelector((state) => state.app.designPermission);
 	const design = useAppSelector((state) => state.app.design);
+	const token = getAuthTokenFromCookie();
 
 	// collaborative sync
 	useEffect(() => {
@@ -236,6 +238,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 						...absolutePosition,
 					},
 					thumbnail,
+					token,
 				});
 			}
 		}
@@ -264,6 +267,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				socket.emit('edit-client', {
 					id: design.id,
 					data: positions,
+					token,
 				});
 
 				setTimeout(() => {
@@ -272,6 +276,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					socket.emit('edit-client', {
 						id: design.id,
 						data: lastObjectPositions,
+						token,
 					});
 				}, 50);
 			}
@@ -356,6 +361,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				data: updatedObjs,
 				cacheObjects: canvas.current.getObjects(),
 				thumbnail,
+				token,
 			});
 		}
 
@@ -421,6 +427,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				data: obj,
 				cacheObjects: canvas.current.getObjects(),
 				thumbnail,
+				token,
 			});
 			canvas.current.discardActiveObject();
 		}
@@ -606,6 +613,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				data: newLayer,
 				cacheObjects: canvas.current.getObjects(),
 				thumbnail,
+				token,
 			});
 		}
 
@@ -628,6 +636,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				cacheObjects: canvas.current.getObjects(),
 				data: data,
 				thumbnail: thumbnail,
+				token,
 			});
 		}
 
@@ -746,7 +755,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		canvas.current.setWidth(canvas.current.wrapperEl.parentNode.offsetWidth);
 		canvas.current.setHeight(canvas.current.wrapperEl.parentNode.offsetHeight);
-		canvas.current.backgroundColor = '#fff';
 
 		if (designPermission && designPermission.status === 'accepted' && designPermission.type === 'view') {
 			fabric.Object.prototype.selectable = false;
@@ -884,7 +892,6 @@ const useFabricCanvas = () => {
 		}
 
 		canvas.current = new fabric.Canvas(element, {
-			backgroundColor: '#eee',
 			preserveObjectStacking: true,
 		});
 	}, []);

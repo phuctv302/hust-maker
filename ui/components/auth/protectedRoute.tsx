@@ -1,6 +1,6 @@
 // components/ProtectedRoute.js
 import React, { useEffect } from 'react';
-import { getAuthTokenFromCookie } from '../../utils/cookie';
+import { getAuthTokenFromCookie, removeAuthTokenCookie } from '../../utils/cookie';
 import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import axios from 'axios';
@@ -22,6 +22,7 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 						toast.error(
 							'Something went wrong. Please log in again'
 						);
+						removeAuthTokenCookie();
 						router.push('/login');
 						return;
 					}
@@ -35,6 +36,7 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 					toast.error(
 						err.response?.data?.message || 'An error occurred.'
 						);
+						removeAuthTokenCookie();
 						router.push('/login');
 					}
 				}

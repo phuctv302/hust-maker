@@ -35,7 +35,7 @@ const CustomCard: React.FC<CustomCardProps> = forwardRef<HTMLDivElement, CustomC
 			style={{ width: `${tiny ? '200px' : '100%'}`, overflow: 'hidden' }}
 			size='small'
 			cover={
-				<Link href={href}>
+				<Link href={href} target='_blank'>
 					<Flex
 						padding={10}
 						backgroundColor='#f5f5f5'

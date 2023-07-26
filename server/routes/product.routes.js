@@ -12,7 +12,7 @@ router.get('/list', productController.getAllProducts);
 
 router
 	.route('/')
-	.get(authController.restrictTo('admin', 'owner'), productController.getProducts)
+	.get(productController.getProducts)
 	.post(
 		authController.restrictTo('admin', 'owner'),
 		handlerImage.uploadImage('image', 'products', true),

@@ -49,7 +49,7 @@ designSchema.pre('save', async function(next){
 		return next(new AppError('No product found with that id', 404));
 	}
 
-	product.numDesign += 1;
+	product.numDesigns += 1;
 	await product.save();
 	
 	next();

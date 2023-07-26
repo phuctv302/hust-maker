@@ -7,15 +7,19 @@
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const fs = require('fs');
+const Template = require('../../models/template.model');
+const TemplatePermission = require('../../models/template.permission.model');
+const User = require('../../models/user.model');
+const Product = require('../../models/product.model');
+const Design = require('../../models/design.model');
+const DesignPermission = require('../../models/design.permission.model');
+const ImageAsset = require('../../models/image.asset.model');
 
-dotenv.config({ path: './config.env' });
+dotenv.config({ path: '../../config.env' });
 
 // CONNECT TO DB
 // TODO: modify this depends on your kind of DB
-const DB = process.env.DATABASE.replace(
-    '<PASSWORD>',
-    process.env.DATABASE_PASSWORD
-);
+const DB = process.env.DATABASE;
 
 mongoose
     .connect(DB, {
@@ -45,6 +49,13 @@ const importData = async () => {
 const deleteData = async () => {
     try {
         // TODO: delete data
+		await Template.deleteMany();
+		await TemplatePermission.deleteMany();
+		await Design.deleteMany();
+		await DesignPermission.deleteMany();
+		await User.deleteMany();
+		await Product.deleteMany();
+		await ImageAsset.deleteMany();
 
         console.log('Delete data successfully!');
     } catch (err) {

@@ -41,19 +41,19 @@ exports.resizeImage = (folder, width, height) =>
 		if (!req.file) return next();
 
 		// for updateMe to use
-		req.file.filename = `user-${req.user.id}-${Date.now()}.jpeg`;
+		req.file.filename = `user-${req.user.id}-${Date.now()}-${folder}.png`;
 
-		if (height){
+		if (height) {
 			await sharp(req.file.buffer)
 				.resize(width, height)
-				.toFormat('jpeg')
-				.jpeg({ quality: 90 })
+				.toFormat('png')
+				.png({ quality: 90, palette: true })
 				.toFile(`public/images/${folder}/${req.file.filename}`);
 		} else {
 			await sharp(req.file.buffer)
-				.resize({width, fit: sharp.fit.contain})
-				.toFormat('jpeg')
-				.jpeg({ quality: 90 })
+				.toFormat('png')
+				.resize({ width, fit: sharp.fit.inside})
+				.png({ quality: 90, palette: true })
 				.toFile(`public/images/${folder}/${req.file.filename}`);
 		}
 

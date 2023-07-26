@@ -113,7 +113,7 @@ const ProductsTable: React.FC<ProductsTableProps> = ({}) => {
 		},
 		{
 			key: '4',
-			title: 'Number of designs',
+			title: 'Designs',
 			dataIndex: 'numDesigns',
 			sorter: true,
 			sortDirections: ['ascend', 'descend'],
