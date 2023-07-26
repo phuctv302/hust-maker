@@ -1,3 +1,5 @@
+const fs = require('fs');
+
 const handlerFactory = require('./handler.factory');
 const ImageAsset = require('../models/image.asset.model');
 
@@ -57,4 +59,26 @@ exports.updateImageAsset = catchAsync(async (req, res, next) => {
 	});
 });
 
-exports.deleteImageAsset = handlerFactory.deleteOne(ImageAsset);
+exports.deleteImageAsset = catchAsync(async (req, res, next) => {
+	const { id } = req.params;
+	const imageAsset = await ImageAsset.findById(id);
+	if (!imageAsset) {
+		return next(new AppError('No image asset found', 404));
+	}
+
+	if (req.user.id != imageAsset.user) {
+		return next(new AppError('You are not creator of this image asset', 401));
+	}
+
+	const fileName = imageAsset.image;
+
+	await imageAsset.delete();
+
+	fs.unlink(`public/images/image.assets/${fileName}`, (err) => err && console.log(err));
+
+	// SEND RESPONSE
+	res.status(200).json({
+		status: 'success',
+		data: imageAsset,
+	});
+});
