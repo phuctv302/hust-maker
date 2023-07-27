@@ -1,9 +1,11 @@
 import React, { RefObject, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import axios from 'axios';
 import { Socket } from 'socket.io-client';
 import Link from 'next/link';
 
+import CloudSyncOutlinedIcon from '@mui/icons-material/CloudSyncOutlined';
+import CloudDoneIcon from '@mui/icons-material/CloudDone';
+import { UndoOutlined, RedoOutlined } from '@ant-design/icons';
 import AddIcon from '@mui/icons-material/Add';
 import { IconButton } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -12,361 +14,19 @@ import Tooltip from '@mui/material/Tooltip';
 import { Box, Flex } from 'theme-ui';
 import { Avatar, AvatarGroup, Button, TextField } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBackIosNew';
-import { Typography } from 'antd';
-import { Select } from 'antd';
+import DesignInvitationForm from '@components/form/DesignInvitationForm';
+import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react';
 
 import { SocketContext } from '@pages/designs/[designId]';
 import { useAppSelector } from '@store/hooks';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import CustomDropdown from '@components/dropdown/Dropdown';
-import { getAuthTokenFromCookie } from 'utils/cookie';
 
 const { Header } = Layout;
-const { Text } = Typography;
 
 const VISIBLE_AVATARS = 3;
 
 interface MyHeaderProps {}
-
-function PermissionItem({ id, name, email, status, type, onChange, image, disabled }) {
-	const handleChangeAccess = (value: string) => {
-		onChange(id, value);
-	};
-
-	return (
-		<Box
-			padding='10px 6px'
-			sx={{
-				':hover': { background: '#f5f5f5' },
-				borderRadius: '8px',
-			}}
-		>
-			<Flex
-				sx={{
-					alignItems: 'center',
-					justifyContent: 'space-between',
-				}}
-			>
-				<Box sx={{ flexGrow: 1, width: '100px' }}>
-					<Flex
-						sx={{
-							alignItems: 'center',
-							justifyContent: 'flex-start',
-							columnGap: '10px',
-						}}
-					>
-						<Box>
-							<Avatar src={image} />
-						</Box>
-						<Flex
-							sx={{
-								alignItems: 'flex-start',
-								justifyContent: 'space-between',
-								flexDirection: 'column',
-								padding: '0 5px',
-								width: '-webkit-fill-available',
-							}}
-						>
-							<Box sx={{ width: '-webkit-fill-available' }}>
-								<Text ellipsis={{ tooltip: name }} strong>
-									{name}
-								</Text>
-							</Box>
-							<Box sx={{ width: '-webkit-fill-available' }}>
-								<Text italic={status === 'pending'} ellipsis={{ tooltip: email }}>
-									{status === 'pending' ? 'Pending' : email}
-								</Text>
-							</Box>
-						</Flex>
-					</Flex>
-				</Box>
-
-				<Box>
-					<Select
-						disabled={disabled}
-						size='middle'
-						defaultValue={type}
-						style={{ width: '110px', zIndex: 10000 }}
-						onChange={handleChangeAccess}
-						options={[
-							{ value: 'view', label: 'Can view' },
-							{ value: 'edit', label: 'Can edit' },
-						]}
-					/>
-				</Box>
-			</Flex>
-		</Box>
-	);
-}
-
-function InvitationForm() {
-	const [access, setAccess] = useState('view');
-	const [email, setEmail] = useState('');
-	const [isValidEmail, setIsValidEmail] = useState(true);
-	const [permissions, setPermissions] = useState([]);
-	const [isLoading, setIsLoading] = useState<boolean>(false);
-
-	const design = useAppSelector((state) => state.app.design);
-	const currentUser = useAppSelector((state) => state.app.currentUser);
-
-	useEffect(() => {
-		const fetchData = async () => {
-			setIsLoading(true);
-			const permissions = await getPermissionsInDesign(design.id);
-			setPermissions(permissions);
-			setIsLoading(false);
-		};
-
-		fetchData();
-	}, []);
-
-	const handleChangeAccess = (value: string) => {
-		setAccess(value);
-	};
-
-	const handleChangePermission: any = async (id: string, value: string) => {
-		await updatePermission(id, value);
-	};
-
-	const handleChangeTextfield = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-		setEmail(event.target.value);
-	};
-
-	const handleBlurTextfield = () => {
-		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-		setIsValidEmail(emailRegex.test(email));
-	};
-
-	const sendEmailInvitation = async () => {
-		if (!isValidEmail && !email) {
-			return;
-		}
-
-		const permission = await sendInvitation(email, access, design.id);
-		if (permission) {
-			toast.success('Send invitation successfully!');
-			setPermissions([...permissions, permission]);
-		}
-	};
-
-	return (
-		<Flex
-			sx={{
-				padding: '10px 16px',
-				width: '400px',
-				flexDirection: 'column',
-				rowGap: '10px',
-				alignItems: 'flex-start',
-				justifyContent: 'space-between',
-				position: 'relative',
-			}}
-		>
-			{currentUser.id == design.user.id && (
-				<Box sx={{ width: '100%' }}>
-					<Flex
-						sx={{
-							alignItems: 'flex-start',
-							justifyContent: 'space-between',
-						}}
-					>
-						<Box sx={{ flexGrow: 1 }}>
-							<TextField
-								fullWidth
-								size='small'
-								type='email'
-								onChange={handleChangeTextfield}
-								placeholder='Add emails'
-								error={!isValidEmail}
-								helperText={!isValidEmail && 'Invalid email address'}
-								onBlur={handleBlurTextfield}
-							/>
-						</Box>
-
-						<Box>
-							<Select
-								size='large'
-								defaultValue='view'
-								style={{ width: '80px' }}
-								onChange={handleChangeAccess}
-								options={[
-									{ value: 'view', label: 'View' },
-									{ value: 'edit', label: 'Edit' },
-								]}
-							/>
-						</Box>
-					</Flex>
-				</Box>
-			)}
-
-			<Box sx={{ width: '100%' }}>
-				<Flex
-					sx={{
-						flexDirection: 'column',
-						alignItems: 'flex-start',
-						justifyContent: 'flex-start',
-					}}
-				>
-					<Text strong>Accessed users</Text>
-
-					<Box sx={{ width: '100%', overflowY: 'auto', maxHeight: 300 }}>
-						<Box
-							padding='10px 6px'
-							sx={{
-								background: '#f5f5f5',
-								borderRadius: '8px',
-							}}
-						>
-							<Flex
-								sx={{
-									alignItems: 'center',
-									justifyContent: 'flex-start',
-									columnGap: '10px',
-								}}
-							>
-								<Box>
-									<Avatar src={design.user.image} />
-								</Box>
-								<Flex
-									sx={{
-										alignItems: 'flex-start',
-										justifyContent: 'space-between',
-										flexDirection: 'column',
-										padding: '0 5px',
-										width: '-webkit-fill-available',
-									}}
-								>
-									<Box
-										sx={{
-											width: '-webkit-fill-available',
-										}}
-									>
-										<Text
-											ellipsis={{
-												tooltip: design.user.name,
-											}}
-											strong
-										>
-											{design.user.name}
-										</Text>
-									</Box>
-									<Box
-										sx={{
-											width: '-webkit-fill-available',
-										}}
-									>
-										<Text>Creator</Text>
-									</Box>
-								</Flex>
-							</Flex>
-						</Box>
-
-						{isLoading ? (
-							<div>Loading...</div>
-						) : (
-							permissions.map((el, index) => {
-								return (
-									<PermissionItem
-										disabled={currentUser.id != design.user.id}
-										id={el.id}
-										key={index}
-										name={el.user.name}
-										email={el.user.email}
-										type={el.type}
-										status={el.status}
-										image={el.user.image}
-										onChange={handleChangePermission}
-									/>
-								);
-							})
-						)}
-					</Box>
-				</Flex>
-			</Box>
-
-			{currentUser.id == design.user.id && (
-				<Box sx={{ width: '100%' }}>
-					<Button variant='contained' fullWidth onClick={sendEmailInvitation}>
-						Send
-					</Button>
-				</Box>
-			)}
-		</Flex>
-	);
-}
-
-async function updatePermission(id: string, type: string) {
-	try {
-		const token = getAuthTokenFromCookie();
-
-		const url = `http://localhost:4354/api/v1/designpermissions/${id}`;
-		const res = await axios.patch(
-			url,
-			{ type },
-			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			}
-		);
-
-		if (res.data.status === 'success') {
-			return res.data.data;
-		}
-
-		return null;
-	} catch (err) {
-		console.log(err);
-		toast.error(err.response.data.message);
-	}
-}
-
-async function getPermissionsInDesign(designId: string) {
-	try {
-		const token = getAuthTokenFromCookie();
-
-		const url = `http://localhost:4354/api/v1/designs/${designId}/permissions`;
-		const res = await axios.get(url, {
-			headers: {
-				Authorization: `Bearer ${token}`,
-			},
-		});
-
-		if (res.data.status === 'success') {
-			return res.data.data;
-		}
-
-		return null;
-	} catch (err) {
-		console.log(err);
-		toast.error(err.response?.data?.message);
-	}
-}
-
-async function sendInvitation(email: string, access: string, designId: string) {
-	try {
-		const token = getAuthTokenFromCookie();
-
-		const url = 'http://localhost:4354/api/v1/designpermissions';
-		const res = await axios.post(
-			url,
-			{ email, access, designId },
-			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			}
-		);
-
-		if (res.data.status === 'success') {
-			return res.data.data;
-		}
-
-		return null;
-	} catch (err) {
-		console.log(err);
-		toast.error(err.response.data.message);
-	}
-}
 
 const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 	const socket: Socket = useContext(SocketContext);
@@ -422,7 +82,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 		}
 
 		// only update when having real change
-		await updateDesignName(design.id, e.target.value);
+		await updateDesign(design.id, { name: e.target.value }, null, (err) => toast.error(err.response.data.message));
 	}
 
 	const downloadImage = () => {
@@ -455,12 +115,13 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 			}}
 		>
 			<Flex
+				className='header-inner'
 				sx={{
 					justifyContent: 'space-between',
 					alignItems: 'center',
 				}}
 			>
-				<Box>
+				<Box className='home-button'>
 					<Link href='/'>
 						<Button
 							variant='text'
@@ -476,7 +137,12 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 					</Link>
 				</Box>
 
+				<Box>
+					<HeaderAction />
+				</Box>
+
 				<Flex
+					className='design-name-container'
 					sx={{
 						alignItems: 'center',
 						justifyContent: 'center',
@@ -526,6 +192,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 				</Flex>
 
 				<Flex
+					className='right-header'
 					sx={{
 						alignItems: 'center',
 						columnGap: 25,
@@ -577,21 +244,42 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 									<AddIcon />
 								</IconButton>
 							}
-							menu={<InvitationForm />}
+							menu={<DesignInvitationForm />}
 						/>
 					</Flex>
 
 					<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
-						<IconButton
-							onClick={downloadImage}
-							size='large'
-							sx={{
-								color: '#fff',
-								background: 'hsla(0,0%,100%,.07)',
-							}}
-						>
-							<DownloadIcon />
-						</IconButton>
+					<CDropdown>
+							<CDropdownToggle
+								style={{
+									color: '#fff',
+									background: 'hsla(0,0%,100%,.07)',
+								}}
+							>
+								<DownloadIcon />
+							</CDropdownToggle>
+
+							<CDropdownMenu>
+								<CDropdownItem
+									style={{ height: 40, display: 'flex', alignItems: 'center' }}
+									onClick={() => canvas.current.download(designName, 'png')}
+								>
+									Download PNG Image
+								</CDropdownItem>
+								<CDropdownItem
+									style={{ height: 40, display: 'flex', alignItems: 'center' }}
+									onClick={() => canvas.current.download(designName, 'svg')}
+								>
+									Download SVG
+								</CDropdownItem>
+								<CDropdownItem
+									style={{ height: 40, display: 'flex', alignItems: 'center' }}
+									onClick={() => canvas.current.download(designName, 'json')}
+								>
+									Download JSON
+								</CDropdownItem>
+							</CDropdownMenu>
+						</CDropdown>
 					</Flex>
 
 					<Box>
@@ -603,30 +291,75 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 	);
 };
 
-// update design name
-async function updateDesignName(designId: string, newName: string) {
-	try {
-		const token = getAuthTokenFromCookie();
-		const url = `http://127.0.0.1:4354/api/v1/designs/${designId}`;
-		const res = await axios.patch(
-			url,
-			{
-				name: newName,
-			},
-			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			}
-		);
+function HeaderAction() {
+	const [isSaving, setIsSaving] = useState(false);
 
-		if (res.data.status === 'success') {
-			return res.data.data;
+	const socket: Socket = useContext(SocketContext);
+	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
+
+	const history = useAppSelector((state) => state.canvas.history);
+
+	useEffect(() => {
+		if (!socket) {
+			return;
 		}
-	} catch (err) {
-		console.log(err);
-		toast.error(err.response?.data?.message || 'Error updating Design name');
-	}
+
+		function updateSavingStatus(data: { value: string }) {
+			if (data.value === 'saving') {
+				setIsSaving(true);
+			}
+
+			if (data.value === 'saved') {
+				setIsSaving(false);
+			}
+		}
+
+		socket.on('saving-status', updateSavingStatus);
+
+		return () => {
+			socket.off('saving-status', updateSavingStatus);
+		};
+	}, [socket]);
+
+	return (
+		<Flex padding='0 40px' sx={{ columnGap: 30 }}>
+			<Flex className='undo-redo-container' sx={{ alignItems: 'center' }}>
+				<Box>
+					<IconButton
+						disabled={!(history.past.length > 0)}
+						onClick={() => canvas.current.undo()}
+						size='small'
+						style={{ color: '#fff' }}
+					>
+						<UndoOutlined />
+					</IconButton>
+				</Box>
+
+				<Box>
+					<IconButton
+						disabled={!(history.future.length > 0)}
+						onClick={() => canvas.current.redo()}
+						size='small'
+						style={{ color: '#fff' }}
+					>
+						<RedoOutlined />
+					</IconButton>
+				</Box>
+			</Flex>
+
+			<Tooltip
+				placement='right-end'
+				arrow
+				title={isSaving ? 'Saving your design' : 'Your design is saved successfully'}
+				children={
+					<Box className='save-state-icon' sx={{ color: '#fff' }}>
+						{isSaving ? <CloudSyncOutlinedIcon /> : <CloudDoneIcon />}
+					</Box>
+				}
+			></Tooltip>
+		</Flex>
+	);
 }
+
 
 export default MyHeader;

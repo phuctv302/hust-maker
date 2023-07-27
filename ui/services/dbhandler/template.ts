@@ -68,3 +68,12 @@ export async function deleteTemplate(
 	const url = `http://localhost:4354/api/v1/templates/mines/search`;
 	return fetchAuthData(url, 'delete', null, onSuccess, onError);
 }
+
+export async function createTemplate(
+	data?: any,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+) {
+	const url = `http://localhost:4354/api/v1/templates`;
+	return fetchAuthData(url, 'post', data, onSuccess, onError);
+}

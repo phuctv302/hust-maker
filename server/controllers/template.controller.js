@@ -30,7 +30,7 @@ exports.updateTemplate = catchAsync(async (req, res, next) => {
 		return next(new AppError('No template found with that id', 404));
 	}
 
-	if (req.user.id != template.user){
+	if (req.user.id != template.user) {
 		return next(new AppError('Only creator can update this template', 401));
 	}
 
@@ -49,7 +49,6 @@ exports.updateTemplate = catchAsync(async (req, res, next) => {
 		runValidators: true,
 		new: true,
 	});
-	
 
 	res.status(201).json({
 		status: 'success',
@@ -66,7 +65,7 @@ exports.getTemplate = catchAsync(async (req, res, next) => {
 	}
 
 	// check acl
-	if (!template.canAccessByUser(req.user)){
+	if (!(await template.canAccessByUser(req.user))) {
 		return next(new AppError('No permission to access this template', 401));
 	}
 
@@ -75,8 +74,6 @@ exports.getTemplate = catchAsync(async (req, res, next) => {
 		data: template,
 	});
 });
-
-
 
 exports.searchMines = catchAsync(async (req, res, next) => {
 	const searchQuery = req.query.q;
@@ -139,15 +136,13 @@ exports.getShared = catchAsync(async (req, res, next) => {
 });
 
 exports.getAllTemplates = catchAsync(async (req, res, next) => {
-	const apiFeatures = new APIFeatures(Template.find({ objects: { $ne: [] }, isPublic: true }), req.query)
-		.filter()
-		.limitFields()
-		.paginate()
-		.sort();
+	const filter = { objects: { $ne: [] }, $or: [{ isPublic: true }, { user: req.user.id }] };
+
+	const apiFeatures = new APIFeatures(Template.find(filter), req.query).filter().limitFields().paginate().sort();
 
 	const templates = await apiFeatures.query.populate('user');
 
-	const total = await Template.countDocuments({ objects: { $ne: [] } });
+	const total = await Template.countDocuments(filter);
 
 	res.status(200).json({
 		status: 'success',
@@ -158,15 +153,15 @@ exports.getAllTemplates = catchAsync(async (req, res, next) => {
 });
 
 exports.cloneTemplate = catchAsync(async (req, res, next) => {
-	const {id} = req.params;
+	const { id } = req.params;
 
 	const template = await Template.findById(id).populate('user');
-	if (!template){
+	if (!template) {
 		return next(new AppError('No template found with that id', 404));
 	}
 
 	// acl
-	if (!template.canAccessByUser(req.user)){
+	if (!template.canAccessByUser(req.user)) {
 		return next(new AppError('You have no permission to access this template', 401));
 	}
 
@@ -180,15 +175,15 @@ exports.cloneTemplate = catchAsync(async (req, res, next) => {
 	});
 
 	// update numUsed of cloned template
-	if (req.user.id != template.user.id && !template.cloneUsers.includes(req.user.id)){
+	if (req.user.id != template.user.id && !template.cloneUsers.includes(req.user.id)) {
 		template.numUsed += 1;
 		template.cloneUsers.push(req.user.id);
-		await template.save({validateBeforeSave: true});
+		await template.save({ validateBeforeSave: true });
 	}
 
 	res.status(201).json({
 		status: 'success',
 		message: 'Clone template success',
-		data: newTemplate
-	})
-})
+		data: newTemplate,
+	});
+});

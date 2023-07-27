@@ -1,4 +1,4 @@
-import React, { RefObject, useContext, useEffect, useState } from 'react';
+import React, { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import { fabric } from 'fabric';
 
 import { Button, IconButton } from '@mui/material';
@@ -9,6 +9,7 @@ import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import Upload from '@components/Upload/Upload';
 import { deleteImageAsset, getMyImageAssets } from 'services/dbhandler';
+import { toast } from 'react-toastify';
 
 interface ImagePanelContentProps {
 	setIsSidebarOpen: (value: boolean) => void;
@@ -16,17 +17,23 @@ interface ImagePanelContentProps {
 
 const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen }) => {
 	const [imageAssets, setImageAssets] = useState([]);
+	const [page, setPage] = useState(1);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
-	useEffect(() => {
-		const fetchData = async () => {
-			const imageAssets = await getMyImageAssets();
-			setImageAssets(imageAssets);
-		};
+	const fetchData = async () => {
+		const newImageAssets = await getMyImageAssets({ limit: 3, page, sort: '-createdAt' });
 
+		if (page > 1) {
+			setImageAssets((prev) => [...prev, ...newImageAssets]);
+		} else {
+			setImageAssets([...newImageAssets]);
+		}
+	};
+
+	useEffect(() => {
 		fetchData();
-	}, []);
+	}, [page]);
 
 	const addImageToCanvas = (url: string) => {
 		fabric.Image.fromURL(
@@ -82,50 +89,15 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 
 			<Grid gap={2} columns={[2]}>
 				{imageAssets.map((el, i) => {
-					const imageUrl = `http://127.0.0.1:4354/images/image.assets/${el.image}`;
 					return (
-						<Flex
+						<ImageItem
 							key={i}
-							onClick={() => addImageToCanvas(imageUrl)}
-							sx={{
-								alignItems: 'center',
-								position: 'relative',
-								cursor: 'pointer',
-								borderRadius: '10px',
-								overflow: 'hidden',
-								transition: 'all 0.3s ease',
-								':hover': {
-									backgroundColor: '#dddddd50',
-									'& .delete-button': {
-										color: 'green',
-										display: 'block',
-									},
-								},
-							}}
-						>
-							<img
-								src={imageUrl}
-								alt='Preview for images'
-								style={{
-									width: '-webkit-fill-available',
-								}}
-							/>
-
-							<Box
-								className='delete-button'
-								sx={{ position: 'absolute', right: -1, top: -1, display: 'none', zIndex: 9999 }}
-							>
-								<IconButton
-									onClick={(e) => {
-										e.stopPropagation();
-										removeImage(el);
-									}}
-									style={{ color: '#B70404' }}
-								>
-									<HighlightOffIcon />
-								</IconButton>
-							</Box>
-						</Flex>
+							image={el}
+							onClick={(url) => addImageToCanvas(url)}
+							onRemove={(image) => removeImage(image)}
+							isLast={i === imageAssets.length - 1}
+							newLimit={() => setPage(page + 1)}
+						/>
 					);
 				})}
 				<Flex sx={{ alignItems: 'center', cursor: 'pointer' }}>
@@ -135,5 +107,70 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 		</Box>
 	);
 };
+
+function ImageItem({ image, isLast, onClick, onRemove, newLimit, ...other }) {
+	const imageRef = useRef(null);
+
+	useEffect(() => {
+		if (!imageRef?.current) {
+			return;
+		}
+
+		const observer = new IntersectionObserver(([entry]) => {
+			if (isLast && entry.isIntersecting) {
+				newLimit();
+				observer.unobserve(entry.target);
+			}
+		});
+
+		observer.observe(imageRef.current);
+	}, [isLast]);
+
+	const imageUrl = `http://127.0.0.1:4354/images/image.assets/${image.image}`;
+	return (
+		<Flex
+			ref={imageRef}
+			onClick={() => onClick(imageUrl)}
+			sx={{
+				alignItems: 'center',
+				position: 'relative',
+				cursor: 'pointer',
+				borderRadius: '10px',
+				overflow: 'hidden',
+				transition: 'all 0.3s ease',
+				':hover': {
+					backgroundColor: '#dddddd50',
+					'& .delete-button': {
+						color: 'green',
+						display: 'block',
+					},
+				},
+			}}
+		>
+			<img
+				src={imageUrl}
+				alt='Preview for images'
+				style={{
+					width: '-webkit-fill-available',
+				}}
+			/>
+
+			<Box
+				className='delete-button'
+				sx={{ position: 'absolute', right: -1, top: -1, display: 'none', zIndex: 9999 }}
+			>
+				<IconButton
+					onClick={(e) => {
+						e.stopPropagation();
+						onRemove(image);
+					}}
+					style={{ color: '#B70404' }}
+				>
+					<HighlightOffIcon />
+				</IconButton>
+			</Box>
+		</Flex>
+	);
+}
 
 export default ImagePanelContent;

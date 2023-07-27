@@ -16,7 +16,7 @@ const DesignPermissionSchema = new mongoose.Schema(
 			type: String,
 			default: 'view',
 			enum: {
-				values: ['view', 'edit'],
+				values: ['view', 'edit', 'none'],
 				message: 'Permission is view or edit',
 			},
 		},

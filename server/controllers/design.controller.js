@@ -123,14 +123,7 @@ exports.getDesign = catchAsync(async (req, res, next) => {
 		return next(new AppError('No design found', 404));
 	}
 
-	const designPermission = await Permission.findOne({
-		design: design.id,
-		user: req.user.id,
-	});
-	if (designPermission && designPermission.status === 'pending') {
-		return next(new AppError('No permission to access this design', 401));
-	}
-	if (!designPermission && req.user.id != design.user.id) {
+	if (! (await design.canAccessByUser(req.user))){
 		return next(new AppError('No permission to access this design', 401));
 	}
 

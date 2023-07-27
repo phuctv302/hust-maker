@@ -7,6 +7,7 @@ export {
 	cloneTemplate,
 	searchMyTemplates,
 	deleteTemplate,
+	createTemplate
 } from './template';
 
 export {

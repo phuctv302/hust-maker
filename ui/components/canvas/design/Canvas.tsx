@@ -47,6 +47,7 @@ let emitObjectMoving = true;
 let lastObjectPositions = {};
 
 let emitCursor = true;
+let canSave = true;
 let lastCursorPosition;
 
 const Canvas: React.FC<CanvasProps> = ({}) => {
@@ -73,7 +74,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const objects = canvas.current.getObjects();
 			const receiveObj = data.data;
 
-			if (receiveObj && receiveObj.superType === 'cursor'){
+			if (receiveObj && receiveObj.superType === 'cursor') {
 				return;
 			}
 
@@ -159,48 +160,44 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		socket.on('sendDataServer', onReceiveFromSocketServer);
 		socket.on('updated-layer', onUpdatedLayer);
 		socket.on('update-cursor-position', (cursorData) => {
-			
-			const cursors  = canvas.current.myFindObjectsByAttr('id', cursorData.userId);
-			if (cursors && cursors.length > 0){
+			const cursors = canvas.current.myFindObjectsByAttr('id', cursorData.userId);
+			if (cursors && cursors.length > 0) {
 				// update cursor position
 				cursors.forEach((el: fabric.Object) => {
-					el.set({left: cursorData.x, top: cursorData.y});
+					el.set({ left: cursorData.x, top: cursorData.y });
 					el.setCoords();
 					canvas.current.renderAll();
-				})
+				});
 			} else {
-				// add new cursor image 
-				fabric.loadSVGFromURL(
-					'/images/icons/svg/cursor.svg',
-					function (imgs) {
-						imgs.forEach(img => {
-							img.set({
-								id: cursorData.userId,
-								left: cursorData.x,
-								top: cursorData.y,
-								originX: 'center',
-								originY: 'center',
-								superType: 'cursor',
-								selectable: false,
-							});
-							img.scaleToWidth(20);
-							canvas.current.add(img);
-						})
-					},
-				);
+				// add new cursor image
+				fabric.loadSVGFromURL('/images/icons/svg/cursor.svg', function (imgs) {
+					imgs.forEach((img) => {
+						img.set({
+							id: cursorData.userId,
+							left: cursorData.x,
+							top: cursorData.y,
+							originX: 'center',
+							originY: 'center',
+							superType: 'cursor',
+							selectable: false,
+						});
+						img.scaleToWidth(20);
+						canvas.current.add(img);
+					});
+				});
 			}
 
 			// dispatch(updateCursorPosition(cursorData));
 		});
 		socket.on('user-disconnected', (leavedUser) => {
-			const cursors  = canvas.current.myFindObjectsByAttr('id', leavedUser.id);
-			if (cursors && cursors.length > 0){
+			const cursors = canvas.current.myFindObjectsByAttr('id', leavedUser.id);
+			if (cursors && cursors.length > 0) {
 				// update cursor position
 				cursors.forEach((el: fabric.Object) => {
 					canvas.current.remove(el);
 				});
 				canvas.current.renderAll();
-			} 
+			}
 			// dispatch(removeCursorPosition(disconnectedUserId));
 		});
 
@@ -211,6 +208,80 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			socket.off('user-disconnected');
 		};
 	}, [socket]);
+
+	// keyboard event listener
+	useEffect(() => {
+		if (!design || !canvas) {
+			return;
+		}
+
+		const onKeyDown = async (e: KeyboardEvent) => {
+			if ((e.key === 's' || e.key === 'S') && e.ctrlKey) {
+				e.preventDefault();
+				if (!canSave) {
+					return;
+				}
+
+				toast.info('Your design is saved automatically');
+
+				canSave = false;
+			}
+
+			if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.undo();
+			}
+			if ((e.key === 'y' || e.key === 'Y') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.redo();
+			}
+
+			if ((e.key === 'd' || e.key === 'D') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.cloneObjects();
+			}
+
+			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.group();
+			}
+
+			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+				e.preventDefault();
+				canvas.current.ungroup();
+			}
+
+			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+				e.preventDefault();
+				canvas.current.ungroup();
+			}
+
+			if ((e.key === 'a' || e.key === 'A') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.selectAllObjects();
+			}
+
+			if (e.key === 'Delete' || e.key === 'Backspace') {
+				e.preventDefault();
+				canvas.current.removeSelectedObjects();
+			}
+		};
+
+		const onKeyUp = (e: KeyboardEvent) => {
+			if ((e.key === 's' || e.key === 'S') && e.ctrlKey) {
+				e.preventDefault();
+			}
+			canSave = true;
+		};
+
+		window.addEventListener('keydown', onKeyDown);
+		window.addEventListener('keyup', onKeyUp);
+
+		return () => {
+			window.removeEventListener('keydown', onKeyDown);
+			window.removeEventListener('keyup', onKeyUp);
+		};
+	}, [design, canvas]);
 
 	// Set event lister
 	useEffect(() => {
@@ -223,7 +294,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			console.log('[+] New object added', opt.target);
 
 			const obj = opt.target;
-			if (obj && obj.superType === 'cursor'){
+			if (obj && obj.superType === 'cursor') {
 				return;
 			}
 
@@ -298,7 +369,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					originY: 'center',
 				});
 				const matrix = el.calcTransformMatrix();
-				console.log('Matrix: ', matrix);
 				const { translateX: left, translateY: top, angle } = fabric.util.qrDecompose(matrix);
 
 				return {
@@ -437,7 +507,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			console.log('[x] Object removed: ', opt.target);
 
 			const obj = opt.target;
-			if (obj && obj.superType === 'cursor'){
+			if (obj && obj.superType === 'cursor') {
 				return;
 			}
 
@@ -585,8 +655,8 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			var viewportMatrix = canvas.current.viewportTransform;
 			const pointer = canvas.current.getPointer(opt.e);
 
-			const X = pointer.x 
-			const Y = pointer.y
+			const X = pointer.x;
+			const Y = pointer.y;
 
 			const { translateX: clientX, translateY: clientY } = fabric.util.qrDecompose([zoom, 0, 0, zoom, X, Y]);
 
@@ -597,7 +667,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				userId: currentUser.id,
 				userName: currentUser.name,
 				avatar: currentUser.avatar,
-				matrix: [1, 0, 0, 1, X, Y]
+				matrix: [1, 0, 0, 1, X, Y],
 			};
 			if (emitCursor) {
 				emitCursorPosition({

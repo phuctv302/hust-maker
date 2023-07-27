@@ -16,6 +16,7 @@ import ProtectedRoute from '@components/auth/ProtectedRoute';
 import ProtectedPage from '@components/auth/ProtectedPage';
 import ProtectedTemplateRoute from '@components/auth/ProtectedTemplateRoute';
 import ProtectedTemplatePage from '@components/auth/ProtectedTemplatePage';
+import MenuContext from '@components/menu/MenuContext';
 
 const { Content, Sider, Footer, Header: AntdHeader } = Layout;
 
@@ -27,7 +28,6 @@ const TemplateDesign: React.FC = () => {
 		token: { colorBgContainer },
 	} = theme.useToken();
 
-	
 	return (
 		<ProtectedPage>
 			<ProtectedTemplatePage>
@@ -58,25 +58,27 @@ const TemplateDesign: React.FC = () => {
 							>
 								<Toolbox />
 
-								<Content
-									style={{
-										margin: 0,
-										minHeight: 300,
-										background: colorBgContainer,
-									}}
-								>
-									<Flex
-										backgroundColor='#f5f5f5'
-										sx={{
-											alignItems: 'center',
-											justifyContent: 'center',
-											height: '100%',
-											padding: '20px 0',
+								<MenuContext>
+									<Content
+										style={{
+											margin: 0,
+											minHeight: 300,
+											background: colorBgContainer,
 										}}
 									>
-										<Canvas />
-									</Flex>
-								</Content>
+										<Flex
+											backgroundColor='#f5f5f5'
+											sx={{
+												alignItems: 'center',
+												justifyContent: 'center',
+												height: '100%',
+												padding: '20px 0',
+											}}
+										>
+											<Canvas />
+										</Flex>
+									</Content>
+								</MenuContext>
 
 								<Footer style={{ background: '#fff', position: 'relative' }}>
 									<Toolbar />

@@ -4,9 +4,9 @@ import axios from 'axios';
 import { Socket } from 'socket.io-client';
 import Link from 'next/link';
 
+import { UndoOutlined, RedoOutlined } from '@ant-design/icons';
 import PublicIcon from '@mui/icons-material/Public';
 import LockIcon from '@mui/icons-material/Lock';
-import { CDropdown, CDropdownMenu, CDropdownToggle } from '@coreui/react';
 import { IconButton } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
 import { Layout, Select } from 'antd';
@@ -15,6 +15,7 @@ import { Box, Flex } from 'theme-ui';
 import { Avatar, Button, TextField } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBackIosNew';
 import { Typography, Switch, Button as AntdButton } from 'antd';
+import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react';
 
 import { useAppSelector } from '@store/hooks';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
@@ -30,7 +31,6 @@ const { Header } = Layout;
 const { Text } = Typography;
 
 interface HeaderProps {}
-
 
 const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
@@ -68,24 +68,6 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 		);
 	}
 
-	const downloadImage = () => {
-		let zoom = canvas.current.getZoom();
-		if (zoom > 1) {
-			zoom = 1;
-		}
-		const transform = canvas.current.viewportTransform.slice();
-		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-		const data = canvas.current.toDataURL({ multiplier: 3 });
-		canvas.current.viewportTransform = transform;
-
-		if (data) {
-			const a = document.createElement('a');
-			a.href = data;
-			a.download = `${templateName}-${Date.now()}.png`;
-			a.click();
-		}
-	};
-
 	return (
 		<Header
 			style={{
@@ -116,6 +98,10 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 							Home
 						</Button>
 					</Link>
+				</Box>
+
+				<Box className='header-undo-redo'>
+					<HeaderAction />
 				</Box>
 
 				{/* Middle of header */}
@@ -183,16 +169,37 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 					</Box>
 
 					<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
-						<IconButton
-							onClick={downloadImage}
-							size='large'
-							sx={{
-								color: '#fff',
-								background: 'hsla(0,0%,100%,.07)',
-							}}
-						>
-							<DownloadIcon />
-						</IconButton>
+						<CDropdown>
+							<CDropdownToggle
+								style={{
+									color: '#fff',
+									background: 'hsla(0,0%,100%,.07)',
+								}}
+							>
+								<DownloadIcon />
+							</CDropdownToggle>
+
+							<CDropdownMenu>
+								<CDropdownItem
+									style={{ height: 40, display: 'flex', alignItems: 'center' }}
+									onClick={() => canvas.current.download(templateName, 'png')}
+								>
+									Download PNG Image
+								</CDropdownItem>
+								<CDropdownItem
+									style={{ height: 40, display: 'flex', alignItems: 'center' }}
+									onClick={() => canvas.current.download(templateName, 'svg')}
+								>
+									Download SVG
+								</CDropdownItem>
+								<CDropdownItem
+									style={{ height: 40, display: 'flex', alignItems: 'center' }}
+									onClick={() => canvas.current.download(templateName, 'json')}
+								>
+									Download JSON
+								</CDropdownItem>
+							</CDropdownMenu>
+						</CDropdown>
 					</Flex>
 
 					<Box>
@@ -203,6 +210,40 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 		</Header>
 	);
 };
+
+function HeaderAction() {
+	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
+
+	const history = useAppSelector((state) => state.canvas.history);
+
+	return (
+		<Flex padding='0 40px' sx={{ columnGap: 30 }}>
+			<Flex className='undo-redo-container' sx={{ alignItems: 'center' }}>
+				<Box>
+					<IconButton
+						disabled={!(history.past.length > 0)}
+						onClick={() => canvas.current.undo()}
+						size='small'
+						style={{ color: '#fff' }}
+					>
+						<UndoOutlined />
+					</IconButton>
+				</Box>
+
+				<Box>
+					<IconButton
+						disabled={!(history.future.length > 0)}
+						onClick={() => canvas.current.redo()}
+						size='small'
+						style={{ color: '#fff' }}
+					>
+						<RedoOutlined />
+					</IconButton>
+				</Box>
+			</Flex>
+		</Flex>
+	);
+}
 
 function TemplatePermission() {
 	const template = useAppSelector((state) => state.app.template);

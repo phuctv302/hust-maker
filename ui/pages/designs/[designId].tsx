@@ -12,12 +12,12 @@ import Canvas from '@components/canvas/design/Canvas';
 import Toolbox from '@components/toolbox/Toolbox';
 import Toolbar from '@components/toolbar/Toolbar';
 
-import CursorOverlay from '@components/cursor/CursorOverlay';
 import ProtectedRoute from '@components/auth/ProtectedRoute';
 import { useAppSelector } from '@store/hooks';
 import ProtectedPage from '@components/auth/ProtectedPage';
 import ProtectedDesignPage from '@components/auth/ProtectedDesignPage';
 import ProtectedDesignRoute from '@components/auth/ProtectedDesignRoute';
+import MenuContext from '@components/menu/MenuContext';
 
 const { Content, Sider, Footer } = Layout;
 
@@ -91,31 +91,30 @@ const Design: React.FC = () => {
 									}}
 								>
 									<Toolbox />
-
-									<Content
-										onMouseEnter={(e) => {
-											const target = e.target as HTMLElement;
-											target.style.outline = '2px solid green';
-										}}
-										onMouseLeave={(e) => {
-											const target = e.target as HTMLElement;
-											target.style.outline = 'none';
-										}}
-										style={{
-											padding: 0,
-											margin: '0 auto',
-											marginTop: 20,
-											marginBottom: 20,
-											background: '#f5f5f5',
-											flex: 1,
-											position: 'relative',
-											overflow: 'hidden',
-										}}
-									>
-										<Canvas />
-
-										<CursorOverlay />
-									</Content>
+									<MenuContext>
+										<Content
+											onMouseEnter={(e) => {
+												const target = e.target as HTMLElement;
+												target.style.outline = '2px solid green';
+											}}
+											onMouseLeave={(e) => {
+												const target = e.target as HTMLElement;
+												target.style.outline = 'none';
+											}}
+											style={{
+												padding: 0,
+												margin: '0 auto',
+												marginTop: 20,
+												marginBottom: 20,
+												background: '#f5f5f5',
+												flex: 1,
+												position: 'relative',
+												overflow: 'hidden',
+											}}
+										>
+											<Canvas />
+										</Content>
+									</MenuContext>
 
 									<Footer style={{ background: '#fff', position: 'relative' }}>
 										<Toolbar />

@@ -23,7 +23,7 @@ import InfiniteCard from '@components/card/InfiniteCard';
 import Filters from '@components/filter/TemplateFilter';
 import AppEmpty from '@components/empty/AppEmpty';
 import { cloneTemplate, createDesignFromTemplate, fetchAuthData, getProducts } from 'services/dbhandler';
-import { getAllProducts } from 'services/dbhandler/product';
+import { getAllProducts, createTemplate } from 'services/dbhandler';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -106,6 +106,13 @@ const Templates: React.FC = () => {
 
 				<Box>
 					<AntdButton
+						onClick={async () => {
+							await createTemplate(
+								null,
+								(data) => window.open(`/templates/${data.data.id || data.data._id}`, '_blank'),
+								(err) => toast.error(err.response.data.message)
+							);
+						}}
 						style={{
 							background: '#f5f5f5',
 							fontWeight: 500,
@@ -288,7 +295,7 @@ export function ProductsModalContent({ template }) {
 			toast.error(err.response.data.message)
 		);
 
-		if (newDesign){
+		if (newDesign) {
 			window.open(`/designs/${newDesign.id}`);
 		}
 	};

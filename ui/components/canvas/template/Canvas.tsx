@@ -9,6 +9,7 @@ import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActi
 
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import { updateTemplate } from 'services/dbhandler';
+import { initCustomMethods } from '@utils/canvas/canvas';
 
 interface CustomObject {
 	id: string;
@@ -94,6 +95,45 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				}
 
 				canSave = false;
+			}
+
+			if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.undo();
+			}
+			if ((e.key === 'y' || e.key === 'Y') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.redo();
+			}
+
+			if ((e.key === 'd' || e.key === 'D') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.cloneObjects();
+			}
+
+			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.group();
+			}
+
+			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+				e.preventDefault();
+				canvas.current.ungroup();
+			}
+
+			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+				e.preventDefault();
+				canvas.current.ungroup();
+			}
+
+			if ((e.key === 'a' || e.key === 'A') && e.ctrlKey) {
+				e.preventDefault();
+				canvas.current.selectAllObjects();
+			}
+
+			if (e.key === 'Delete' || e.key === 'Backspace') {
+				e.preventDefault();
+				canvas.current.removeSelectedObjects();
 			}
 		};
 
@@ -355,7 +395,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			var zoom = canvas.current.getZoom();
 			zoom *= 0.999 ** delta;
 			if (zoom > 5) zoom = 5;
-			if (zoom < 0.5) zoom = 0.5;
+			if (zoom < 1) zoom = 1;
 
 			canvas.current.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
 
@@ -485,6 +525,8 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		if (!canvas.current || !fabric) {
 			return;
 		}
+
+		initCustomMethods(canvas.current);
 
 		if (currentUser.id != template.user.id){
 			fabric.Object.prototype.selectable = false;

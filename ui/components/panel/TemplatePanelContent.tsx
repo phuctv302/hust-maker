@@ -1,4 +1,4 @@
-import React, { RefObject, useContext, useEffect, useState } from 'react';
+import React, { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import { fabric } from 'fabric';
 
 import { Button } from '@mui/material';
@@ -13,23 +13,35 @@ interface TemplatePanelContentProps {
 
 const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSidebarOpen }) => {
 	const [templates, setTemplates] = useState([]);
+	const [page, setPage] = useState(1);
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
-	useEffect(() => {
-		const fetchData = async () => {
-			const templates = await getTemplates();
-			setTemplates(templates);
-		};
+	const fetchData = async () => {
+		const newTemplates = await getTemplates({ page, limit: 3, sort: '-numUsed,-updatedAt,-createdAt' });
+		if (page > 1) {
+			setTemplates((prev) => [...prev, ...newTemplates]);
+		} else {
+			setTemplates([...newTemplates]);
+		}
+	};
 
+	useEffect(() => {
 		fetchData();
-	}, []);
+	}, [page]);
 
 	const addTemplateToCanvas = (template: any) => {
+		if (!canvas.current){
+			return;
+		}
+
+		canvas.current.remove(...canvas.current.getObjects());
+
 		fabric.util.enlivenObjects(
 			template.objects,
 			(enlivenedObjects: fabric.Object[]) => {
 				enlivenedObjects.forEach((object) => {
+					object.id = null;
 					canvas.current.add(object);
 				});
 			},
@@ -64,32 +76,14 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 			<Grid gap={2} columns={[2]}>
 				{templates ? (
 					templates.map((el, i) => {
-						const thumbnailUrl = `http://127.0.0.1:4354/images/templates/${el.thumbnail}`;
 						return (
-							<Flex
+							<TemplateItem
 								key={i}
-								onClick={() => addTemplateToCanvas(el)}
-								sx={{
-									alignItems: 'center',
-									cursor: 'pointer',
-									borderRadius: '10px',
-									border: '1px solid #f5f5f5',
-									overflow: 'hidden',
-									transition: 'all 0.3s ease',
-									'&:hover': {
-										filter: 'brightness(0.6)',
-										backgroundColor: '#dddddd50',
-									},
-								}}
-							>
-								<img
-									src={thumbnailUrl}
-									alt='Preview for template'
-									style={{
-										width: '-webkit-fill-available',
-									}}
-								/>
-							</Flex>
+								template={el}
+								onClick={(template) => addTemplateToCanvas(template)}
+								isLast={i === templates.length - 1}
+								newLimit={() => setPage(page + 1)}
+							/>
 						);
 					})
 				) : (
@@ -99,5 +93,52 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 		</Box>
 	);
 };
+
+function TemplateItem({ template, onClick, isLast, newLimit, ...other }) {
+	const templateRef = useRef(null);
+
+	useEffect(() => {
+		if (!templateRef?.current) {
+			return;
+		}
+
+		const observer = new IntersectionObserver(([entry]) => {
+			if (isLast && entry.isIntersecting) {
+				newLimit();
+				observer.unobserve(entry.target);
+			}
+		});
+
+		observer.observe(templateRef.current);
+	}, [isLast]);
+
+	const thumbnailUrl = `http://127.0.0.1:4354/images/templates/${template.thumbnail}`;
+	return (
+		<Flex
+			ref={templateRef}
+			onClick={() => onClick(template)}
+			sx={{
+				alignItems: 'center',
+				cursor: 'pointer',
+				borderRadius: '10px',
+				border: '1px solid #f5f5f5',
+				overflow: 'hidden',
+				transition: 'all 0.3s ease',
+				'&:hover': {
+					filter: 'brightness(0.6)',
+					backgroundColor: '#dddddd50',
+				},
+			}}
+		>
+			<img
+				src={thumbnailUrl}
+				alt='Preview for template'
+				style={{
+					width: '-webkit-fill-available',
+				}}
+			/>
+		</Flex>
+	);
+}
 
 export default TemplatePanelContent;
