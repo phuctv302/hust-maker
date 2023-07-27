@@ -27,6 +27,9 @@ import {
 } from 'services/dbhandler';
 import CustomDropdown from '@components/dropdown/Dropdown';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Header } = Layout;
 const { Text } = Typography;
 
@@ -203,7 +206,7 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 					</Flex>
 
 					<Box>
-						<Avatar src={`http://localhost:4354/images/users/${currentUser.image}`} />
+						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser.image}`} />
 					</Box>
 				</Flex>
 			</Flex>

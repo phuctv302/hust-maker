@@ -23,6 +23,9 @@ import FabricCanvasContext from '@components/canvas/CanvasContext';
 import CustomDropdown from '@components/dropdown/Dropdown';
 import { updateDesign } from 'services/dbhandler';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Header } = Layout;
 
 const VISIBLE_AVATARS = 3;
@@ -212,7 +215,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 										}}
 										key={el.name}
 										alt={el.name}
-										src={`http://localhost:4354/images/users/${el.image}`}
+										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${el.image}`}
 									/>
 								</Tooltip>
 							))}
@@ -284,7 +287,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 					</Flex>
 
 					<Box>
-						<Avatar src={`http://localhost:4354/images/users/${currentUser.image}`} />
+						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser.image}`} />
 					</Box>
 				</Flex>
 			</Flex>

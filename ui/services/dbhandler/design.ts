@@ -1,12 +1,15 @@
 import { fetchAuthData } from "./fetchData";
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 export async function createDesignFromTemplate(
 	id: string,
 	data: any,
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<Array<any>> {
-	const url = `http://localhost:4354/api/v1/templates/${id}/designs`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/${id}/designs`;
 	return fetchAuthData(url, 'post', data, onSuccess, onError);
 }
 
@@ -15,7 +18,7 @@ export async function createDesignFromProduct(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<any> {
-	const url = `http://localhost:4354/api/v1/designs/`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/designs/`;
 	return fetchAuthData(url, 'post', {productId: id}, onSuccess, onError);
 }
 
@@ -24,7 +27,7 @@ export async function searchMyDesigns(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<any> {
-	const url = `http://localhost:4354/api/v1/designs/mines/search`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/designs/mines/search`;
 	return fetchAuthData(url, 'get', {q: query}, onSuccess, onError);
 }
 
@@ -33,7 +36,7 @@ export async function getAllDesigns(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<any> {
-	const url = `http://localhost:4354/api/v1/designs`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/designs`;
 	return fetchAuthData(url, 'get', query, onSuccess, onError);
 }
 
@@ -43,7 +46,7 @@ export async function updateDesign(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<any> {
-	const url = `http://localhost:4354/api/v1/designs/${id}`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/designs/${id}`;
 	return fetchAuthData(url, 'patch', data, onSuccess, onError);
 }
 
@@ -52,7 +55,7 @@ export async function deleteDesign(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<any> {
-	const url = `http://localhost:4354/api/v1/designs/${id}`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/designs/${id}`;
 	return fetchAuthData(url, 'delete', null, onSuccess, onError);
 }
 
@@ -61,6 +64,6 @@ export async function getDesign(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<any> {
-	const url = `http://localhost:4354/api/v1/designs/${id}`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/designs/${id}`;
 	return fetchAuthData(url, 'get', null, onSuccess, onError);
 }

@@ -15,7 +15,7 @@ function startWorker() {
 
 		try {
 			await axios.patch(
-				`http://127.0.0.1:4354/api/v1/designs/${data.id}`,
+				`http://${process.env.SERVER_HOST}:${process.env.SERVER_PORT}/api/v1/designs/${data.id}`,
 				{
 					elements: data.cacheObjects,
 					thumbnail: data.thumbnail,

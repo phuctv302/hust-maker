@@ -30,6 +30,9 @@ import ProductMenu from '@components/menu/ProductMenu';
 import { createDesignFromProduct } from 'services/dbhandler';
 import UploadImageAssetDialog from '@components/dialog/UploadImageAssetDialog';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Title } = Typography;
 
 const Projects: React.FC = () => {
@@ -148,7 +151,7 @@ async function createNewTemplate() {
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = 'http://localhost:4354/api/v1/templates';
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/templates`;
 		const res = await axios.post(url, null, {
 			headers: {
 				Authorization: `Bearer ${token}`,

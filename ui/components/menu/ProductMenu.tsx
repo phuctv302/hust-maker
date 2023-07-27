@@ -4,6 +4,9 @@ import { Input, Typography } from 'antd';
 import { Box, Flex } from 'theme-ui';
 import { getAllProducts } from 'services/dbhandler/product';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Text } = Typography;
 
 interface ProductMenuProps {
@@ -74,7 +77,7 @@ function ProductItem({ product, onClick }) {
 			<Box className='image' sx={{ width: '50px' }}>
 				<img
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-					src={`http://localhost:4354/images/products/${product.image}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${product.image}`}
 					alt={product.name}
 				/>
 			</Box>

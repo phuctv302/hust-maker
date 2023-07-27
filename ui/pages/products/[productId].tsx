@@ -7,7 +7,7 @@ import { useMeasure } from 'react-use';
 import {toast} from 'react-toastify';
 
 import { Flex, IconButton, Input } from 'theme-ui';
-import { DownloadIcon, LogoIcon, GithubIcon } from '../../layouts/NavbarIcons';
+import { DownloadIcon, LogoIcon, GithubIcon } from '@layouts/NavbarIcons';
 import { Avatar, Stack } from '@mui/material';
 
 import { fabric } from 'fabric';
@@ -19,8 +19,11 @@ import styles from './product.module.css';
 
 import { Layout, theme } from 'antd';
 
-import Panel from '../../components/panel/Panel';
-import ProtectedRoute from '../../components/auth/ProtectedRoute';
+import Panel from '@components/panel/Panel';
+import ProtectedRoute from '@components/auth/ProtectedRoute';
+
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 const { Header, Content, Sider } = Layout;
 
@@ -142,7 +145,7 @@ const Product: React.FC = () => {
 			return;
 		}
 
-		fabric.Image.fromURL(`http://127.0.0.1:4354/images/products/${product.image}`, (image: any) => {
+		fabric.Image.fromURL(`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${product.image}`, (image: any) => {
 			image.scaleToWidth(editor.canvas.width);
 			image.scaleToWidth(editor.canvas.height);
 
@@ -221,7 +224,7 @@ const Product: React.FC = () => {
 		editor.canvas.height = editor.canvas.height * editor.canvas.getZoom();
 
 		try {
-			const url = 'http://127.0.0.1:4354/api/v1/products';
+			const url = `${publicRuntimeConfig.API_URL}/api/v1/products`;
 
 			const res = await axios.patch(`${url}/${product.id}`);
 			
@@ -280,7 +283,7 @@ const Product: React.FC = () => {
 		const fetchUser = async () => {
 			try {
 				const response = await axios.get(
-					`http://127.0.0.1:4354/api/v1/users/${userId}`
+					`${publicRuntimeConfig.API_URL}/api/v1/users/${userId}`
 				);
 				const curUser = response.data.data;
 				setUser(curUser);
@@ -453,7 +456,7 @@ const Product: React.FC = () => {
 // get product design data
 async function getProduct(designId: string){
 	try {
-		const url = `http://127.0.0.1:4354/api/v1/products/${designId}`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/products/${designId}`;
 		const res = await axios.get(url);
 
 		if (res.data.status === 'success'){
@@ -467,7 +470,7 @@ async function getProduct(designId: string){
 // update design name
 async function updateProductName(designId: string, newName: string){
 	try {
-		const url = `http://127.0.0.1:4354/api/v1/products/${designId}`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/products/${designId}`;
 		const res = await axios.patch(url, {
 			name: newName
 		});

@@ -92,7 +92,7 @@ exports.createPermission = catchAsync(async (req, res, next) => {
 	newPermission.user = user;
 
 	// send email
-	const confirmURL = `http://localhost:3000/invitation/design/${token}`;
+	const confirmURL = `http://${process.env.HOST}:${process.env.PORT}/invitation/design/${token}`;
 	new Email(user, confirmURL).sendDesignInvitation(req.user);
 
 	newPermission.token = null;

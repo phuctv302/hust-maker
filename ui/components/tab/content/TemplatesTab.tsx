@@ -21,6 +21,9 @@ import EditTemplateForm from '@components/form/EditTemplateForm';
 
 import { deleteTemplate } from 'services/dbhandler';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 dayjs.extend(relativeTome);
 
 const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
@@ -122,13 +125,13 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 								<CustomCard
 									title={el.name}
 									description={el.description || <>...</>}
-									imageUrl={`http://127.0.0.1:4354/images/templates/${el.thumbnail}`}
+									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/templates/${el.thumbnail}`}
 									actions={[
 										<Dropdown placement='bottom' menu={{ items }}>
 											<SettingOutlined key='setting' />
 										</Dropdown>,
 									]}
-									avatar={<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />}
+									avatar={<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`} />}
 								/>
 							</Box>
 						);
@@ -169,7 +172,7 @@ async function getData(filters: any, options: any) {
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const baseURL = 'http://127.0.0.1:4354/api/v1';
+		const baseURL = `${publicRuntimeConfig.API_URL}/api/v1`;
 		let apiPath = '/templates';
 
 		if (filters.project_template_type === 'mines') {

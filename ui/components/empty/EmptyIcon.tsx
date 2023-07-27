@@ -6,7 +6,7 @@ const EmptyIcon: React.FC<EmptyIconProps> = ({}) => {
 	return (
 		<div>
 			<svg width='64' height='41' viewBox='0 0 64 41' xmlns='http://www.w3.org/2000/svg'>
-				<g transform='translate(0 1)' fill='none' fill-rule='evenodd'>
+				<g transform='translate(0 1)' fill='none' fillRule='evenodd'>
 					<ellipse fill='#f5f5f5' cx='32' cy='33' rx='32' ry='7'></ellipse>
 					<g fill-rule='nonzero' stroke='#d9d9d9'>
 						<path d='M55 12.76L44.854 1.258C44.367.474 43.656 0 42.907 0H21.093c-.749 0-1.46.474-1.947 1.257L9 12.761V22h46v-9.24z'></path>

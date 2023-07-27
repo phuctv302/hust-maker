@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
 
 import { Typography } from 'antd';
-import { Box, Flex } from 'theme-ui';
+import { Flex } from 'theme-ui';
 import { searchMyDesigns } from 'services/dbhandler';
 import Link from 'next/link';
+
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 const { Text } = Typography;
 
@@ -53,7 +56,7 @@ function DesignItem({ design }) {
 			<Flex className='image' sx={{ width: '50px', alignItems: 'center', justifyContent: 'center' }}>
 				<img
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-					src={`http://localhost:4354/images/designs/${design.thumbnail}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/designs/${design.thumbnail}`}
 					alt={design.name}
 				/>
 			</Flex>

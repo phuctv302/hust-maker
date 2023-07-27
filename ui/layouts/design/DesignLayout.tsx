@@ -27,6 +27,9 @@ import ProtectedRoute from '@components/auth/ProtectedRoute';
 import { useAppSelector } from '@store/hooks';
 import ProtectedPage from '@components/auth/ProtectedPage';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Content, Sider, Footer } = Layout;
 
 const SocketContext = React.createContext(null);
@@ -52,7 +55,7 @@ const Design: React.FC<DesignLayoutProps> = () => {
 	// Socket
 	// connect socket
 	React.useEffect(() => {
-		const newSocket: Socket = io('http://localhost:3001');
+		const newSocket: Socket = io(`${publicRuntimeConfig.SOCKET_HOST}:${publicRuntimeConfig.SOCKET_PORT}`);
 		socket.current = newSocket;
 		console.log('[x] Socket connected successfully!');
 
@@ -86,7 +89,6 @@ const Design: React.FC<DesignLayoutProps> = () => {
 		socket.current.emit('join-design', { designId: design.id, user: currentUser });
 	}, [design]);
 
-
 	// const downloadImage = () => {
 	// 	const data = canvas.current?.toDataURL({
 	// 		multiplier: 3,
@@ -106,66 +108,57 @@ const Design: React.FC<DesignLayoutProps> = () => {
 
 	return (
 		<ProtectedPage>
-			<FabricCanvasContext.Provider
-				value={React.createRef<fabric.Canvas>()}
-			>
-					<SocketContext.Provider value={socket?.current}>
-						<Layout style={{ height: '100vh', width: '100vw' }}>
-							<Header />
+			<FabricCanvasContext.Provider value={React.createRef<fabric.Canvas>()}>
+				<SocketContext.Provider value={socket?.current}>
+					<Layout style={{ height: '100vh', width: '100vw' }}>
+						<Header />
 
-							<Layout>
-								<Sider
-									width='fit-content'
-									style={{ background: colorBgContainer }}
-								>
-									<Panel />
-								</Sider>
+						<Layout>
+							<Sider width='fit-content' style={{ background: colorBgContainer }}>
+								<Panel />
+							</Sider>
 
-								<Flex
-									backgroundColor='#f5f5f5'
-									sx={{
-										flexDirection: 'column',
+							<Flex
+								backgroundColor='#f5f5f5'
+								sx={{
+									flexDirection: 'column',
+									flex: 1,
+									overflow: 'auto',
+								}}
+							>
+								<Toolbox />
+
+								<Content
+									onMouseEnter={(e) => {
+										const target = e.target as HTMLElement;
+										target.style.outline = '2px solid green';
+									}}
+									onMouseLeave={(e) => {
+										const target = e.target as HTMLElement;
+										target.style.outline = 'none';
+									}}
+									style={{
+										padding: 0,
+										margin: '0 auto',
+										marginTop: 20,
+										marginBottom: 20,
+										background: '#f5f5f5',
 										flex: 1,
-										overflow: 'auto',
+										position: 'relative',
 									}}
 								>
-									<Toolbox />
+									<Canvas />
 
-									<Content
-										onMouseEnter={(e) => {
-											const target =
-												e.target as HTMLElement;
-											target.style.outline =
-												'2px solid green';
-										}}
-										onMouseLeave={(e) => {
-											const target =
-												e.target as HTMLElement;
-											target.style.outline = 'none';
-										}}
-										style={{
-											padding: 0,
-											margin: '0 auto',
-											marginTop: 20,
-											marginBottom: 20,
-											background: '#f5f5f5',
-											flex: 1,
-											position: 'relative',
-										}}
-									>
-										<Canvas />
+									{/* <CursorOverlay /> */}
+								</Content>
 
-										{/* <CursorOverlay /> */}
-									</Content>
-
-									<Footer style={{ background: '#fff' }}>
-										<Toolbar />
-									</Footer>
-								</Flex>
-							</Layout>
+								<Footer style={{ background: '#fff' }}>
+									<Toolbar />
+								</Footer>
+							</Flex>
 						</Layout>
-					</SocketContext.Provider>
-				
+					</Layout>
+				</SocketContext.Provider>
 			</FabricCanvasContext.Provider>
 		</ProtectedPage>
 	);
@@ -174,7 +167,7 @@ const Design: React.FC<DesignLayoutProps> = () => {
 // get product design data
 async function getDesign(designId: string) {
 	try {
-		const url = `http://127.0.0.1:4354/api/v1/designs/${designId}`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/designs/${designId}`;
 		const res = await axios.get(url);
 
 		if (res.data.status === 'success') {

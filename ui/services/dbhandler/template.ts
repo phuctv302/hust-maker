@@ -2,6 +2,9 @@ import axios from 'axios';
 import { getAuthTokenFromCookie } from 'utils/cookie';
 import { fetchAuthData } from './fetchData';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 export async function updateTemplate(
 	id: string,
 	data: any,
@@ -11,7 +14,7 @@ export async function updateTemplate(
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/templates/${id}`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/${id}`;
 		const res = await axios.patch(url, data, {
 			headers: {
 				Authorization: `Bearer ${token}`,
@@ -33,7 +36,7 @@ export async function updateTemplate(
 }
 
 export async function getTemplate(id: string, onSuccess?: (data: any) => void, onError?: (error: any) => void) {
-	const url = `http://localhost:4354/api/v1/templates/${id}`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/${id}`;
 	return fetchAuthData(url, 'get', null, onSuccess, onError);
 }
 
@@ -42,12 +45,12 @@ export async function getTemplates(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<Array<any>> {
-	const url = `http://localhost:4354/api/v1/templates`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates`;
 	return fetchAuthData(url, 'get', query, onSuccess, onError);
 }
 
 export async function cloneTemplate(id: string, onSuccess?: (data: any) => void, onError?: (error: any) => void) {
-	const url = `http://localhost:4354/api/v1/templates/${id}/clone`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/${id}/clone`;
 	return fetchAuthData(url, 'post', null, onSuccess, onError);
 }
 
@@ -56,7 +59,7 @@ export async function searchMyTemplates(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ) {
-	const url = `http://localhost:4354/api/v1/templates/mines/search`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/mines/search`;
 	return fetchAuthData(url, 'get', { q: query }, onSuccess, onError);
 }
 
@@ -65,7 +68,7 @@ export async function deleteTemplate(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ) {
-	const url = `http://localhost:4354/api/v1/templates/mines/search`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/mines/search`;
 	return fetchAuthData(url, 'delete', null, onSuccess, onError);
 }
 
@@ -74,6 +77,6 @@ export async function createTemplate(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ) {
-	const url = `http://localhost:4354/api/v1/templates`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates`;
 	return fetchAuthData(url, 'post', data, onSuccess, onError);
 }

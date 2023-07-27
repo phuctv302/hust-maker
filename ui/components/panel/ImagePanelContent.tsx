@@ -1,5 +1,6 @@
 import React, { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import { fabric } from 'fabric';
+import { toast } from 'react-toastify';
 
 import { Button, IconButton } from '@mui/material';
 import { Box, Flex, Grid } from 'theme-ui';
@@ -9,7 +10,9 @@ import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import Upload from '@components/Upload/Upload';
 import { deleteImageAsset, getMyImageAssets } from 'services/dbhandler';
-import { toast } from 'react-toastify';
+
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 interface ImagePanelContentProps {
 	setIsSidebarOpen: (value: boolean) => void;
@@ -126,7 +129,7 @@ function ImageItem({ image, isLast, onClick, onRemove, newLimit, ...other }) {
 		observer.observe(imageRef.current);
 	}, [isLast]);
 
-	const imageUrl = `http://127.0.0.1:4354/images/image.assets/${image.image}`;
+	const imageUrl = `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/image.assets/${image.image}`;
 	return (
 		<Flex
 			ref={imageRef}

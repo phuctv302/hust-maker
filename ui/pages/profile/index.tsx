@@ -15,6 +15,9 @@ import { updateMe, updateMyPassword } from 'services/dbhandler';
 import { useRouter } from 'next/navigation';
 import { setAuthTokenCookie } from '@utils/cookie';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Title, Text, Paragraph } = Typography;
 const { Item } = Form;
 dayjs.locale('vi');
@@ -88,7 +91,7 @@ const Profile: React.FC<ProfileProps> = ({}) => {
 							<img
 								height={250}
 								style={{ width: '100%', objectFit: 'contain' }}
-								src={`http://localhost:4354/images/users/${currentUser?.image}`}
+								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`}
 								alt='avatar'
 							/>
 							<input

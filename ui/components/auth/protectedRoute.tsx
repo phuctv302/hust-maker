@@ -7,6 +7,9 @@ import axios from 'axios';
 import { useAppDispatch } from '@store/hooks';
 import { setCurrentUser } from '@components/slice/AppSlice';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const ProtectedRoute = (WrappedComponent: React.FC) => {
 	const WithProtectedRoute = (props: any) => {
 		const token = getAuthTokenFromCookie();
@@ -63,7 +66,7 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 
 async function fetchUserData(token: string) {
 	try {
-		const url = 'http://localhost:4354/api/v1/users/token';
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/users/token`;
 		const res = await axios.post(url, {
 			token,
 		});

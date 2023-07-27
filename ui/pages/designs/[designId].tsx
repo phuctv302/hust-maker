@@ -19,6 +19,9 @@ import ProtectedDesignPage from '@components/auth/ProtectedDesignPage';
 import ProtectedDesignRoute from '@components/auth/ProtectedDesignRoute';
 import MenuContext from '@components/menu/MenuContext';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Content, Sider, Footer } = Layout;
 
 const SocketContext = React.createContext(null);
@@ -37,9 +40,9 @@ const Design: React.FC = () => {
 	// Socket
 	// connect socket
 	React.useEffect(() => {
-		const newSocket: Socket = io('http://localhost:3001');
+		const newSocket: Socket = io(`${publicRuntimeConfig.SOCKET_HOST}:${publicRuntimeConfig.SOCKET_PORT}`);
 		socket.current = newSocket;
-		console.log('[x] Socket connected successfully!');
+		console.log('[x] Socket connected successfully!');s
 
 		return () => {
 			newSocket.disconnect();
@@ -116,8 +119,7 @@ const Design: React.FC = () => {
 										</Content>
 									</MenuContext>
 
-									<Footer style={{ background: '#fff', position: 'relative' }}>
-									</Footer>
+									<Footer style={{ background: '#fff', position: 'relative' }}></Footer>
 								</Flex>
 							</Layout>
 						</Layout>

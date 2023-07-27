@@ -42,7 +42,7 @@ exports.createPermission = catchAsync(async (req, res, next) => {
 	newPermission.user = user;
 
 	// send email
-	const confirmURL = `http://localhost:3000/invitation/template/${token}`;
+	const confirmURL = `http://${process.env.HOST}:${process.env.PORT}/invitation/template/${token}`;
 	new Email(user, confirmURL).sendTemplateInvitation(req.user);
 
 	newPermission.token = null;
@@ -53,7 +53,6 @@ exports.createPermission = catchAsync(async (req, res, next) => {
 		data: newPermission,
 	});
 });
-
 
 exports.getAllPermissions = catchAsync(async (req, res, next) => {
 	const { templateId } = req.params;
@@ -89,7 +88,7 @@ exports.getPermissionByToken = catchAsync(async (req, res, next) => {
 	const { token } = req.params;
 
 	const hashToken = crypto.createHash('sha256').update(token).digest('hex');
-	
+
 	const permission = await TemplatePermission.findOne({ token: hashToken });
 	if (!permission) {
 		return next(new AppError('Invalid token', 400));

@@ -25,6 +25,9 @@ import AppEmpty from '@components/empty/AppEmpty';
 import { cloneTemplate, createDesignFromTemplate, fetchAuthData, getProducts } from 'services/dbhandler';
 import { getAllProducts, createTemplate } from 'services/dbhandler';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Title, Text, Paragraph } = Typography;
 
 const Templates: React.FC = () => {
@@ -44,7 +47,7 @@ const Templates: React.FC = () => {
 			curPage = page;
 		}
 
-		let url = `http://localhost:4354/api/v1/templates`;
+		let url = `${publicRuntimeConfig.API_URL}/api/v1/templates`;
 		const params = { sort: '-numUsed' };
 		if (filters.template_type === 'mines') {
 			url += '/mines';
@@ -137,7 +140,7 @@ const Templates: React.FC = () => {
 						<InfiniteCard
 							key={index}
 							title={el.name}
-							imageUrl={`http://localhost:4354/images/templates/${el.thumbnail}`}
+							imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/templates/${el.thumbnail}`}
 							isLast={index === templates.length - 1}
 							newLimit={() => setPage(page + 1)}
 							onClick={() => handleClickTemplate(el)}
@@ -219,7 +222,7 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 			>
 				<img
 					style={{ width: '100%' }}
-					src={`http://localhost:4354/images/templates/${template.thumbnail}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/templates/${template.thumbnail}`}
 					loading='lazy'
 					alt={template.name}
 				/>
@@ -232,7 +235,7 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 
 				<Flex className='template-creator' sx={{ alignItems: 'center', columnGap: 15 }}>
 					<Box className='avatar' sx={{ display: 'flex', alignItems: 'center' }}>
-						<Avatar size={30} src={`http://localhost:4354/images/users/${template.user.image}`} />
+						<Avatar size={30} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${template.user.image}`} />
 					</Box>
 					<Box className='name'>
 						<Text style={{ fontWeight: 300 }}>by </Text>
@@ -329,7 +332,7 @@ export function ProductsModalContent({ template }) {
 									width={50}
 									height='100%'
 									style={{ objectFit: 'contain' }}
-									src={`http://localhost:4354/images/products/${el.image}`}
+									src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${el.image}`}
 									alt={el.name}
 								/>
 							</Box>

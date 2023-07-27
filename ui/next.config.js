@@ -1,0 +1,24 @@
+module.exports = {
+	serverRuntimeConfig: {
+		DATABASE_URL: process.env.DATABASE_URL,
+		EMAIL_SERVER_HOST: process.env.EMAIL_SERVER_HOST,
+		EMAIL_SERVER_PORT: process.env.EMAIL_SERVER_PORT,
+		EMAIL_SERVER_USER: process.env.EMAIL_SERVER_USER,
+		EMAIL_SERVER_PASSWORD: process.env.EMAIL_SERVER_PASSWORD,
+
+		GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+		GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+		GITHUB_ID: process.env.GITHUB_ID,
+		GITHUB_SECRET: process.env.GITHUB_SECRET,
+		NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
+		NEXTAUTH_URL: process.env.NEXTAUTH_URL,
+	},
+	publicRuntimeConfig: {
+		STATIC_CLOUD_PATH: process.env.STATIC_CLOUD_PATH,
+		IMAGE_CLOUD_PATH: process.env.IMAGE_CLOUD_PATH,
+		API_URL: process.env.API_URL,
+		STATIC_CLOUD_PATH: process.env.STATIC_CLOUD_PATH,
+		SOCKET_HOST: process.env.SOCKET_HOST,
+		SOCKET_PORT: process.env.SOCKET_PORT,
+	}
+}

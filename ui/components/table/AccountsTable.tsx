@@ -16,6 +16,9 @@ import EditUserForm from '@components/form/EditUserForm';
 
 import { getUsers } from 'services/dbhandler';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 dayjs.locale('vi');
 
 interface DataType {
@@ -54,7 +57,7 @@ const AccountsTable: React.FC<AccountsTableProps> = ({}) => {
 			render: (value) => (
 				<img
 					style={{ objectFit: 'contain', width: '100%' }}
-					src={`http://localhost:4354/images/users/${value}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${value}`}
 					alt='avatar'
 				/>
 			),
@@ -121,7 +124,7 @@ const AccountsTable: React.FC<AccountsTableProps> = ({}) => {
 							>
 								Edit
 							</CDropdownItem>
-							{process.env.NODE_ENV === 'development' && (
+							{publicRuntimeConfig.NODE_ENV === 'development' && (
 								<CDropdownItem disabled={record.role === 'owner'} style={{ color: 'red' }}>
 									Deactivate
 								</CDropdownItem>

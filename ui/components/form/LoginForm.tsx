@@ -1,20 +1,15 @@
 import React, { useState } from 'react';
-import { useCookies } from 'react-cookie';
-import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 
 import { LockOutlined, UserOutlined, CheckCircleOutlined } from '@ant-design/icons';
-import { Button, Form, Input, Typography } from 'antd';
-import { Flex, Box } from 'theme-ui';
+import { Button, Form, Input } from 'antd';
 
-import { setAuthTokenCookie } from '@utils/cookie';
-
-import styles from './LoginForm.module.css';
 import { setCurrentUser } from '../slice/AppSlice';
 import { useAppDispatch } from '@store/hooks';
 import Link from 'next/link';
 import { login } from 'services/dbhandler';
+
 
 const { Item } = Form;
 interface Values {

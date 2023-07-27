@@ -2,6 +2,9 @@ import axios from 'axios';
 import { getAuthTokenFromCookie } from 'utils/cookie';
 import { fetchAuthData } from './fetchData';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 export async function createTemplatePermission(
 	data: any,
 	onSuccess?: (data: any) => void,
@@ -10,7 +13,7 @@ export async function createTemplatePermission(
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/templatepermissions`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/templatepermissions`;
 		const res = await axios.post(url, data, {
 			headers: {
 				Authorization: `Bearer ${token}`,
@@ -42,7 +45,7 @@ export async function updateTemplatePermission(
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/templatepermissions/${id}`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/templatepermissions/${id}`;
 		const res = await axios.patch(url, data, {
 			headers: {
 				Authorization: `Bearer ${token}`,
@@ -69,7 +72,7 @@ export async function getPermissionsInTemplate(
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/templates/${id}/permissions`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/${id}/permissions`;
 		const res = await axios.get(url, {
 			headers: {
 				Authorization: `Bearer ${token}`,
@@ -100,7 +103,7 @@ export async function getTemplatePermissionByToken(
 	try {
 		const authToken = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/templatepermissions/token/${token}`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/templatepermissions/token/${token}`;
 		const res = await axios.get(url, {
 			headers: {
 				Authorization: `Bearer ${authToken}`,
@@ -128,7 +131,7 @@ export async function updateTemplatePermissionByToken(
 	try {
 		const authToken = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/templatepermissions/token/${token}`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/templatepermissions/token/${token}`;
 		const res = await axios.patch(url, data, {
 			headers: {
 				Authorization: `Bearer ${authToken}`,
@@ -153,6 +156,6 @@ export async function getTemplatePermission(
 	onSuccess?: (data: any) => void,
 	onError?: (err: any) => void
 ) {
-	const url = `http://localhost:4354/api/v1/templatepermissions/one/${templateId}/${userId}`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templatepermissions/one/${templateId}/${userId}`;
 	return fetchAuthData(url, 'get', null, onSuccess, onError);
 }

@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 
-import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle, CModalHeader, CModalTitle } from '@coreui/react';
+import { CModalHeader, CModalTitle } from '@coreui/react';
 import { CModal, CModalBody } from '@coreui/react';
 import { Flex, Box } from 'theme-ui';
-import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { IconButton } from '@mui/material';
 
@@ -14,6 +13,9 @@ import AppEmpty from '../empty/AppEmpty';
 import { Avatar, Typography } from 'antd';
 import { createDesignFromProduct, getAllDesigns, getProducts, getTemplates } from 'services/dbhandler';
 import { ProductsModalContent, TemplateModalContent } from '@pages/templates';
+
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 const { Text, Paragraph } = Typography;
 
@@ -81,7 +83,7 @@ const PageSection: React.FC<PageSectionProps> = ({ title, action, imageField, ty
 						description = (
 							<Flex sx={{ alignItems: 'center' }}>
 								<Box>
-									<Avatar size={32} src={`http://localhost:4354/images/users/${el.user.image}`} />
+									<Avatar size={32} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${el.user.image}`} />
 								</Box>
 
 								<Box>
@@ -99,7 +101,7 @@ const PageSection: React.FC<PageSectionProps> = ({ title, action, imageField, ty
 								onClick={async (e) => await handleClick(el)}
 								key={index}
 								title={el.name + index}
-								imageUrl={`http://127.0.0.1:4354/images/${type}/${el[imageField]}`}
+								imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${type}/${el[imageField]}`}
 								width={200}
 								height={150}
 								description={description}

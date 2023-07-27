@@ -7,6 +7,9 @@ import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrow
 import { getTemplates } from 'services/dbhandler';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 interface TemplatePanelContentProps {
 	setIsSidebarOpen: (value: boolean) => void;
 }
@@ -112,7 +115,7 @@ function TemplateItem({ template, onClick, isLast, newLimit, ...other }) {
 		observer.observe(templateRef.current);
 	}, [isLast]);
 
-	const thumbnailUrl = `http://127.0.0.1:4354/images/templates/${template.thumbnail}`;
+	const thumbnailUrl = `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/templates/${template.thumbnail}`;
 	return (
 		<Flex
 			ref={templateRef}

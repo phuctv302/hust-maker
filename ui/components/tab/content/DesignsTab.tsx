@@ -18,6 +18,9 @@ import EditDesignForm from '@components/form/EditDesignForm';
 import { deleteDesign } from 'services/dbhandler';
 import { useRouter } from 'next/navigation';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [designs, setDesigns] = useState([]);
 	const [total, setTotal] = useState(0);
@@ -115,20 +118,20 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 						return (
 							<Box key={index}>
 								<CustomCard
-									href={`http://localhost:3000/designs/${el.id}`}
+									href={`/designs/${el.id}`}
 									title={el.name}
 									description={el.description || '...'}
 									imageUrl={
 										el.thumbnail
-											? `http://127.0.0.1:4354/images/designs/${el.thumbnail}`
-											: `http://127.0.0.1:4354/images/products/${el.product.image}`
+											? `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/designs/${el.thumbnail}`
+											: `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${el.product.image}`
 									}
 									actions={[
 										<Dropdown placement='bottom' menu={{ items }}>
 											<SettingOutlined key='setting' />
 										</Dropdown>,
 									]}
-									avatar={<Avatar src={`http://localhost:4354/images/users/${el.user?.image}`} />}
+									avatar={<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${el.user?.image}`} />}
 								/>
 							</Box>
 						);
@@ -168,8 +171,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 async function getData(filters: any, options: { page: number }) {
 	try {
 		const token = getAuthTokenFromCookie();
-
-		const baseURL = 'http://127.0.0.1:4354/api/v1';
+		const baseURL = `${publicRuntimeConfig.API_URL}/api/v1`;
 		let apiPath = '/designs/mines';
 		let params: any = { page: options.page, limit: 9 };
 

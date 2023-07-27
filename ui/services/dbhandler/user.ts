@@ -2,6 +2,9 @@ import axios from 'axios';
 import { fetchAuthData } from './fetchData';
 import { getAuthTokenFromCookie, removeAuthTokenCookie, setAuthTokenCookie } from 'utils/cookie';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+
 export async function getUsers(
 	page?: number,
 	limit?: number,
@@ -11,7 +14,7 @@ export async function getUsers(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ): Promise<Array<any>> {
-	const url = `http://localhost:4354/api/v1/users`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/users`;
 	if (!filters) filters = {};
 
 	try {
@@ -50,82 +53,65 @@ export async function updateUser(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ) {
-	const url = `http://localhost:4354/api/v1/users/${id}`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/users/${id}`;
 	return fetchAuthData(url, 'patch', data, onSuccess, onError);
 }
 
-export async function updateMe(
-	data: any,
-	onSuccess?: (data: any) => void,
-	onError?: (error: any) => void
-) {
-	const url = `http://localhost:4354/api/v1/users/me`;
+export async function updateMe(data: any, onSuccess?: (data: any) => void, onError?: (error: any) => void) {
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/users/me`;
 	return fetchAuthData(url, 'patch', data, onSuccess, onError);
 }
 
-
-export async function updateMyPassword(
-	data: any,
-	onSuccess?: (data: any) => void,
-	onError?: (error: any) => void
-) {
-	const url = `http://localhost:4354/api/v1/users/my-password`;
+export async function updateMyPassword(data: any, onSuccess?: (data: any) => void, onError?: (error: any) => void) {
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/users/my-password`;
 	return fetchAuthData(url, 'patch', data, onSuccess, onError);
 }
 
-export async function logout(
-	onSuccess?: () => void,
-	onError?: (error: any) => void
-) {
-	const url = `http://localhost:4354/api/v1/users/logout`;
+export async function logout(onSuccess?: () => void, onError?: (error: any) => void) {
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/users/logout`;
 	try {
 		const res = await axios.get(url);
 
-		if (res.data.status === 'success'){
+		if (res.data.status === 'success') {
 			removeAuthTokenCookie();
 			onSuccess && onSuccess();
 		}
-	} catch (err){
+	} catch (err) {
 		console.error(err);
 		onError && onError(err);
 	}
 }
 
 export async function login(
-	data: {email: string, password: string},
+	data: { email: string; password: string },
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ) {
-	const url = `http://localhost:4354/api/v1/users/login`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/users/login`;
 	try {
 		const res = await axios.post(url, data);
 
-		if (res.data.status === 'success'){
+		if (res.data.status === 'success') {
 			setAuthTokenCookie(res.data.token);
 			onSuccess && onSuccess(res.data);
 		}
-	} catch (err){
+	} catch (err) {
 		console.error(err);
 		onError && onError(err);
 	}
 }
 
-export async function signup(
-	data: any,
-	onSuccess?: (data: any) => void,
-	onError?: (error: any) => void
-) {
-	const url = `http://localhost:4354/api/v1/users/signup`;
+export async function signup(data: any, onSuccess?: (data: any) => void, onError?: (error: any) => void) {
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/users/signup`;
 	try {
 		const res = await axios.post(url, data);
 
-		if (res.data.status === 'success'){
+		if (res.data.status === 'success') {
 			setAuthTokenCookie(res.data.token);
 			onSuccess && onSuccess(res.data);
 		}
-	} catch (err){
+	} catch (err) {
 		console.error(err);
 		onError && onError(err);
 	}
 }
-

@@ -36,8 +36,9 @@ import { createDesignFromProduct, logout } from 'services/dbhandler';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/navigation';
 import DesignMenu from '@components/menu/DesignMenu';
-import { CDropdown, CDropdownToggle } from '@coreui/react';
-import Link from 'next/link';
+
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
@@ -247,7 +248,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 								toggle={
 									<Avatar
 										size={50}
-										src={`http://localhost:4354/images/users/${currentUser?.image}`}
+										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`}
 										style={{ transition: 'all 0.3s ease', cursor: 'pointer' }}
 									/>
 								}
@@ -299,7 +300,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 						>
 							<Avatar
 								size={collapsed ? 40 : 50}
-								src={`http://localhost:4354/images/users/${currentUser?.image}`}
+								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`}
 								style={{ transition: 'all 0.3s ease' }}
 							/>
 						</Box>

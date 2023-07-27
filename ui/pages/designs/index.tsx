@@ -35,6 +35,9 @@ import { Flex, Box, Grid } from 'theme-ui';
 import GeneralLayout from '../../layouts/general/GeneralLayout';
 import ProtectedRoute from '../../components/auth/ProtectedRoute';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Header, Content, Sider } = Layout;
 const { Text, Title } = Typography;
 const { Meta } = Card;
@@ -95,7 +98,7 @@ export function TestCard({ design }) {
 								maxHeight: '100%',
 							}}
 							alt='example'
-							src={`http://127.0.0.1:4354/images/designs/${design.thumbnail}`}
+							src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/designs/${design.thumbnail}`}
 						/>
 					</Flex>
 				</Link>
@@ -108,7 +111,7 @@ export function TestCard({ design }) {
 		>
 			<Meta
 				avatar={
-					<Avatar src={`http://localhost:4354/images/users/${currentUser?.image}`} />
+					<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`} />
 				}
 				title={
 					<Text ellipsis editable>
@@ -339,7 +342,7 @@ const Designs: React.FC = () => {
 
 async function getAllDesigns() {
 	try {
-		const url = 'http://127.0.0.1:4354/api/v1/designs';
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/designs`;
 		const res = await axios.get(url);
 
 		if (res.data.status === 'success') {

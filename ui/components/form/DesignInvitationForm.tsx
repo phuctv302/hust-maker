@@ -10,6 +10,9 @@ import { Select } from 'antd';
 import { useAppSelector } from '@store/hooks';
 import { getAuthTokenFromCookie } from 'utils/cookie';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Text } = Typography;
 
 export default function InvitationForm() {
@@ -283,7 +286,7 @@ async function updatePermission(id: string, type: string) {
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/designpermissions/${id}`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/designpermissions/${id}`;
 		const res = await axios.patch(
 			url,
 			{ type },
@@ -309,7 +312,7 @@ async function getPermissionsInDesign(designId: string) {
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/designs/${designId}/permissions`;
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/designs/${designId}/permissions`;
 		const res = await axios.get(url, {
 			headers: {
 				Authorization: `Bearer ${token}`,
@@ -331,7 +334,7 @@ async function sendInvitation(email: string, access: string, designId: string) {
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = 'http://localhost:4354/api/v1/designpermissions';
+		const url = `${publicRuntimeConfig.API_URL}/api/v1/designpermissions`;
 		const res = await axios.post(
 			url,
 			{ email, access, designId },

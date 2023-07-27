@@ -8,13 +8,15 @@ import TextField from '@mui/material/TextField';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import { toast } from 'react-toastify';
 
 import Uploader from '../Upload/Uploader';
 
 import { getAuthTokenFromCookie } from '@utils/cookie';
+
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 export default function UploadProductDialog() {
 	const router = useRouter();
@@ -43,7 +45,7 @@ export default function UploadProductDialog() {
 		const token = getAuthTokenFromCookie();
 
 		try {
-			const url = 'http://127.0.0.1:4354/api/v1/products';
+			const url = `${publicRuntimeConfig.API_URL}/api/v1/products`;
 			const res = await axios.post(url, formData, {
 				headers: {
 					Authorization: `Bearer ${token}`

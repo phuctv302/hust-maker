@@ -13,6 +13,9 @@ import { SocketContext } from '../../../pages/designs/[designId]';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 import { initCustomMethods } from '@utils/canvas/canvas';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 interface dataProps {
 	id: string;
 	data: fabric.Object;
@@ -836,11 +839,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		if (!canvas.current || !fabric) {
 			return;
 		}
-		const _test_img =
-			'https://thegraphicsfairy.com/wp-content/uploads/2019/02/Anatomical-Heart-Illustration-Black-GraphicsFairy.jpg';
 
 		fabric.Image.fromURL(
-			`http://127.0.0.1:4354/images/products/${design.product.image}`,
+			`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${design.product.image}`,
 			(image: fabric.Image) => {
 				let scaleX = canvas.current.getWidth() / image.width;
 				let scaleY = canvas.current.getHeight() / image.height;

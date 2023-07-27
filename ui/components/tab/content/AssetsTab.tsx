@@ -18,6 +18,9 @@ import { getAuthTokenFromCookie } from '@utils/cookie';
 import { useAppSelector } from '@store/hooks';
 import EditImageAsset from '@components/form/EditImageAssetForm';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 dayjs.extend(relativeTime);
 
 const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
@@ -111,7 +114,7 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 								<CustomCard
 									title={el.name || el.image}
 									description={`Image - Uploaded ${dayjs().to(dayjs(el.createdAt))}`}
-									imageUrl={`http://127.0.0.1:4354/images/image.assets/${el.image}`}
+									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/image.assets/${el.image}`}
 									actions={[
 										<Dropdown placement='bottom' menu={{ items }}>
 											<SettingOutlined key='setting' />
@@ -156,7 +159,7 @@ async function getData(filters: any, options: any) {
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const baseURL = 'http://127.0.0.1:4354/api/v1';
+		const baseURL = `${publicRuntimeConfig.API_URL}/api/v1`;
 		let apiPath = '/imageassets';
 
 		if (filters.project_template_type === 'mines'){

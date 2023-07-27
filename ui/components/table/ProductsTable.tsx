@@ -21,6 +21,9 @@ import EditProductForm from '@components/form/EditProductForm';
 import { deleteProduct, getProducts } from 'services/dbhandler';
 import { useAppSelector } from '@store/hooks';
 
+import getConfig from 'next/config';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+
 const { Text, Title } = Typography;
 dayjs.locale('vi');
 
@@ -77,7 +80,7 @@ const ProductsTable: React.FC<ProductsTableProps> = ({}) => {
 			render: (value) => (
 				<img
 					style={{ objectFit: 'contain', width: '100%' }}
-					src={`http://localhost:4354/images/products/${value}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${value}`}
 					alt='product'
 				/>
 			),
@@ -101,7 +104,7 @@ const ProductsTable: React.FC<ProductsTableProps> = ({}) => {
 			render: (value) => (
 				<Flex sx={{ alignItem: 'center', columnGap: 10 }}>
 					<Box>
-						<Avatar src={`http://localhost:4354/images/users/${value.image}`} />
+						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${value.image}`} />
 					</Box>
 					<Box>
 						<Text ellipsis={{ tooltip: value.name }} style={{ verticalAlign: 'middle' }}>
@@ -261,7 +264,7 @@ function PreviewModalContent({ product }) {
 			>
 				<img
 					style={{ width: '100%' }}
-					src={`http://localhost:4354/images/products/${product.image}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${product.image}`}
 					loading='lazy'
 					alt={product.name}
 				/>
@@ -274,7 +277,7 @@ function PreviewModalContent({ product }) {
 
 				<Flex className='product-creator' sx={{ alignItems: 'center', columnGap: 15 }}>
 					<Box className='avatar' sx={{ display: 'flex', alignItems: 'center' }}>
-						<Avatar size={30} src={`http://localhost:4354/images/users/${product.user.image}`} />
+						<Avatar size={30} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${product.user.image}`} />
 					</Box>
 					<Box className='name'>
 						<Text style={{ fontWeight: 300 }}>by </Text>
