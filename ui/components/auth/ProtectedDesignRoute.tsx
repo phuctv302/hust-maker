@@ -5,7 +5,8 @@ import { useRouter } from 'next/router';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { setDesign } from '../slice/AppSlice';
+import { setDesign, setDesignPermission } from '../slice/AppSlice';
+import { getDesign, getDesignPermission } from 'services/dbhandler';
 
 const ProtectedDesignRoute = (WrappedComponent: React.FC) => {
 	const WithProtectedRoute = (props: any) => {
@@ -16,13 +17,16 @@ const ProtectedDesignRoute = (WrappedComponent: React.FC) => {
 
 		const fetchData = async () => {
 			try {
-				const design = await fetchDesignData(router.query.designId as string);
+				const design = await getDesign(router.query.designId as string);
 				dispatch(setDesign(design));
+
+				const designPermission = await getDesignPermission(design.id, currentUser.id);
+				dispatch(setDesignPermission(designPermission))
 
 				return <WrappedComponent {...props} />;
 			} catch (err) {
 				console.error('Error fetch design: ', err);
-				router.push('/error?message=authorization' )
+				router.replace('/error?message=authorization' )
 			}
 		};
 
@@ -41,21 +45,5 @@ const ProtectedDesignRoute = (WrappedComponent: React.FC) => {
 	return WithProtectedRoute;
 };
 
-
-async function fetchDesignData(designId: string) {
-	const token = getAuthTokenFromCookie();
-	const url = `http://localhost:4354/api/v1/designs/${designId}`;
-	const res = await axios.get(url, {
-		headers: {
-			Authorization: `Bearer ${token}`,
-		},
-	});
-
-	if (res.data.status === 'success') {
-		return res.data.data;
-	}
-
-	return null;
-}
 
 export default ProtectedDesignRoute;

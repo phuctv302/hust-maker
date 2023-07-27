@@ -1,23 +1,35 @@
-import { fabric } from "fabric";
+import { fabric } from 'fabric';
 
-class CanvasUtil {
-	public canvas: fabric.Canvas;
-	
-	constructor(canvas: fabric.Canvas) {
-		this.canvas = canvas;
-	}
+export function initCustomMethods(canvas: fabric.Canvas) {
+	fabric.Canvas.prototype.myFindObjectsByAttr = function (attr: string, value: any) {
+		return canvas.getObjects().filter((el) => el[attr] == value);
+	};
 
-	public setPosition(obj: fabric.Object){
-		obj.setCoords();
-		const zoom = this.canvas.getZoom();
-		const {scaleX, scaleY, width, height} = obj;
-		const {left, top} = obj.getBoundingRect(false);
-		const padLeft = ((width * scaleX * zoom) - width) / 2;
-        const padTop = ((height * scaleY * zoom) - height) / 2;
-        obj.left = left + padLeft;
-        obj.top = top + padTop;
-	}
+	fabric.Canvas.prototype.myExportData = function (type: string) {
+		let zoom = canvas.getZoom();
+		if (zoom > 1) {
+			zoom = 1;
+		}
+		const transform = canvas.viewportTransform.slice();
+		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+
+		const excludes = canvas.myFindObjectsByAttr('superType', 'cursor');
+		excludes.forEach(el => el.visible = false);
+
+		let data;
+		if (type === 'png'){
+			data = canvas.toDataURL();
+		}
+		if (type === 'svg'){
+			data = canvas.toSVG();
+		}
+		if (type === 'json'){
+			data = canvas.toJSON();
+		}
+		canvas.viewportTransform = transform;
+
+		excludes.forEach(el => el.visible = true);
+
+		return data;
+	};
 }
-
-
-export default CanvasUtil;

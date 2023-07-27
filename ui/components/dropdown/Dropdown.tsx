@@ -19,7 +19,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({ toggle, menu, closeOnCl
 		setAnchorEl(null);
 	};
 	return (
-		<>
+		<div>
 			<Flex
 				sx={{
 					alignItems: 'center',
@@ -34,7 +34,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({ toggle, menu, closeOnCl
 			</Flex>
 			{menu && (
 				<Menu
-					sx={{ zIndex: 99999 }}
+					sx={{ zIndex: 9999 }}
 					anchorEl={anchorEl}
 					id='dropdown-menu'
 					open={open}
@@ -50,7 +50,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({ toggle, menu, closeOnCl
 					{menu}
 				</Menu>
 			)}
-		</>
+		</div>
 	);
 };
 

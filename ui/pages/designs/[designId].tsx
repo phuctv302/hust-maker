@@ -109,11 +109,12 @@ const Design: React.FC = () => {
 											background: '#f5f5f5',
 											flex: 1,
 											position: 'relative',
+											overflow: 'hidden',
 										}}
 									>
 										<Canvas />
 
-										{/* <CursorOverlay /> */}
+										<CursorOverlay />
 									</Content>
 
 									<Footer style={{ background: '#fff', position: 'relative' }}>

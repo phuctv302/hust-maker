@@ -10,3 +10,7 @@ main {
 .hidden {
 	display: none;
 }
+
+.ant-select-dropdown {
+	z-index: 10001;
+}

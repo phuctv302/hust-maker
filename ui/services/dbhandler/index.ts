@@ -8,6 +8,7 @@ export {
 	searchMyTemplates,
 	deleteTemplate,
 } from './template';
+
 export {
 	createTemplatePermission,
 	updateTemplatePermission,
@@ -16,6 +17,15 @@ export {
 	updateTemplatePermissionByToken,
 	getTemplatePermission,
 } from './template.permission';
+
+export {
+	createDesignPermission,
+	updateDesignPermission,
+	getPermissionsInDesign,
+	getDesignPermissionByToken,
+	updateDesignPermissionByToken,
+	getDesignPermission,
+} from './design.permission';
 
 export { getProducts, updateProduct, deleteProduct, getAllProducts } from './product';
 
@@ -26,6 +36,7 @@ export {
 	getAllDesigns,
 	updateDesign,
 	deleteDesign,
+	getDesign
 } from './design';
 
 export { getUsers, updateUser, updateMe, updateMyPassword, logout, login, signup } from './user';

@@ -54,33 +54,6 @@ exports.createPermission = catchAsync(async (req, res, next) => {
 	});
 });
 
-exports.updatePermission = catchAsync(async (req, res, next) => {
-	const { id } = req.params;
-
-	const permission = await TemplatePermission.findById(id);
-	if (!permission) {
-		return next(new AppError('No template permission found', 404));
-	}
-
-	const template = await Template.findById(permission.template);
-	if (!template) {
-		return next(new AppError('No template found', 404));
-	}
-
-	if (req.user.id != template.user) {
-		return next(new AppError('Only creator can update permission', 401));
-	}
-
-	if (permission.type !== req.body.type) {
-		permission.type = req.body.type;
-		await permission.save({ validateBeforeSave: true });
-	}
-
-	res.status(200).json({
-		status: 'success',
-		data: permission,
-	});
-});
 
 exports.getAllPermissions = catchAsync(async (req, res, next) => {
 	const { templateId } = req.params;

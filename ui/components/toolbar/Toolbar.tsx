@@ -17,39 +17,19 @@ const Toolbar: React.FC<ToolbarProps> = ({}) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
 	const onResetPosition = () => {
-		let zoom = canvas.current.getZoom();
-		if (zoom > 1) {
-			zoom = 1;
-		}
-		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+		canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
 		canvas.current.renderAll();
 	};
 	const onExport = () => {
-		let zoom = canvas.current.getZoom();
-		if (zoom > 1) {
-			zoom = 1;
-		}
-		const transform = canvas.current.viewportTransform.slice();
-		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-
 		let image = new Image();
 		image.crossOrigin = 'anonymous';
-		image.src = canvas.current.toDataURL();
+		image.src = canvas.current.myExportData('png');
 		let w = window.open('');
 		w.document.write(image.outerHTML);
-
-		canvas.current.viewportTransform = transform;
 	};
 	function exportCanvasAsSVG() {
-		let zoom = canvas.current.getZoom();
-		if (zoom > 1) {
-			zoom = 1;
-		}
-		const transform = canvas.current.viewportTransform.slice();
-		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-
 		// Export the canvas as SVG
-		const svgData = canvas.current.toSVG();
+		const svgData = canvas.current.myExportData('svg');
 
 		// Create a download link for the SVG file
 		const downloadLink = document.createElement('a');
@@ -58,19 +38,11 @@ const Toolbar: React.FC<ToolbarProps> = ({}) => {
 		)}`;
 		downloadLink.download = 'canvas.svg';
 		downloadLink.click();
-
-		canvas.current.viewportTransform = transform;
 	}
-	function exportCanvasAsJSON() {
-		let zoom = canvas.current.getZoom();
-		if (zoom > 1) {
-			zoom = 1;
-		}
-		const transform = canvas.current.viewportTransform.slice();
-		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
+	function exportCanvasAsJSON() {
 		// Export the canvas as JSON
-		const jsonData = JSON.stringify(canvas.current.toJSON(), null, 2);
+		const jsonData = JSON.stringify(canvas.current.myExportData('json'), null, 2);
 
 		// Create a download link for the JSON file
 		const downloadLink = document.createElement('a');
@@ -79,8 +51,6 @@ const Toolbar: React.FC<ToolbarProps> = ({}) => {
 		)}`;
 		downloadLink.download = 'canvas.json';
 		downloadLink.click();
-
-		canvas.current.viewportTransform = transform;
 	}
 
 	// NOTE: this should be put in menu context

@@ -12,6 +12,7 @@ import FabricCanvasContext from '../CanvasContext';
 import { SocketContext } from '../../../pages/designs/[designId]';
 import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
 import { getAuthTokenFromCookie } from '@utils/cookie';
+import { initCustomMethods } from '@utils/canvas/canvas';
 
 interface CustomObject {
 	id: string;
@@ -71,6 +72,10 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 			const objects = canvas.current.getObjects();
 			const receiveObj = data.data;
+
+			if (receiveObj && receiveObj.superType === 'cursor'){
+				return;
+			}
 
 			if (Array.isArray(receiveObj)) {
 				let existed = false;
@@ -153,12 +158,51 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		// listen event
 		socket.on('sendDataServer', onReceiveFromSocketServer);
 		socket.on('updated-layer', onUpdatedLayer);
-		// socket.on("update-cursor-position", (cursorData) => {
-		// 	dispatch(updateCursorPosition(cursorData));
-		//   });
-		//   socket.on("user-disconnected", (disconnectedUserId) => {
-		// 	dispatch(removeCursorPosition(disconnectedUserId));
-		//   });
+		socket.on('update-cursor-position', (cursorData) => {
+			
+			const cursors  = canvas.current.myFindObjectsByAttr('id', cursorData.userId);
+			if (cursors && cursors.length > 0){
+				// update cursor position
+				cursors.forEach((el: fabric.Object) => {
+					el.set({left: cursorData.x, top: cursorData.y});
+					el.setCoords();
+					canvas.current.renderAll();
+				})
+			} else {
+				// add new cursor image 
+				fabric.loadSVGFromURL(
+					'/images/icons/svg/cursor.svg',
+					function (imgs) {
+						imgs.forEach(img => {
+							img.set({
+								id: cursorData.userId,
+								left: cursorData.x,
+								top: cursorData.y,
+								originX: 'center',
+								originY: 'center',
+								superType: 'cursor',
+								selectable: false,
+							});
+							img.scaleToWidth(20);
+							canvas.current.add(img);
+						})
+					},
+				);
+			}
+
+			// dispatch(updateCursorPosition(cursorData));
+		});
+		socket.on('user-disconnected', (leavedUser) => {
+			const cursors  = canvas.current.myFindObjectsByAttr('id', leavedUser.id);
+			if (cursors && cursors.length > 0){
+				// update cursor position
+				cursors.forEach((el: fabric.Object) => {
+					canvas.current.remove(el);
+				});
+				canvas.current.renderAll();
+			} 
+			// dispatch(removeCursorPosition(disconnectedUserId));
+		});
 
 		return () => {
 			socket.off('sendDataServer', onReceiveFromSocketServer);
@@ -179,7 +223,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			console.log('[+] New object added', opt.target);
 
 			const obj = opt.target;
-			console.log(JSON.parse(JSON.stringify(obj)));
+			if (obj && obj.superType === 'cursor'){
+				return;
+			}
 
 			if (!obj.superType && obj.type === 'path') {
 				obj.superType = 'path';
@@ -252,6 +298,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					originY: 'center',
 				});
 				const matrix = el.calcTransformMatrix();
+				console.log('Matrix: ', matrix);
 				const { translateX: left, translateY: top, angle } = fabric.util.qrDecompose(matrix);
 
 				return {
@@ -390,6 +437,10 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			console.log('[x] Object removed: ', opt.target);
 
 			const obj = opt.target;
+			if (obj && obj.superType === 'cursor'){
+				return;
+			}
+
 			if (obj.removed) {
 				return; // obj already removed, no sync again
 			}
@@ -485,7 +536,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			var zoom = canvas.current.getZoom();
 			zoom *= 0.999 ** delta;
 			if (zoom > 5) zoom = 5;
-			if (zoom < 0.5) zoom = 0.5;
+			if (zoom < 1) zoom = 1;
 
 			canvas.current.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
 
@@ -527,7 +578,17 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		// move cursor => sync
 		function onMouseMove(opt: fabric.IEvent<MouseEvent>) {
-			const { clientX, clientY } = opt.e;
+			if (!design || !currentUser) {
+				return;
+			}
+			var zoom = canvas.current.getZoom();
+			var viewportMatrix = canvas.current.viewportTransform;
+			const pointer = canvas.current.getPointer(opt.e);
+
+			const X = pointer.x 
+			const Y = pointer.y
+
+			const { translateX: clientX, translateY: clientY } = fabric.util.qrDecompose([zoom, 0, 0, zoom, X, Y]);
 
 			lastCursorPosition = {
 				id: design.id,
@@ -535,6 +596,8 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				y: clientY,
 				userId: currentUser.id,
 				userName: currentUser.name,
+				avatar: currentUser.avatar,
+				matrix: [1, 0, 0, 1, X, Y]
 			};
 			if (emitCursor) {
 				emitCursorPosition({
@@ -543,6 +606,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					y: clientY,
 					userId: currentUser.id,
 					userName: currentUser.name,
+					avatar: currentUser.image,
 				});
 				emitCursor = false;
 
@@ -617,7 +681,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			});
 		}
 
-		function onUndoRedoObject(opt: any){
+		function onUndoRedoObject(opt: any) {
 			console.log('Sync update undo redo: ', opt);
 
 			const data = opt.target;
@@ -659,7 +723,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		canvas.current.on('history:updated', onModifyObjectHistoryHandler);
 		canvas.current.on('layer:updated', onUpdateLayer);
 		canvas.current.on('object:undoredo', onUndoRedoObject);
-		
+
 		return () => {
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:added', onAddNewObjectHandler);
@@ -677,7 +741,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
 			canvas.current.off('mouse:move', dragHandler.bind(canvas.current));
 			canvas.current.off('mouse:up', releaseHandler.bind(canvas.current));
-			
+
 			canvas.current.off('history:modified', onModifyObjectHistoryHandler);
 			canvas.current.off('layer:updated', onUpdateLayer);
 			canvas.current.off('object:undoredo', onUndoRedoObject);
@@ -747,18 +811,26 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		);
 	};
 
+	useEffect(() => {
+		if (!canvas.current || !designPermission) {
+			return;
+		}
+
+		if (designPermission && designPermission.status === 'accepted' && designPermission.type === 'view') {
+			fabric.Object.prototype.selectable = false;
+		}
+	}, [canvas.current, designPermission]);
+
 	// init editor canvas
 	useEffect(() => {
 		if (!canvas.current || !fabric || !design) {
 			return;
 		}
 
+		initCustomMethods(canvas.current);
+
 		canvas.current.setWidth(canvas.current.wrapperEl.parentNode.offsetWidth);
 		canvas.current.setHeight(canvas.current.wrapperEl.parentNode.offsetHeight);
-
-		if (designPermission && designPermission.status === 'accepted' && designPermission.type === 'view') {
-			fabric.Object.prototype.selectable = false;
-		}
 
 		// canvas.current.setDimensions({width: 1, height: 1}, {cssOnly: true});
 		addBackground();

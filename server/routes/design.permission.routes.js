@@ -6,13 +6,15 @@ const router = express.Router({ mergeParams: true });
 
 router.use(authController.protect);
 
-router.route('/:token').get(permissionController.getPermissionByToken);
+router.get('/one/:designId/:userId', permissionController.getDesignPermission);
+router
+	.route('/token/:token')
+	.get(permissionController.getPermissionByToken)
+	.patch(permissionController.updatePermission);
 
-router.get('/:designId/:userId', permissionController.getDesignPermission);
 
 router.route('/').get(permissionController.getAllPermissions).post(permissionController.createPermission);
 
-router.route('/:token').patch(permissionController.updatePermission);
 router.route('/:id').patch(permissionController.updatePermission);
 
 module.exports = router;

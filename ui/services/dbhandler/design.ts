@@ -55,3 +55,12 @@ export async function deleteDesign(
 	const url = `http://localhost:4354/api/v1/designs/${id}`;
 	return fetchAuthData(url, 'delete', null, onSuccess, onError);
 }
+
+export async function getDesign(
+	id: string,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+): Promise<any> {
+	const url = `http://localhost:4354/api/v1/designs/${id}`;
+	return fetchAuthData(url, 'get', null, onSuccess, onError);
+}

@@ -4,7 +4,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 
-import { LockOutlined, UserOutlined } from '@ant-design/icons';
+import { LockOutlined, UserOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Typography } from 'antd';
 import { Flex, Box } from 'theme-ui';
 
@@ -36,7 +36,7 @@ export default function LoginForm() {
 			(data) => {
 				setSuccess(true);
 				dispatch(setCurrentUser(data.data));
-				
+
 				toast.success('Login successfully');
 				setTimeout(() => {
 					router.push('/');
@@ -82,7 +82,7 @@ export default function LoginForm() {
 			<Item>
 				<Button
 					loading={loading}
-					icon={success ? 'check-circle' : null}
+					icon={success ? <CheckCircleOutlined /> : null}
 					style={{ width: '100%', fontWeight: 500, background: '#7C73C0' }}
 					htmlType='submit'
 					type='primary'

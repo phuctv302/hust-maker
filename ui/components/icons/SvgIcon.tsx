@@ -12,3 +12,7 @@ export const LogoIcon: React.FC<SvgIconProps> = ({ width, height }) => {
 export const HandShakeIcon: React.FC<SvgIconProps> = ({ width, height }) => {
 	return <img src='/images/icons/svg/hand-shake.svg' alt='shake hand' width={width || 32} height={height || 32} />;
 };
+
+export const CursorIcon: React.FC<SvgIconProps> = ({ width, height }) => {
+	return <img src='/images/icons/svg/cursor.svg' alt='shared cursor' width={width || 32} height={height || 32} />;
+};

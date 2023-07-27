@@ -31,6 +31,7 @@ const { Text } = Typography;
 
 interface HeaderProps {}
 
+
 const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 	const template = useAppSelector((state) => state.app.template);

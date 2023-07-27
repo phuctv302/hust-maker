@@ -11,7 +11,12 @@ const Email = require('../services/email');
 exports.getAllPermissions = catchAsync(async (req, res, next) => {
 	const { designId } = req.params;
 
-	const permissions = await Permission.find({ design: designId }).populate('user');
+	const filter = {};
+	if (designId){
+		filter.design = designId;
+	}
+
+	const permissions = await Permission.find(filter).populate('user');
 
 	res.status(200).json({
 		status: 'success',

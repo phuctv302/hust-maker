@@ -10,7 +10,7 @@ const cursorSlice = createSlice({
 	initialState,
 	reducers: {
 		updateCursorPosition: (state, action) => {
-			const { id, x, y, userId, userName } = action.payload;
+			const { id, x, y, userId, userName, avatar } = action.payload;
 
 			const index = state.cursors.findIndex((c) => c.userId === userId);
 
@@ -20,6 +20,7 @@ const cursorSlice = createSlice({
 					userId,
 					x,
 					y,
+					avatar,
 				};
 			} else {
 				state.cursors.push({
@@ -28,12 +29,13 @@ const cursorSlice = createSlice({
 					userId,
 					x,
 					y,
+					avatar,
 				});
 			}
 		},
 		removeCursorPosition: (state, action) => {
 			state.cursors = state.cursors.filter((c) => c.userId !== action.payload);
-		  },
+		},
 	},
 });
 

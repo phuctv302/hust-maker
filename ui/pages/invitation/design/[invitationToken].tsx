@@ -11,6 +11,7 @@ import { useAppSelector } from '@store/hooks';
 import ProtectedPage from '@components/auth/ProtectedPage';
 import ProtectedRoute from '@components/auth/ProtectedRoute';
 import { getAuthTokenFromCookie } from 'utils/cookie';
+import { getDesignPermissionByToken, updateDesignPermissionByToken } from 'services/dbhandler';
 
 const { Paragraph } = Typography;
 
@@ -25,20 +26,20 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 
 	const handleClickAcceptButton = async () => {
-		if (!router.isReady){
+		if (!router.isReady) {
 			toast.error('Something went wrong! Try again in a few seconds');
 			return;
 		}
 
-		const newPermission = await acceptPermission(router.query.invitationToken as string);
+		const newPermission = await updateDesignPermissionByToken(router.query.invitationToken as string, {
+			status: 'accepted',
+		});
 		setPermission(newPermission);
-	}
+	};
 
 	const fetchData = async () => {
 		setIsLoading(true);
-		const permission = await getPermission(
-			router.query.invitationToken as string
-		);
+		const permission = await getDesignPermissionByToken(router.query.invitationToken as string);
 		setPermission(permission);
 		setIsLoading(false);
 	};
@@ -71,9 +72,9 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 				</Box>
 			</Flex>
 		);
-	} 
-	if (permission){
-		if (permission.status === 'pending' && currentUser.id == permission.user){
+	}
+	if (permission) {
+		if (permission.status === 'pending' && currentUser.id == permission.user) {
 			InvitationContent = (
 				<Flex
 					sx={{
@@ -83,9 +84,7 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 					}}
 				>
 					<Box>
-						<Paragraph>
-							Accept invitation to starting collaborating edit
-						</Paragraph>
+						<Paragraph>Accept invitation to starting collaborating edit</Paragraph>
 					</Box>
 					<Box>
 						<Button onClick={handleClickAcceptButton}>Accept</Button>
@@ -94,7 +93,7 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 			);
 		}
 
-		if (permission.status === 'accepted' && currentUser.id == permission.user){
+		if (permission.status === 'accepted' && currentUser.id == permission.user) {
 			InvitationContent = (
 				<Flex
 					sx={{
@@ -115,7 +114,7 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 			);
 		}
 
-		if (currentUser.id != permission.user){
+		if (currentUser.id != permission.user) {
 			InvitationContent = (
 				<Flex
 					sx={{
@@ -125,15 +124,11 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 					}}
 				>
 					<Box>
-						<Paragraph>
-							Wrong account. You are logging in with email{' '}
-							{currentUser?.email}
-						</Paragraph>
+						<Paragraph>Wrong account. You are logging in with email {currentUser?.email}</Paragraph>
 					</Box>
 					<Box>
 						<Paragraph>
-							If you want to accept this invitation. Please{' '}
-							<Link href='/'>log out</Link>
+							If you want to accept this invitation. Please <Link href='/'>log out</Link>
 						</Paragraph>
 					</Box>
 				</Flex>
@@ -155,12 +150,7 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 						}}
 					>
 						<Box>
-							<img
-								width={200}
-								height={200}
-								src='/invitation.svg'
-								alt='invitation'
-							/>
+							<img width={200} height={200} src='/invitation.svg' alt='invitation' />
 						</Box>
 						<Box>{InvitationContent}</Box>
 					</Flex>
@@ -170,50 +160,5 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 	);
 };
 
-async function getPermission(token: string) {
-	try {
-		const accessToken = getAuthTokenFromCookie();
-		const url = `http://localhost:4354/api/v1/permissions/${token}`;
-		const res = await axios.get(url, {
-			headers: {
-				Authorization: `Bearer ${accessToken}`
-			}
-		});
-
-		console.log(res.data);
-
-		if (res.data.status === 'success') {
-			return res.data.data;
-		}
-
-		return null;
-	} catch (err) {
-		console.log(err);
-		return null;
-	}
-}
-
-async function acceptPermission(token: string){
-	try {
-		const authToken = getAuthTokenFromCookie();
-		const url = `http://localhost:4354/api/v1/permissions/${token}`;
-		const res = await axios.patch(url, null, {
-			headers: {
-				Authorization: `Bearer ${authToken}`
-			}
-		});
-
-		console.log(res.data);
-
-		if (res.data.status === 'success') {
-			return res.data.data;
-		}
-
-		return null;
-	} catch (err) {
-		console.log(err);
-		return null;
-	}
-}
 
 export default ProtectedRoute(Invitation);

@@ -4,9 +4,10 @@ import LoginForm from '@components/form/LoginForm';
 
 import { Typography } from 'antd';
 import { useRouter } from 'next/navigation';
-import { getAuthTokenFromCookie } from '@utils/cookie';
 import { Box, Flex } from 'theme-ui';
 import { HandShakeIcon, LogoIcon } from '@components/icons/SvgIcon';
+
+import { getAuthTokenFromCookie } from '@utils/cookie';
 
 const { Text, Paragraph } = Typography;
 

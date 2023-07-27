@@ -172,10 +172,10 @@ async function getData(filters: any, options: any) {
 		const baseURL = 'http://127.0.0.1:4354/api/v1';
 		let apiPath = '/templates';
 
-		if (filters.template_type === 'mines') {
+		if (filters.project_template_type === 'mines') {
 			apiPath = '/templates/mines';
 		}
-		if (filters.template_type === 'shared') {
+		if (filters.project_template_type === 'shared') {
 			apiPath = '/templates/shared';
 		}
 

@@ -6,7 +6,7 @@ const router = express.Router({ mergeParams: true });
 
 router.use(authController.protect);
 
-router.get('/one/:templateId/:userId', permissionController.getTemplatePermission)
+router.get('/one/:templateId/:userId', permissionController.getTemplatePermission);
 
 router
 	.route('/token/:token')

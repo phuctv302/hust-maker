@@ -13,7 +13,6 @@ import { Box, Flex } from 'theme-ui';
 import { Avatar, AvatarGroup, Button, TextField } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBackIosNew';
 import { Typography } from 'antd';
-import { EyeOutlined, EditOutlined } from '@ant-design/icons';
 import { Select } from 'antd';
 
 import { SocketContext } from '@pages/designs/[designId]';
@@ -74,7 +73,9 @@ function PermissionItem({ id, name, email, status, type, onChange, image, disabl
 								</Text>
 							</Box>
 							<Box sx={{ width: '-webkit-fill-available' }}>
-								<Text ellipsis={{ tooltip: email }}>{status === 'pending' ? 'Pending' : email}</Text>
+								<Text italic={status === 'pending'} ellipsis={{ tooltip: email }}>
+									{status === 'pending' ? 'Pending' : email}
+								</Text>
 							</Box>
 						</Flex>
 					</Flex>
@@ -85,7 +86,7 @@ function PermissionItem({ id, name, email, status, type, onChange, image, disabl
 						disabled={disabled}
 						size='middle'
 						defaultValue={type}
-						style={{ width: '110px' }}
+						style={{ width: '110px', zIndex: 10000 }}
 						onChange={handleChangeAccess}
 						options={[
 							{ value: 'view', label: 'Can view' },
@@ -297,7 +298,7 @@ async function updatePermission(id: string, type: string) {
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = `http://localhost:4354/api/v1/permissions/${id}`;
+		const url = `http://localhost:4354/api/v1/designpermissions/${id}`;
 		const res = await axios.patch(
 			url,
 			{ type },
@@ -345,7 +346,7 @@ async function sendInvitation(email: string, access: string, designId: string) {
 	try {
 		const token = getAuthTokenFromCookie();
 
-		const url = 'http://localhost:4354/api/v1/permissions';
+		const url = 'http://localhost:4354/api/v1/designpermissions';
 		const res = await axios.post(
 			url,
 			{ email, access, designId },
