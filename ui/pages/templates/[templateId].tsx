@@ -81,7 +81,6 @@ const TemplateDesign: React.FC = () => {
 								</MenuContext>
 
 								<Footer style={{ background: '#fff', position: 'relative' }}>
-									<Toolbar />
 								</Footer>
 							</Layout>
 						</Layout>

@@ -117,7 +117,6 @@ const Design: React.FC = () => {
 									</MenuContext>
 
 									<Footer style={{ background: '#fff', position: 'relative' }}>
-										<Toolbar />
 									</Footer>
 								</Flex>
 							</Layout>

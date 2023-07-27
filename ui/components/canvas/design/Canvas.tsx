@@ -10,7 +10,6 @@ import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActi
 
 import FabricCanvasContext from '../CanvasContext';
 import { SocketContext } from '../../../pages/designs/[designId]';
-import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 import { initCustomMethods } from '@utils/canvas/canvas';
 
