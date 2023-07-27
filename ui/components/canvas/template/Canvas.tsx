@@ -11,18 +11,6 @@ import FabricCanvasContext from '@components/canvas/CanvasContext';
 import { updateTemplate } from 'services/dbhandler';
 import { initCustomMethods } from '@utils/canvas/canvas';
 
-interface CustomObject {
-	id: string;
-	superType: string;
-	undo: boolean;
-	removed: boolean;
-}
-declare module 'fabric' {
-	namespace fabric {
-		interface Object extends CustomObject {}
-	}
-}
-
 interface LayerProps {
 	id: string;
 	index: number;

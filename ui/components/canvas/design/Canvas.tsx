@@ -14,18 +14,6 @@ import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 import { initCustomMethods } from '@utils/canvas/canvas';
 
-interface CustomObject {
-	id: string;
-	superType: string;
-	undo: boolean;
-	removed: boolean;
-}
-declare module 'fabric' {
-	namespace fabric {
-		interface Object extends CustomObject {}
-	}
-}
-
 interface dataProps {
 	id: string;
 	data: fabric.Object;

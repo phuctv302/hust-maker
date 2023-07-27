@@ -6,7 +6,7 @@ import { redo, undo } from '@components/canvas/CanvasSlice';
 import { ActiveSelection } from 'fabric/fabric-impl';
 
 export function initCustomMethods(canvas: fabric.Canvas) {
-	fabric.Canvas.prototype.myFindObjectsByAttr = function (attr: string, value: any) {
+	fabric.Canvas.prototype.myFindObjectsByAttr = function (attr: string, value: any): fabric.Object[] {
 		return canvas.getObjects().filter((el) => el[attr] == value);
 	};
 
@@ -160,4 +160,31 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 			downloadLink.click();
 		}
 	};
+}
+
+interface CustomObject {
+	id: string;
+	superType: string;
+	undo: boolean;
+	removed: boolean;
+}
+
+interface CustomCanvas {
+	myFindObjectsByAttr: (attr: string, value: any) => fabric.Object[];
+	myExportData: (type: string) => void;
+	removeSelectedObjects: () => void;
+	group: () => void;
+	ungroup: () => void;
+	undo: () => void;
+	redo: () => void;
+	selectAllObjects: () => void;
+	cloneObjects: () => void;
+	download: (name: string, type: string) => void;
+}
+
+declare module 'fabric' {
+	namespace fabric {
+		interface Object extends CustomObject {}
+		interface Canvas extends CustomCanvas {}
+	}
 }

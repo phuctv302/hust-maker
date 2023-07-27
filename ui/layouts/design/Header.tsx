@@ -21,6 +21,7 @@ import { SocketContext } from '@pages/designs/[designId]';
 import { useAppSelector } from '@store/hooks';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import CustomDropdown from '@components/dropdown/Dropdown';
+import { updateDesign } from 'services/dbhandler';
 
 const { Header } = Layout;
 
