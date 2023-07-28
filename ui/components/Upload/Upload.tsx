@@ -1,17 +1,17 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Flex } from 'theme-ui';
-import { MdCloud, MdCloudUpload, MdDelete } from 'react-icons/md';
+import { MdCloudUpload } from 'react-icons/md';
 import { toast } from 'react-toastify';
 
 import styles from './Upload.module.css';
-import axios from 'axios';
 import { createImageAsset } from 'services/dbhandler';
 
 function Upload({ images, setImages }) {
+	const inputRef = useRef(null);
 
 	return (
 		<>
-			<form className={styles.uploadForm} onClick={() => document.querySelector('.input-field').click()}>
+			<form className={styles.uploadForm} onClick={() => inputRef.current.click()}>
 				<Flex
 					sx={{
 						alignItems: 'center',
@@ -23,6 +23,7 @@ function Upload({ images, setImages }) {
 					<div>Upload image</div>
 				</Flex>
 				<input
+					ref={inputRef}
 					type='file'
 					accept='image/*'
 					className='input-field'
