@@ -1,15 +1,22 @@
 const amqp = require('amqplib');
+require('dotenv').config({ path: './config.env' });
 
 class QueueConnection {
-	constructor() {
+	constructor(queueName) {
 		this.connection = null;
+		this.queueName = queueName;
 	}
 
 	async connect() {
 		if (!this.connection) {
 			try {
-				let amqpHost = process.env.AMQP_HOST || '127.0.0.1';
-				this.connection = await amqp.connect(`amqp://${amqpHost}:5672`);
+				this.connection = await amqp.connect({
+					hostname: process.env.AMQP_HOST || 'localhost',
+					protocol: process.env.AMQP_PROTOCOL || 'amqp',
+					username: process.env.AMQP_USERNAME,
+					password: process.env.AMQP_PASSWORD,
+					vhost: process.env.AMQP_VHOST,
+				});
 				console.log('[x] Connected to RabbitMQ');
 			} catch (error) {
 				console.error('[!] Error connecting to RabbitMQ:', error);
@@ -29,27 +36,27 @@ class QueueConnection {
 		}
 	}
 
-	async produce(queueName, msg) {
+	async produce(msg) {
 		try {
 			const conn = await this.connect();
 			const channel = await conn.createChannel();
-			await channel.assertQueue(queueName, { durable: true });
+			await channel.assertQueue(this.queueName, { durable: true });
 
-			channel.sendToQueue(queueName, Buffer.from(msg));
+			channel.sendToQueue(this.queueName, Buffer.from(msg));
 		} catch (err) {
 			console.log(` [!] Error publishing message: ${err}`);
 		}
 	}
 
-	async listen(queueName, cb) {
-		const conn  = await this.connect();
+	async listen(cb) {
+		const conn = await this.connect();
 		const channel = await conn.createChannel();
-		await channel.assertQueue(queueName, { durable: true });
+		await channel.assertQueue(this.queueName, { durable: true });
 		await channel.prefetch(1);
 
-		console.log('[x] Worker is waiting for messages in queue: ', queueName);
+		console.log('[x] Worker is waiting for messages in queue: ', this.queueName);
 
-		channel.consume(queueName, async (msg) => {
+		channel.consume(this.queueName, async (msg) => {
 			if (msg) {
 				try {
 					cb(msg);

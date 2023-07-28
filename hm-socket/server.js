@@ -2,9 +2,10 @@ const express = require('express');
 const dotenv = require('dotenv');
 const http = require('http');
 const app = express();
-const axios = require('axios');
 const AutoSaver = require('true-autosaver');
 const server = http.createServer(app);
+
+const {queue_names} = require('./constants');
 
 const ArrayUtils = require('./utils/array');
 const QueueConnection = require('./utils/queue');
@@ -24,16 +25,16 @@ const socketIo = require('socket.io')(server, {
 	},
 });
 
+
 let countErrors = 0;
 let designRooms = [];
 let users = {};
 
-const queueConn = new QueueConnection();
+const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE);
 
 socketIo.on('connection', async (socket) => {
 	///Handle khi có connect từ client tới
 	console.log('New client connected ' + socket.id);
-	console.log('[x]', process.env.REDIS_URL);
 
 	const autoSaver = new AutoSaver(
 		'Design',
@@ -48,7 +49,7 @@ socketIo.on('connection', async (socket) => {
 
 			const data = JSON.stringify(save_data);
 
-			await queueConn.produce('PERSIST_TABLE_DESIGNS', data);
+			await queueConn.produce(data);
 			socketIo.to(save_data.id).emit('saving-status', { value: 'saved' });
 		},
 		{

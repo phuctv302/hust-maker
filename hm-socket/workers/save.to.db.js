@@ -1,12 +1,13 @@
 const { default: axios } = require('axios');
+require('dotenv').config({ path: './config.env' });
 const QueueConnection = require('../utils/queue');
 
-const QUEUE_NAME = 'PERSIST_TABLE_DESIGNS';
+const {queue_names} = require('../constants');
 
 function startWorker() {
-	const queueConn = new QueueConnection();
+	const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE);
 
-	queueConn.listen(QUEUE_NAME, async (msg) => {
+	queueConn.listen(async (msg) => {
 		console.log('[x] Receive msg:');
 
 		const data = JSON.parse(msg.content.toString());
@@ -15,7 +16,7 @@ function startWorker() {
 
 		try {
 			await axios.patch(
-				`http://${process.env.SERVER_HOST}:${process.env.SERVER_PORT}/api/v1/designs/${data.id}`,
+				`${process.env.API_URL}/api/v1/designs/${data.id}`,
 				{
 					elements: data.cacheObjects,
 					thumbnail: data.thumbnail,

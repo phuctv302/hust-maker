@@ -1,0 +1,3 @@
+module.exports = {
+	DESIGNS_TABLE_QUEUE: 'DESIGNS_TABLE_QUEUE'
+}
