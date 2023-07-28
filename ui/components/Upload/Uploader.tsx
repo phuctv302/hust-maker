@@ -27,7 +27,7 @@ function Uploader(props: UploaderProps) {
 	return (
 		<>
 			<form className={styles.formUploader}
-				onClick={() => document.querySelector('.input-field').click()}
+				onClick={() => imageRef.current.click()}
 			>
 				<input
 					type='file'
