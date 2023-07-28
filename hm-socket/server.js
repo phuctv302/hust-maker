@@ -25,7 +25,7 @@ const socketIo = require('socket.io')(server, {
 	cors: {
 		origin: [`http://${process.env.SERVER_HOST}`, 'http://localhost:3000'],
 		method: ['GET', 'POST'],
-		transports: ['polling', 'websocket'],
+		transports: ['websocket', 'polling'],
 	},
 	path: '/hm-socket',
 	allowEIO3: true,

@@ -48,7 +48,7 @@ const Design: React.FC = () => {
 			port: SOCKET_PORT,
 			protocols: SOCKET_PROTOCOL,
 			path: '/hm-socket',
-			transports: ['polling', 'websocket'],
+			transports: ['websocket', 'polling'],
 		});
 
 		newSocket.on('connection', () => console.log('[x] Socket connected successfully!'));
