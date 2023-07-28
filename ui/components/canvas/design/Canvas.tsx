@@ -170,6 +170,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 							originY: 'center',
 							superType: 'cursor',
 							selectable: false,
+							preserveObjectStacking: true,
 						});
 						img.scaleToWidth(20);
 						canvas.current.add(img);

@@ -19,7 +19,7 @@ import ProtectedDesignRoute from '@components/auth/ProtectedDesignRoute';
 import MenuContext from '@components/menu/MenuContext';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Content, Sider, Footer } = Layout;
 
@@ -39,10 +39,12 @@ const Design: React.FC = () => {
 	// Socket
 	// connect socket
 	React.useEffect(() => {
-		const newSocket: Socket = io(`${publicRuntimeConfig.SOCKET_URL}`);
+		console.log(publicRuntimeConfig.SOCKET_URL);
+		const newSocket: Socket = io(`ws://35.192.48.243`, { path: '/hm-socket' });
+
+		newSocket.on('connection', () => console.log('[x] Socket connected successfully!'));
 
 		socket.current = newSocket;
-		console.log('[x] Socket connected successfully!');
 
 		return () => {
 			newSocket.disconnect();
