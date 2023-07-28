@@ -10,7 +10,6 @@ import Header from '@layouts/design/Header';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import Canvas from '@components/canvas/design/Canvas';
 import Toolbox from '@components/toolbox/Toolbox';
-import Toolbar from '@components/toolbar/Toolbar';
 
 import ProtectedRoute from '@components/auth/ProtectedRoute';
 import { useAppSelector } from '@store/hooks';
