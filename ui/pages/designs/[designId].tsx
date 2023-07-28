@@ -43,7 +43,7 @@ const Design: React.FC = () => {
 	// connect socket
 	React.useEffect(() => {
 		console.log(publicRuntimeConfig.SOCKET_URL);
-		const newSocket: Socket = io({ host: SOCKET_HOST, port: SOCKET_PORT, path: '/hm-socket' });
+		const newSocket: Socket = io({ host: SOCKET_HOST, port: SOCKET_PORT, path: '/hm-socket', transports: ['websocket', 'polling'] });
 
 		newSocket.on('connection', () => console.log('[x] Socket connected successfully!'));
 

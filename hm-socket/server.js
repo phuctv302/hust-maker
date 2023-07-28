@@ -7,7 +7,7 @@ const server = http.createServer(app);
 
 app.enable('trust proxy');
 
-const {queue_names} = require('./constants');
+const { queue_names } = require('./constants');
 
 const ArrayUtils = require('./utils/array');
 const QueueConnection = require('./utils/queue');
@@ -25,12 +25,11 @@ const socketIo = require('socket.io')(server, {
 	cors: {
 		origin: [`http://${process.env.SERVER_HOST}`, 'http://localhost:3000'],
 		method: ['GET', 'POST'],
-		transports: ['websocket', 'polling']
-		
+		transports: ['websocket', 'polling'],
 	},
-	path: '/hm-socket'
+	path: '/hm-socket',
+	allowEIO3: true,
 });
-
 
 let countErrors = 0;
 let designRooms = [];
