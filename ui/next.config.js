@@ -1,5 +1,8 @@
 module.exports = {
 	serverRuntimeConfig: {
+		HOST: process.env.HOST || '0.0.0.0',
+		PORT: process.env.PORT || 3000,
+
 		DATABASE_URL: process.env.DATABASE_URL,
 		EMAIL_SERVER_HOST: process.env.EMAIL_SERVER_HOST,
 		EMAIL_SERVER_PORT: process.env.EMAIL_SERVER_PORT,
