@@ -28,6 +28,7 @@ export { SocketContext };
 
 const SOCKET_HOST = publicRuntimeConfig.SOCKET_HOST || 'localhost';
 const SOCKET_PORT = publicRuntimeConfig.SOCKET_PORT || 6379;
+const SOCKET_PROTOCOL = publicRuntimeConfig.SOCKET_PROTOCOL || 'ws';
 
 const Design: React.FC = () => {
 	const {
@@ -42,8 +43,12 @@ const Design: React.FC = () => {
 	// Socket
 	// connect socket
 	React.useEffect(() => {
-		console.log(publicRuntimeConfig.SOCKET_URL);
-		const newSocket: Socket = io({ host: SOCKET_HOST, port: SOCKET_PORT, path: '/hm-socket', transports: ['websocket', 'polling'] });
+		const newSocket: Socket = io({
+			host: SOCKET_HOST,
+			port: SOCKET_PORT,
+			protocols: SOCKET_PROTOCOL,
+			path: '/hm-socket',
+		});
 
 		newSocket.on('connection', () => console.log('[x] Socket connected successfully!'));
 

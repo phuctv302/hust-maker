@@ -23,12 +23,9 @@ process.on('uncaughtException', (error) => {
 
 const socketIo = require('socket.io')(server, {
 	cors: {
-		origin: [`http://${process.env.SERVER_HOST}`, 'http://localhost:3000'],
-		method: ['GET', 'POST'],
-		transports: ['websocket', 'polling'],
+		origin: '*',
 	},
 	path: '/hm-socket',
-	allowEIO3: true,
 });
 
 let countErrors = 0;
