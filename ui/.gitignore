@@ -25,3 +25,6 @@ yarn-error.log*
 
 .next
 test.json
+
+# test page
+pages/test
