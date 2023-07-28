@@ -26,6 +26,9 @@ const { Content, Sider, Footer } = Layout;
 const SocketContext = React.createContext(null);
 export { SocketContext };
 
+const SOCKET_HOST = publicRuntimeConfig.SOCKET_HOST || 'localhost';
+const SOCKET_PORT = publicRuntimeConfig.SOCKET_PORT || 6379;
+
 const Design: React.FC = () => {
 	const {
 		token: { colorBgContainer },
@@ -40,7 +43,7 @@ const Design: React.FC = () => {
 	// connect socket
 	React.useEffect(() => {
 		console.log(publicRuntimeConfig.SOCKET_URL);
-		const newSocket: Socket = io(`http://35.192.48.243`, { path: '/hm-socket' });
+		const newSocket: Socket = io({ host: SOCKET_HOST, port: SOCKET_PORT, path: '/hm-socket' });
 
 		newSocket.on('connection', () => console.log('[x] Socket connected successfully!'));
 
