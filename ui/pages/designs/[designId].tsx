@@ -42,7 +42,7 @@ const Design: React.FC = () => {
 	React.useEffect(() => {
 		const newSocket: Socket = io(`${publicRuntimeConfig.SOCKET_HOST}:${publicRuntimeConfig.SOCKET_PORT}`);
 		socket.current = newSocket;
-		console.log('[x] Socket connected successfully!');s
+		console.log('[x] Socket connected successfully!');
 
 		return () => {
 			newSocket.disconnect();
