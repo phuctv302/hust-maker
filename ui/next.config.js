@@ -23,6 +23,7 @@ module.exports = {
 		STATIC_CLOUD_PATH: process.env.STATIC_CLOUD_PATH,
 		SOCKET_HOST: process.env.SOCKET_HOST,
 		SOCKET_PORT: process.env.SOCKET_PORT,
+		SOCKET_URL: process.env.SOCKET_URL,
 	},
 	typescript: {
 		ignoreBuildErrors: true,
