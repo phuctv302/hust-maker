@@ -40,7 +40,7 @@ const Design: React.FC = () => {
 	// connect socket
 	React.useEffect(() => {
 		console.log(publicRuntimeConfig.SOCKET_URL);
-		const newSocket: Socket = io(`ws://35.192.48.243`, { path: '/hm-socket' });
+		const newSocket: Socket = io(`http://35.192.48.243`, { path: '/hm-socket' });
 
 		newSocket.on('connection', () => console.log('[x] Socket connected successfully!'));
 
