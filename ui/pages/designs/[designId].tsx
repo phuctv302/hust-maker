@@ -41,10 +41,8 @@ const Design: React.FC = () => {
 	React.useEffect(() => {
 		const newSocket: Socket = io(`${publicRuntimeConfig.SOCKET_URL}`);
 
-		if (newSocket){
-			socket.current = newSocket;
-			console.log('[x] Socket connected successfully!');
-		}
+		socket.current = newSocket;
+		console.log('[x] Socket connected successfully!');
 
 		return () => {
 			newSocket.disconnect();
