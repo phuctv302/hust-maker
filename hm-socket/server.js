@@ -5,6 +5,8 @@ const app = express();
 const AutoSaver = require('true-autosaver');
 const server = http.createServer(app);
 
+app.enable('trust proxy');
+
 const {queue_names} = require('./constants');
 
 const ArrayUtils = require('./utils/array');
