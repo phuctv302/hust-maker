@@ -33,19 +33,32 @@ const queueConn = new QueueConnection();
 socketIo.on('connection', async (socket) => {
 	///Handle khi có connect từ client tới
 	console.log('New client connected ' + socket.id);
+	console.log('[x]', process.env.REDIS_URL);
 
-	const autoSaver = new AutoSaver('Design', 5, 3, async function (save_data) {
-		// save to db
-		console.log(`... Updating design ${save_data?.id}`);
-		if (typeof save_data.cacheObjects == 'string') {
-			save_data.cacheObjects = JSON.parse(save_data.cacheObjects);
+	const autoSaver = new AutoSaver(
+		'Design',
+		5,
+		3,
+		async function (save_data) {
+			// save to db
+			console.log(`... Updating design ${save_data?.id}`);
+			if (typeof save_data.cacheObjects == 'string') {
+				save_data.cacheObjects = JSON.parse(save_data.cacheObjects);
+			}
+
+			const data = JSON.stringify(save_data);
+
+			await queueConn.produce('PERSIST_TABLE_DESIGNS', data);
+			socketIo.to(save_data.id).emit('saving-status', { value: 'saved' });
+		},
+		{
+			url: process.env.REDIS_URL || 'localhost:6379',
+			auth: {
+				username: process.env.REDIS_USERNAME,
+				password: process.env.REDIS_PASSWORD,
+			},
 		}
-
-		const data = JSON.stringify(save_data);
-
-		await queueConn.produce('PERSIST_TABLE_DESIGNS', data);
-		socketIo.to(save_data.id).emit('saving-status', { value: 'saved' });
-	});
+	);
 
 	// event when someone is editing canvas
 	socket.on('edit-client', async function (data) {
