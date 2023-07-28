@@ -23,7 +23,7 @@ process.on('uncaughtException', (error) => {
 
 const socketIo = require('socket.io')(server, {
 	cors: {
-		origin: '*',
+		origin: [`http://${process.env.SERVER_HOST}`],
 	},
 	path: '/hm-socket'
 });
