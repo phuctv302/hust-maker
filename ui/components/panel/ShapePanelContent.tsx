@@ -16,19 +16,19 @@ const ShapePanelContent: React.FC<ShapePanelContentProps> = ({ setIsSidebarOpen 
 	const shapes = [
 		{
 			type: 'rectangle',
-			previewImage: '/images/static/elements/shapes/rectangle.png',
+			previewImage: '/static/images/elements/shapes/rectangle.png',
 		},
 		{
 			type: 'circle',
-			previewImage: '/images/static/elements/shapes/circle.png',
+			previewImage: '/static/images/elements/shapes/circle.png',
 		},
 		{
 			type: 'line',
-			previewImage: '/images/static/elements/shapes/line.svg',
+			previewImage: '/static/images/elements/shapes/line.svg',
 		},
 		{
 			type: 'triangle',
-			previewImage: '/images/static/elements/shapes/triangle.png',
+			previewImage: '/static/images/elements/shapes/triangle.png',
 		},
 	];
 
