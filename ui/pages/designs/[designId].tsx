@@ -1,6 +1,6 @@
 import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 
 import { Layout, theme } from 'antd';
 import { Flex } from 'theme-ui';
@@ -35,26 +35,24 @@ const Design: React.FC = () => {
 		token: { colorBgContainer },
 	} = theme.useToken();
 
-	const [showSider, setShowSider] = useState(false);
 
 	const socket = useRef<Socket>(null);
-
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const design = useAppSelector((state) => state.app.design);
 	const designPermission = useAppSelector((state) => state.app.designPermission);
 
-	useEffect(() => {
-		if (!currentUser || !design) {
-			return;
-		}
+	// useEffect(() => {
+	// 	if (!currentUser || !design) {
+	// 		return;
+	// 	}
 
-		if (
-			(currentUser.id == design.user.id) ||
-			(designPermission && designPermission.type === 'edit')
-		) {
-			setShowSider(true);
-		}
-	}, [currentUser, design, designPermission]);
+	// 	if (
+	// 		(currentUser.id == design.user.id) ||
+	// 		(designPermission && designPermission.type === 'edit')
+	// 	) {
+	// 		setShowSider(true);
+	// 	}
+	// }, [currentUser, design, designPermission]);
 
 	// Socket
 	// connect socket
@@ -107,7 +105,6 @@ const Design: React.FC = () => {
 							<Header />
 
 							<Layout>
-								{showSider && (
 									<Sider
 										width='fit-content'
 										style={{
@@ -116,7 +113,6 @@ const Design: React.FC = () => {
 									>
 										<Panel />
 									</Sider>
-								)}
 
 								<Flex
 									backgroundColor='#f5f5f5'

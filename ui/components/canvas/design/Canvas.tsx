@@ -9,7 +9,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from '../CanvasSlice';
 
 import FabricCanvasContext from '../CanvasContext';
-import { SocketContext } from '../../../pages/designs/[designId]';
+import { SocketContext } from '@pages/designs/[designId]';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 import { initCustomMethods } from '@utils/canvas/canvas';
 
@@ -54,7 +54,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 	// update immediately when user leave
 	window.addEventListener('beforeunload', async function(event){
-		if (!design){
+		if (!design || !canvas.current){
 			return;
 		}
 		await updateDesign(design.id, {elements: canvas.current.getObjects()});
@@ -823,7 +823,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		if (!canvas.current || !design) {
 			return;
 		}
-		console.log('hier');
 		if (design.elements) {
 			fabric.util.enlivenObjects(
 				design.elements,
@@ -1030,9 +1029,11 @@ const useFabricCanvas = () => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 	const fabricRef = useCallback((element) => {
 		if (!element) {
+			console.log('callback close')
 			return canvas.current?.dispose();
 		}
-
+		
+		console.log('callback start')
 		canvas.current = new fabric.Canvas(element, {
 			preserveObjectStacking: true,
 		});
