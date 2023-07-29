@@ -37,12 +37,18 @@ class QueueConnection {
 	}
 
 	async produce(msg) {
+		if (typeof msg === 'object'){
+			msg = JSON.stringify(msg);
+		}
+
 		try {
 			const conn = await this.connect();
 			const channel = await conn.createChannel();
 			await channel.assertQueue(this.queueName, { durable: true });
 
 			channel.sendToQueue(this.queueName, Buffer.from(msg));
+
+			console.log('[x] Send data to queue: ', this.queueName);
 		} catch (err) {
 			console.log(` [!] Error publishing message: ${err}`);
 		}

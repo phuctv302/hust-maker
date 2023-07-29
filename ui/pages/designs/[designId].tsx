@@ -27,7 +27,7 @@ const SocketContext = React.createContext(null);
 export { SocketContext };
 
 const SOCKET_HOST = publicRuntimeConfig.SOCKET_HOST || 'localhost';
-const SOCKET_PORT = publicRuntimeConfig.SOCKET_PORT || 6379;
+const SOCKET_PORT = publicRuntimeConfig.SOCKET_PORT || 3001;
 const SOCKET_PROTOCOL = publicRuntimeConfig.SOCKET_PROTOCOL || 'ws';
 
 const Design: React.FC = () => {
@@ -35,13 +35,30 @@ const Design: React.FC = () => {
 		token: { colorBgContainer },
 	} = theme.useToken();
 
+	const [showSider, setShowSider] = useState(false);
+
 	const socket = useRef<Socket>(null);
 
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const design = useAppSelector((state) => state.app.design);
+	const designPermission = useAppSelector((state) => state.app.designPermission);
+
+	useEffect(() => {
+		if (!currentUser || !design) {
+			return;
+		}
+
+		if (
+			(currentUser.id == design.user.id) ||
+			(designPermission && designPermission.type === 'edit')
+		) {
+			setShowSider(true);
+		}
+	}, [currentUser, design, designPermission]);
 
 	// Socket
 	// connect socket
+	// const localTest = 'localhost:3001';
 	React.useEffect(() => {
 		const newSocket: Socket = io({
 			host: SOCKET_HOST,
@@ -52,6 +69,9 @@ const Design: React.FC = () => {
 		});
 
 		newSocket.on('connection', () => console.log('[x] Socket connected successfully!'));
+		newSocket.on('connect_error', (err) => {
+			console.log(`connect_error due to ${err.message}`);
+		});
 
 		socket.current = newSocket;
 
@@ -87,14 +107,16 @@ const Design: React.FC = () => {
 							<Header />
 
 							<Layout>
-								<Sider
-									width='fit-content'
-									style={{
-										background: colorBgContainer,
-									}}
-								>
-									<Panel />
-								</Sider>
+								{showSider && (
+									<Sider
+										width='fit-content'
+										style={{
+											background: colorBgContainer,
+										}}
+									>
+										<Panel />
+									</Sider>
+								)}
 
 								<Flex
 									backgroundColor='#f5f5f5'

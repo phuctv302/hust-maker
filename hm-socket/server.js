@@ -23,7 +23,7 @@ process.on('uncaughtException', (error) => {
 
 const socketIo = require('socket.io')(server, {
 	cors: {
-		origin: [`http://${process.env.SERVER_HOST}`, 'http://localhost:3000'],
+		origin: [`http://${process.env.SERVER_HOST}`, 'http://127.0.0.1:3000', 'http://localhost'],
 		method: ['GET', 'POST'],
 		transports: ['websocket', 'polling'],
 	},
@@ -35,27 +35,29 @@ let countErrors = 0;
 let designRooms = [];
 let users = {};
 
-const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE);
+const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE_TEST);
 
 socketIo.on('connection', async (socket) => {
 	///Handle khi có connect từ client tới
 	console.log('New client connected ' + socket.id);
 
 	const autoSaver = new AutoSaver(
-		'Design',
+		`Design:${socket.id}`,
 		5,
 		3,
 		async function (save_data) {
 			// save to db
-			console.log(`... Updating design ${save_data?.id}`);
 			if (typeof save_data.cacheObjects == 'string') {
 				save_data.cacheObjects = JSON.parse(save_data.cacheObjects);
 			}
 
 			const data = JSON.stringify(save_data);
-
+			
 			await queueConn.produce(data);
-			socketIo.to(save_data.id).emit('saving-status', { value: 'saved' });
+
+			ArrayUtils.filterUniqueByKey(save_data).forEach(el => {
+				socketIo.to(el.id).emit('saving-status', { value: 'saved' });
+			});
 		},
 		{
 			url: process.env.REDIS_URL || 'localhost:6379',
@@ -73,7 +75,7 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		if (data.cacheObjects) {
-			await autoSaver.addData(data);
+			await autoSaver.addData({...data});
 		}
 
 		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
@@ -87,7 +89,7 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		if (data.cacheObjects) {
-			await autoSaver.addData(data);
+			await autoSaver.addData({...data});
 		}
 
 		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
@@ -95,9 +97,9 @@ socketIo.on('connection', async (socket) => {
 		console.log('[x] Broadcast data from Server: ', data.id);
 	});
 
-	socket.on('cursor-position', (cursorData) => {
-		socket.to(cursorData.id).emit('update-cursor-position', cursorData);
-	});
+	// socket.on('cursor-position', (cursorData) => {
+	// 	socket.to(cursorData.id).emit('update-cursor-position', cursorData);
+	// });
 
 	// for displaying current online joiner
 	socket.on('join-design', async ({ designId, user }) => {
@@ -130,7 +132,7 @@ socketIo.on('connection', async (socket) => {
 		const leavedDesignRoom = designRooms.find((design) => design.socketIds.includes(socket.id));
 
 		if (leavedDesignRoom) {
-			socket.to(leavedDesignRoom.id).emit('user-disconnected', users[socket.id]);
+			// socket.to(leavedDesignRoom.id).emit('user-disconnected', users[socket.id]);
 
 			socket.leave(leavedDesignRoom.id);
 			const index = leavedDesignRoom.socketIds.indexOf(socket.id);

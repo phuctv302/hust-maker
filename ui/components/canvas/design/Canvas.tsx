@@ -14,7 +14,8 @@ import { getAuthTokenFromCookie } from '@utils/cookie';
 import { initCustomMethods } from '@utils/canvas/canvas';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+import { updateDesign } from 'services/dbhandler';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 interface dataProps {
 	id: string;
@@ -50,6 +51,14 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	const designPermission = useAppSelector((state) => state.app.designPermission);
 	const design = useAppSelector((state) => state.app.design);
 	const token = getAuthTokenFromCookie();
+
+	// update immediately when user leave
+	window.addEventListener('beforeunload', async function(event){
+		if (!design){
+			return;
+		}
+		await updateDesign(design.id, {elements: canvas.current.getObjects()});
+	})
 
 	// collaborative sync
 	useEffect(() => {
@@ -149,48 +158,48 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		// listen event
 		socket.on('sendDataServer', onReceiveFromSocketServer);
 		socket.on('updated-layer', onUpdatedLayer);
-		socket.on('update-cursor-position', (cursorData) => {
-			const cursors = canvas.current.myFindObjectsByAttr('id', cursorData.userId);
-			if (cursors && cursors.length > 0) {
-				// update cursor position
-				cursors.forEach((el: fabric.Object) => {
-					el.set({ left: cursorData.x, top: cursorData.y });
-					el.setCoords();
-					canvas.current.renderAll();
-				});
-			} else {
-				// add new cursor image
-				fabric.loadSVGFromURL('/images/icons/svg/cursor.svg', function (imgs) {
-					imgs.forEach((img) => {
-						img.set({
-							id: cursorData.userId,
-							left: cursorData.x,
-							top: cursorData.y,
-							originX: 'center',
-							originY: 'center',
-							superType: 'cursor',
-							selectable: false,
-							preserveObjectStacking: true,
-						});
-						img.scaleToWidth(20);
-						canvas.current.add(img);
-					});
-				});
-			}
+		// socket.on('update-cursor-position', (cursorData) => {
+		// 	const cursors = canvas.current.myFindObjectsByAttr('id', cursorData.userId);
+		// 	if (cursors && cursors.length > 0) {
+		// 		// update cursor position
+		// 		cursors.forEach((el: fabric.Object) => {
+		// 			el.set({ left: cursorData.x, top: cursorData.y });
+		// 			el.setCoords();
+		// 			canvas.current.renderAll();
+		// 		});
+		// 	} else {
+		// 		// add new cursor image
+		// 		fabric.loadSVGFromURL('/images/icons/svg/cursor.svg', function (imgs) {
+		// 			imgs.forEach((img) => {
+		// 				img.set({
+		// 					id: cursorData.userId,
+		// 					left: cursorData.x,
+		// 					top: cursorData.y,
+		// 					originX: 'center',
+		// 					originY: 'center',
+		// 					superType: 'cursor',
+		// 					selectable: false,
+		// 					preserveObjectStacking: true,
+		// 				});
+		// 				img.scaleToWidth(20);
+		// 				canvas.current.add(img);
+		// 			});
+		// 		});
+		// 	}
 
-			// dispatch(updateCursorPosition(cursorData));
-		});
-		socket.on('user-disconnected', (leavedUser) => {
-			const cursors = canvas.current.myFindObjectsByAttr('id', leavedUser.id);
-			if (cursors && cursors.length > 0) {
-				// update cursor position
-				cursors.forEach((el: fabric.Object) => {
-					canvas.current.remove(el);
-				});
-				canvas.current.renderAll();
-			}
-			// dispatch(removeCursorPosition(disconnectedUserId));
-		});
+		// 	// dispatch(updateCursorPosition(cursorData));
+		// });
+		// socket.on('user-disconnected', (leavedUser) => {
+		// 	const cursors = canvas.current.myFindObjectsByAttr('id', leavedUser.id);
+		// 	if (cursors && cursors.length > 0) {
+		// 		// update cursor position
+		// 		cursors.forEach((el: fabric.Object) => {
+		// 			canvas.current.remove(el);
+		// 		});
+		// 		canvas.current.renderAll();
+		// 	}
+		// 	// dispatch(removeCursorPosition(disconnectedUserId));
+		// });
 
 		return () => {
 			socket.off('sendDataServer', onReceiveFromSocketServer);
@@ -285,9 +294,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			console.log('[+] New object added', opt.target);
 
 			const obj = opt.target;
-			if (obj && obj.superType === 'cursor') {
-				return;
-			}
+			// if (obj && obj.superType === 'cursor') {
+			// 	return;
+			// }
 
 			if (!obj.superType && obj.type === 'path') {
 				obj.superType = 'path';
@@ -498,9 +507,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			console.log('[x] Object removed: ', opt.target);
 
 			const obj = opt.target;
-			if (obj && obj.superType === 'cursor') {
-				return;
-			}
+			// if (obj && obj.superType === 'cursor') {
+			// 	return;
+			// }
 
 			if (obj.removed) {
 				return; // obj already removed, no sync again
@@ -778,7 +787,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
-		canvas.current.on('mouse:move', onMouseMove);
+		// canvas.current.on('mouse:move', onMouseMove);
 		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
 
 		canvas.current.on('history:updated', onModifyObjectHistoryHandler);
@@ -791,7 +800,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			canvas.current.off('object:moving', onMovingObjectHandler);
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:removed', onRemoveObjectHandler);
-			canvas.current.off('mouse:move', onMouseMove);
+			// canvas.current.off('mouse:move', onMouseMove);
 			canvas.current.off('selection:updated', onSelectObjectHandler);
 			canvas.current.off('selection:created', onSelectObjectHandler);
 			canvas.current.off('selection:cleared', onDeselectObjectHandler);
@@ -814,6 +823,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		if (!canvas.current || !design) {
 			return;
 		}
+		console.log('hier');
 		if (design.elements) {
 			fabric.util.enlivenObjects(
 				design.elements,
@@ -833,7 +843,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				'fabric'
 			);
 		}
-	}, [canvas.current, design]);
+	}, [canvas, design]);
 
 	// add background(product) to canvas
 	const addBackground = () => {
