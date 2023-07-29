@@ -1,5 +1,5 @@
 import { fabric } from 'fabric';
-import React, { RefObject, useContext, useEffect } from 'react';
+import React, { RefObject, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 import { Layout, theme } from 'antd';
@@ -10,13 +10,13 @@ import Header from '@layouts/template/Header';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import Canvas from '@components/canvas/template/Canvas';
 import Toolbox from '@components/toolbox/Toolbox';
-import Toolbar from '@components/toolbar/Toolbar';
 
 import ProtectedRoute from '@components/auth/ProtectedRoute';
 import ProtectedPage from '@components/auth/ProtectedPage';
 import ProtectedTemplateRoute from '@components/auth/ProtectedTemplateRoute';
 import ProtectedTemplatePage from '@components/auth/ProtectedTemplatePage';
 import MenuContext from '@components/menu/MenuContext';
+import { useAppSelector } from '@store/hooks';
 
 const { Content, Sider, Footer, Header: AntdHeader } = Layout;
 
@@ -27,6 +27,21 @@ const TemplateDesign: React.FC = () => {
 	const {
 		token: { colorBgContainer },
 	} = theme.useToken();
+
+	const [showSider, setShowSider] = useState(false);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
+	const template = useAppSelector((state) => state.app.template);
+	const templatePermission = useAppSelector((state) => state.app.templatePermission);
+
+	useEffect(() => {
+		if (!currentUser || !template) {
+			return;
+		}
+
+		if (currentUser.id == template.user.id || (templatePermission && templatePermission.type === 'edit')) {
+			setShowSider(true);
+		}
+	}, [currentUser, template, templatePermission]);
 
 	return (
 		<ProtectedPage>
@@ -41,14 +56,16 @@ const TemplateDesign: React.FC = () => {
 						<Header />
 
 						<Layout>
-							<Sider
-								width='fit-content'
-								style={{
-									background: colorBgContainer,
-								}}
-							>
-								<Panel />
-							</Sider>
+							{showSider && (
+								<Sider
+									width='fit-content'
+									style={{
+										background: colorBgContainer,
+									}}
+								>
+									<Panel />
+								</Sider>
+							)}
 
 							<Layout
 								style={{
@@ -80,8 +97,7 @@ const TemplateDesign: React.FC = () => {
 									</Content>
 								</MenuContext>
 
-								<Footer style={{ background: '#fff', position: 'relative' }}>
-								</Footer>
+								<Footer style={{ background: '#fff', position: 'relative' }}></Footer>
 							</Layout>
 						</Layout>
 					</Layout>

@@ -35,7 +35,7 @@ const Signup: NextPage = () => {
 					>
 						<img
 							style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-							src='/images/login.png'
+							src='/images/static/login.png'
 							alt='login bg'
 						/>
 					</Box>

@@ -881,14 +881,15 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	};
 
 	useEffect(() => {
-		if (!canvas.current || !designPermission) {
+		if (!currentUser || !design || !canvas) {
 			return;
 		}
 
 		if (designPermission && designPermission.status === 'accepted' && designPermission.type === 'view') {
 			fabric.Object.prototype.selectable = false;
+			fabric.Canvas.prototype.selection = false;
 		}
-	}, [canvas.current, designPermission]);
+	}, [currentUser, designPermission, design, canvas]);
 
 	// init editor canvas
 	useEffect(() => {

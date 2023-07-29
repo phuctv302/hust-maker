@@ -4,7 +4,7 @@ module.exports = {
 			name: `socket.server`,
 			namespace: 'scheduler',
 			script: `./server.js`,
-			instances: 3,
+			instances: 1,
 		},
 		{
 			name: `worker.db`,

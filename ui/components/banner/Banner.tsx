@@ -16,7 +16,7 @@ const Banner: React.FC<BannerProps> = ({}) => {
 		<Flex
 			sx={{
 				position: 'relative',
-				background: `url('/images/background/banner.jpg')`,
+				background: `url('/images/static/background/banner.jpg')`,
 				width: '100%',
 				height: '250px',
 				backgroundRepeat: 'no-repeat',
