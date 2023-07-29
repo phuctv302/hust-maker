@@ -20,7 +20,6 @@ export async function updateTemplate(
 				Authorization: `Bearer ${token}`,
 			},
 		});
-		console.log(res);
 
 		if (res.data.status === 'success') {
 			onSuccess && onSuccess(res.data);

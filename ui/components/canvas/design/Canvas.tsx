@@ -9,7 +9,7 @@ import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from '../CanvasSlice';
 
 import FabricCanvasContext from '../CanvasContext';
-import { SocketContext } from '@pages/designs/[designId]';
+import { SocketContext } from '../../../pages/designs/[designId]';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 import { initCustomMethods } from '@utils/canvas/canvas';
 
@@ -52,12 +52,20 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	const design = useAppSelector((state) => state.app.design);
 	const token = getAuthTokenFromCookie();
 
-	// update immediately when user leave
-	window.addEventListener('beforeunload', async function(event){
-		if (!design || !canvas.current){
-			return;
+	useEffect(() => {
+		// update immediately when user leave
+		async function handleBeforeUnload (){
+			if (!design || !canvas.current){
+				return;
+			}
+			await updateDesign(design.id, {elements: canvas.current.getObjects()});
 		}
-		await updateDesign(design.id, {elements: canvas.current.getObjects()});
+
+		window.addEventListener('beforeunload',handleBeforeUnload)
+
+		return () => {
+			window.removeEventListener('beforeunload', handleBeforeUnload);	
+		}
 	})
 
 	// collaborative sync
@@ -886,7 +894,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		if (designPermission && designPermission.status === 'accepted' && designPermission.type === 'view') {
 			fabric.Object.prototype.selectable = false;
-			fabric.Canvas.prototype.selection = false;
+			// fabric.Canvas.prototype.selection = false;
 		}
 	}, [currentUser, designPermission, design, canvas]);
 
@@ -1029,11 +1037,9 @@ const useFabricCanvas = () => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 	const fabricRef = useCallback((element) => {
 		if (!element) {
-			console.log('callback close')
 			return canvas.current?.dispose();
 		}
 		
-		console.log('callback start')
 		canvas.current = new fabric.Canvas(element, {
 			preserveObjectStacking: true,
 		});

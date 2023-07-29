@@ -22,8 +22,6 @@ const ProtectedDesignRoute = (WrappedComponent: React.FC) => {
 
 				const designPermission = await getDesignPermission(design.id, currentUser.id);
 				dispatch(setDesignPermission(designPermission))
-
-				return <WrappedComponent {...props} />;
 			} catch (err) {
 				console.error('Error fetch design: ', err);
 				router.replace('/error?message=authorization' )

@@ -26,7 +26,23 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const template = useAppSelector((state) => state.app.template);
-	// const permission = useAppSelector(state => state.app.templatePermission);
+
+
+	useEffect(() => {
+		// update immediately when user leave
+		async function handleBeforeUnload (){
+			if (!template || !canvas.current){
+				return;
+			}
+			await updateTemplate(template.id, {elements: canvas.current.getObjects()});
+		}
+
+		window.addEventListener('beforeunload',handleBeforeUnload)
+
+		return () => {
+			window.removeEventListener('beforeunload', handleBeforeUnload);	
+		}
+	})
 
 	// loading elements in the first time
 	useEffect(() => {
@@ -216,9 +232,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		function onBeforeTransformObject(opt: fabric.IEvent): void {
-			console.log('[x] Before transforming object: ', opt.transform);
-			console.log(opt);
-
 			const _activeObjs = canvas.current.getActiveObjects();
 			const activeObjs = _activeObjs.map((el) => {
 				// calc actual left, top and angle

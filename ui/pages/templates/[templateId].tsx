@@ -28,20 +28,8 @@ const TemplateDesign: React.FC = () => {
 		token: { colorBgContainer },
 	} = theme.useToken();
 
-	const [showSider, setShowSider] = useState(false);
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const template = useAppSelector((state) => state.app.template);
-	const templatePermission = useAppSelector((state) => state.app.templatePermission);
-
-	useEffect(() => {
-		if (!currentUser || !template) {
-			return;
-		}
-
-		if (currentUser.id == template.user.id || (templatePermission && templatePermission.type === 'edit')) {
-			setShowSider(true);
-		}
-	}, [currentUser, template, templatePermission]);
 
 	return (
 		<ProtectedPage>
@@ -56,16 +44,14 @@ const TemplateDesign: React.FC = () => {
 						<Header />
 
 						<Layout>
-							{showSider && (
-								<Sider
-									width='fit-content'
-									style={{
-										background: colorBgContainer,
-									}}
-								>
-									<Panel />
-								</Sider>
-							)}
+							<Sider
+								width='fit-content'
+								style={{
+									background: colorBgContainer,
+								}}
+							>
+								<Panel />
+							</Sider>
 
 							<Layout
 								style={{

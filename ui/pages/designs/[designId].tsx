@@ -35,24 +35,10 @@ const Design: React.FC = () => {
 		token: { colorBgContainer },
 	} = theme.useToken();
 
-
 	const socket = useRef<Socket>(null);
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const design = useAppSelector((state) => state.app.design);
-	const designPermission = useAppSelector((state) => state.app.designPermission);
 
-	// useEffect(() => {
-	// 	if (!currentUser || !design) {
-	// 		return;
-	// 	}
-
-	// 	if (
-	// 		(currentUser.id == design.user.id) ||
-	// 		(designPermission && designPermission.type === 'edit')
-	// 	) {
-	// 		setShowSider(true);
-	// 	}
-	// }, [currentUser, design, designPermission]);
 
 	// Socket
 	// connect socket
@@ -105,14 +91,14 @@ const Design: React.FC = () => {
 							<Header />
 
 							<Layout>
-									<Sider
-										width='fit-content'
-										style={{
-											background: colorBgContainer,
-										}}
-									>
-										<Panel />
-									</Sider>
+								<Sider
+									width='fit-content'
+									style={{
+										background: colorBgContainer,
+									}}
+								>
+									<Panel />
+								</Sider>
 
 								<Flex
 									backgroundColor='#f5f5f5'

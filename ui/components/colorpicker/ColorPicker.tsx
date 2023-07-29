@@ -36,7 +36,6 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 		}
 
 		if (color === getFirstObj(activeObjects.objects, forTypes)[objectKey]) {
-			console.log(color);
 			return;
 		}
 

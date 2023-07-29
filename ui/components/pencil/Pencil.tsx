@@ -53,7 +53,6 @@ const Pencils: React.FC<PencilsProps> = ({}) => {
 			return;
 		}
 
-		console.log('hier');
 
 		canvas.current.isDrawingMode = true;
 

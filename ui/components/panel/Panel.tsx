@@ -20,6 +20,7 @@ import ImagePanelContent from './ImagePanelContent';
 import TextPanelContent from './TextPanelContent';
 import DrawPanelContent from './DrawPanelContent';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
+import { useAppSelector } from '@store/hooks';
 
 interface PanelSidebarProps {
 	children: React.ReactNode;
@@ -78,9 +79,6 @@ function a11yProps(index: number): { id: string; 'aria-controls': string } {
 const Panel: React.FC = () => {
 	const [value, setValue] = React.useState(0);
 	const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
-
-	const canvas = useContext(FabricCanvasContext);
-	console.log(canvas)
 
 	const handleChange = (event: React.SyntheticEvent, newValue: any) => {
 		setIsSidebarOpen(true);
