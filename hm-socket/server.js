@@ -31,7 +31,6 @@ const socketIo = require('socket.io')(server, {
 	allowEIO3: true,
 });
 
-let countErrors = 0;
 let designRooms = [];
 let users = {};
 
@@ -159,25 +158,6 @@ const startServer = () => {
 // Start server initially
 startServer();
 
-const restartInterval = 10 * 1000; // 10 seconds
-
-const restartServer = () => {
-	console.log('[*] Restarting server...');
-	try {
-		server.close();
-	} catch (err) {
-		console.log('[!] Error occured while closing server: ', err);
-	}
-	startServer();
-};
-
-// check error and restart interval
-setInterval(() => {
-	if (countErrors) {
-		restartServer();
-		countErrors = 0;
-	}
-}, restartInterval);
 
 // Handler other process errors
 process.on('unhandledRejection', (error) => {
