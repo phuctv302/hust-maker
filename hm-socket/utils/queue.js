@@ -1,4 +1,5 @@
 const amqp = require('amqplib');
+const AppUtils = require('./app.utils');
 require('dotenv').config({ path: './config.env' });
 
 class QueueConnection {
@@ -19,7 +20,8 @@ class QueueConnection {
 				});
 				console.log('[x] Connected to RabbitMQ');
 			} catch (error) {
-				console.error('[!] Error connecting to RabbitMQ:', error);
+				AppUtils.writeErrorLog(err);
+				console.error('[!] Error connecting to RabbitMQ:');
 			}
 		}
 		return this.connection;
@@ -31,7 +33,8 @@ class QueueConnection {
 				await this.connection.close();
 				console.log('Connection to RabbitMQ closed');
 			} catch (error) {
-				console.error('Error closing RabbitMQ connection:', error);
+				AppUtils.writeErrorLog(error);
+				console.error('Error closing RabbitMQ connection:');
 			}
 		}
 	}
@@ -50,7 +53,8 @@ class QueueConnection {
 
 			console.log('[x] Send data to queue: ', this.queueName);
 		} catch (err) {
-			console.log(` [!] Error publishing message: ${err}`);
+			AppUtils.writeErrorLog(err);
+			console.log(` [!] Error publishing message`);
 		}
 	}
 

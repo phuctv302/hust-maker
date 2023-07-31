@@ -4,6 +4,7 @@ const http = require('http');
 const app = express();
 const AutoSaver = require('true-autosaver');
 const server = http.createServer(app);
+const AppUtils = require('./utils/app.utils');
 
 app.enable('trust proxy');
 
@@ -11,12 +12,13 @@ const { queue_names } = require('./constants');
 
 const ArrayUtils = require('./utils/array');
 const QueueConnection = require('./utils/queue');
+const AppUtils = require('./utils/app.utils');
 
 dotenv.config({ path: './config.env' });
 
 process.on('uncaughtException', (error) => {
+	AppUtils.writeErrorLog(err);;
 	console.error('Uncaught Exception:');
-	console.log(error.name, error.message);
 
 	process.exit(1);
 });
@@ -38,7 +40,7 @@ const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE_TEST);
 
 socketIo.on('connection', async (socket) => {
 	///Handle khi có connect từ client tới
-	console.log('New client connected ' + socket.id);
+	console.log('New client connected ');
 
 	const autoSaver = new AutoSaver(
 		`Design:${socket.id}`,
@@ -79,7 +81,6 @@ socketIo.on('connection', async (socket) => {
 
 		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
 		await socket.to(data?.id).emit('sendDataServer', data);
-		console.log('[x] Broadcast data from Server: ', data.id);
 	});
 
 	socket.on('update-layer', async function (data) {
@@ -93,7 +94,6 @@ socketIo.on('connection', async (socket) => {
 
 		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
 		await socket.to(data.id).emit('updated-layer', data);
-		console.log('[x] Broadcast data from Server: ', data.id);
 	});
 
 	// socket.on('cursor-position', (cursorData) => {
@@ -122,7 +122,7 @@ socketIo.on('connection', async (socket) => {
 		onlineJoiners = ArrayUtils.filterUniqueByKey(onlineJoiners);
 		socketIo.to(designId).emit('update-online-joiners', onlineJoiners);
 
-		console.log(`Socket ${socket.id} joined design ${designId}`);
+		console.log(`New client joined design`);
 	});
 
 	socket.on('disconnect', async () => {
@@ -162,7 +162,7 @@ startServer();
 // Handler other process errors
 process.on('unhandledRejection', (error) => {
 	console.error('Unhandled Rejection;');
-	console.log(error.name, error.message);
+	AppUtils.writeErrorLog(error);
 
 	// finish all pending request
 	server.close(() => {

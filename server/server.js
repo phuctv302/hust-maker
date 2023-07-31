@@ -7,10 +7,11 @@ const dotenv = require('dotenv');
 
 dotenv.config({ path: './config.env' });
 const app = require('./app');
+const AppUtils = require('./utils/app.utils');
 
 // Uncaught exception
 process.on('uncaughtException', (err) => {
-    console.log(err.name, err.message);
+    AppUtils.writeErrorLog(err);
     console.log('UNCAUGHT EXCEPTION! 💥 Shutting down...');
 
     process.exit(1);
@@ -18,10 +19,7 @@ process.on('uncaughtException', (err) => {
 
 // DATABASE (MONGOOSE)
 // TODO: modify this depends on your type of DB
-const DB = process.env.DATABASE.replace(
-    '<PASSWORD>',
-    process.env.DATABASE_PASSWORD
-);
+const DB = process.env.DATABASE;
 
 mongoose
     .connect(DB, {
@@ -40,7 +38,7 @@ const server = app.listen(port, () => {
 
 // Unhandled Rejection & Sigterm
 process.on('unhandledRejection', (err) => {
-    console.log(err.name, err.message);
+    AppUtils.writeErrorLog(err);
     console.log('UNHANDLED REJECTION! 💥 Shutting down...');
 
     // finish all request pending or being handled before close server
@@ -50,7 +48,10 @@ process.on('unhandledRejection', (err) => {
 });
 
 process.on('SIGTERM', () => {
-    console.log('👋 SIGTERM RECEIVED. Shutting down gracefully...');
+	const message = '👋 SIGTERM RECEIVED. Shutting down gracefully...';
+
+	AppUtils.writeErrorLog(message);
+    console.log(message);
 
     server.close(() => {
         console.log('💥 Process terminated!');

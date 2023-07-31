@@ -4,6 +4,7 @@ const QueueConnection = require('../utils/queue');
 
 const { queue_names } = require('../constants');
 const { filterUniqueByKey } = require('../utils/array');
+const AppUtils = require('../utils/app.utils');
 
 function startWorker() {
 	const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE_TEST);
@@ -16,8 +17,6 @@ function startWorker() {
 		const updateData = filterUniqueByKey(data);
 
 		updateData.forEach(async (el) => {
-			console.log('[x] Updating design: ', el.id);
-
 			if (typeof el.cacheObjects === 'string') {
 				el.cacheObjects = JSON.parse(el.cacheObjects);
 			}
@@ -37,7 +36,8 @@ function startWorker() {
 				);
 				console.log('[x] Success persist data to DB. Updated: ', el.cacheObjects.length);
 			} catch (err) {
-				console.log('Error persisting data to DB: ', err.response?.data?.message);
+				AppUtils.writeErrorLog(err);
+				console.log('Error persisting data to DB');
 			}
 		});
 	});

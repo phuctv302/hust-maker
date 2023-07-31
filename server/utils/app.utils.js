@@ -31,7 +31,7 @@ class AppUtils {
             },
             function (err) {
                 if (err) {
-                    console.log('Cannot log!');
+                    console.log('Cannot log!', err);
                 }
             }
         );

@@ -3,3 +3,4 @@ test/
 config.env
 public/images/
 package-lock.json
+logs/

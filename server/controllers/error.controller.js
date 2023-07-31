@@ -1,4 +1,5 @@
 const AppError = require('../utils/app.error');
+const AppUtils = require('../utils/app.utils');
 
 const handleCastErrorDB = (err) => {
 	const message = `Invalid ${err.path}: ${err.value}.`;
@@ -6,9 +7,9 @@ const handleCastErrorDB = (err) => {
 };
 
 const handleDuplicateFieldsDB = (err) => {
-	const value = err.errmsg.match(/(["'])(\\?.)*?\1/)[0];
+	const values = Object.values(err.keyValue).join(', ');
+	const message = `Duplicate field value: ${values}. Please try another value!`;
 
-	const message = `Duplicate field value: ${value}. Please use another value!`;
 	return new AppError(message, 400);
 };
 
@@ -19,6 +20,7 @@ const handleValidationErrorDB = (err) => {
 	return new AppError(message, 400);
 };
 
+// JWT TOKEN
 const handleJWTError = () => new AppError('Invalid token. Please log in again!', 401);
 
 const handleJWTExpiredError = () => new AppError('Your token has expired! Please log in again.', 401);
@@ -29,25 +31,21 @@ const sendErrorDev = (err, req, res) => {
 		return res.status(err.statusCode).json({
 			status: err.status,
 			error: err,
+			errorName: err.name,
 			message: err.message,
 			stack: err.stack,
 		});
 	}
-
-	// B) RENDER
-	console.error('ERROR 💥', err);
-	return res.status(err.statusCode).render('error', {
-		title: 'Something went wrong!',
-		msg: err.message,
-	});
 };
 
 const sendErrorProd = (err, req, res) => {
 	// A) CHECK URL
 	if (req.originalUrl.startsWith('/api')) {
-		// a) Operational, trusted error: send message to client
+		// a) Operational, trusted error: send handled message to client
 		if (err.isOperational) {
-			console.error('ERROR 💥', err);
+			
+			AppUtils.writeErrorLog(err);
+
 			return res.status(err.statusCode).json({
 				status: err.status,
 				message: err.message,
@@ -56,7 +54,7 @@ const sendErrorProd = (err, req, res) => {
 
 		// b) Programming or other unknown error: don't leak error details
 		// 1) Log error
-		console.error('ERROR 💥', err);
+		AppUtils.writeErrorLog(err);
 
 		// 2) Send generic message
 		return res.status(500).json({
@@ -64,30 +62,9 @@ const sendErrorProd = (err, req, res) => {
 			message: 'Something went very wrong!',
 		});
 	}
-
-	// B) RENDER WEBSITE
-	if (err.isOperational) {
-		// a) Operational, trusted error: send message to client
-		return res.status(err.statusCode).render('error', {
-			title: 'Something went wrong!',
-			msg: err.message,
-		});
-	}
-
-	// b) Programming or other unknown error: don't leak error details
-	// 1) Log error
-	console.error('ERROR 💥', err);
-
-	// 2) Send generic message
-	res.status(500).render('error', {
-		title: 'Something went wrong!',
-		msg: 'Please try again!',
-	});
 };
 
 module.exports = (err, req, res, next) => {
-	// console.log(err.stack);
-
 	err.statusCode = err.statusCode || 500;
 	err.status = err.status || 'error';
 

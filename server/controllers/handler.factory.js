@@ -36,8 +36,6 @@ exports.updateOne = (Model) =>
 exports.createOne = (Model) =>
 	catchAsync(async (req, res, next) => {
 		const doc = await Model.create(req.body);
-		console.log('creating order: ');
-		console.log(req.body.image);
 
 		res.status(201).json({
 			status: 'success',

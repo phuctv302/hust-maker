@@ -33,7 +33,7 @@ module.exports = class Email {
 		}
 
 		// FOR DEV -> nodemailer
-		if (process.env.NODE_ENV === 'production'){
+		if (process.env.NODE_ENV === 'development'){
 			return nodemailer.createTransport({
 				host: process.env.EMAIL_HOST,
 				port: process.env.EMAIL_PORT,

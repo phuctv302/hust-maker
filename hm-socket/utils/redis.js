@@ -1,4 +1,5 @@
 const redis = require('redis');
+const AppUtils = require('./app.utils');
 
 class Redis {
 
@@ -7,7 +8,10 @@ class Redis {
 
 	constructor() {
 		this.client = redis.createClient();
-		this.client.on('error', (err) => console.log(`[!] Redis error: ${err}`));
+		this.client.on('error', (err) => {
+			console.log(`[!] Redis error`);
+			AppUtils.writeErrorLog(err);
+		});
 		this.client
 			.connect()
 			.then(() => console.log('[*] Redis connect successfully!'));

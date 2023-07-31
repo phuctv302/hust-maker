@@ -6,6 +6,7 @@ const ImageAsset = require('../models/image.asset.model');
 const catchAsync = require('../utils/catch.async');
 const APIFeatures = require('../utils/api.features');
 const AppError = require('../utils/app.error');
+const AppUtils = require('../utils/app.utils');
 
 exports.createImageAsset = catchAsync(async (req, res, next) => {
 	if (!req.body.user) {
@@ -74,7 +75,7 @@ exports.deleteImageAsset = catchAsync(async (req, res, next) => {
 
 	await imageAsset.delete();
 
-	fs.unlink(`public/images/image.assets/${fileName}`, (err) => err && console.log(err));
+	fs.unlink(`public/images/image.assets/${fileName}`, (err) => err && AppUtils.writeErrorLog(err));
 
 	// SEND RESPONSE
 	res.status(200).json({

@@ -79,7 +79,6 @@ exports.createDesign = catchAsync(async (req, res, next) => {
 	const { templateId } = req.params;
 
 	const product = await Product.findById(productId);
-	console.log(productId)
 	if (!product) {
 		return next(new AppError('No product found with that id', 404));
 	}
