@@ -248,7 +248,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 								toggle={
 									<Avatar
 										size={50}
-										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`}
+										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`}
 										style={{ transition: 'all 0.3s ease', cursor: 'pointer' }}
 									/>
 								}
@@ -300,7 +300,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 						>
 							<Avatar
 								size={collapsed ? 40 : 50}
-								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`}
+								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`}
 								style={{ transition: 'all 0.3s ease' }}
 							/>
 						</Box>

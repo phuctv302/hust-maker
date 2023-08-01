@@ -40,18 +40,16 @@ const Design: React.FC = () => {
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const design = useAppSelector((state) => state.app.design);
 
-
 	// Socket
 	// connect socket
 	React.useEffect(() => {
 		let newSocket: Socket;
-		
-		if (publicRuntimeConfig.NODE_ENV === 'development'){
+
+		if (publicRuntimeConfig.NODE_ENV === 'development') {
 			newSocket = io('localhost:3001', {
 				path: '/hm-socket',
 				transports: ['websocket', 'polling'],
 			});
-			
 		} else {
 			newSocket = io({
 				host: SOCKET_HOST,
@@ -61,7 +59,6 @@ const Design: React.FC = () => {
 				transports: ['websocket', 'polling'],
 			});
 		}
-
 
 		newSocket.on('connect', () => console.log('[x] Socket connected successfully!'));
 		newSocket.on('connect_error', (err) => {
@@ -122,30 +119,23 @@ const Design: React.FC = () => {
 									<Toolbox />
 									<MenuContext>
 										<Content
-											onMouseEnter={(e) => {
-												const target = e.target as HTMLElement;
-												target.parentElement.style.outlineColor = 'green';
-												target.parentElement.style.outlineStyle = 'solid';
-
-											}}
-											onMouseLeave={(e) => {
-												const target = e.target as HTMLElement;
-												target.parentElement.style.outlineColor = 'none';
-												target.parentElement.style.outlineStyle = 'none';
-
-											}}
 											style={{
-												padding: 0,
-												margin: '0 auto',
-												marginTop: 20,
-												marginBottom: 20,
-												background: '#f5f5f5',
-												flex: 1,
-												position: 'relative',
-												overflow: 'hidden',
+												margin: 0,
+												minHeight: 300,
+												background: colorBgContainer,
 											}}
 										>
-											<Canvas />
+											<Flex
+												backgroundColor='#f5f5f5'
+												sx={{
+													alignItems: 'center',
+													justifyContent: 'center',
+													height: '100%',
+													padding: '20px 0',
+												}}
+											>
+												<Canvas />
+											</Flex>
 										</Content>
 									</MenuContext>
 

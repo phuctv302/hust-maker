@@ -1,4 +1,4 @@
-import React, { useContext, useCallback, useEffect, RefObject } from 'react';
+import React, { useContext, useCallback, useEffect, RefObject, useRef } from 'react';
 import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
 import { v4 as uuid } from 'uuid';
@@ -45,7 +45,7 @@ let lastCursorPosition;
 const Canvas: React.FC<CanvasProps> = ({}) => {
 	const fabricRef = useFabricCanvas();
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
-	const canvasContainer = document.getElementById('canvas');
+	const canvasWrapperRef = useRef(null);
 	const socket: Socket = useContext(SocketContext);
 	const dispatch = useAppDispatch();
 
@@ -885,27 +885,40 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		fabric.Image.fromURL(
-			`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${design.product.image}`,
+			`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${design.product.image}`,
 			(image: fabric.Image) => {
-				let scaleX = canvas.current.getWidth() / image.width;
-				let scaleY = canvas.current.getHeight() / image.height;
-				if (image.height >= image.width) {
-					scaleX = scaleY;
-					if (canvas.current.getWidth() < image.width * scaleX) {
-						scaleX = scaleX * (canvas.current.getWidth() / (image.width * scaleX));
-					}
+				// let scaleX = canvas.current.getWidth() / image.width;
+				// let scaleY = canvas.current.getHeight() / image.height;
+				// if (image.height >= image.width) {
+				// 	scaleX = scaleY;
+				// 	if (canvas.current.getWidth() < image.width * scaleX) {
+				// 		scaleX = scaleX * (canvas.current.getWidth() / (image.width * scaleX));
+				// 	}
+				// } else {
+				// 	scaleY = scaleX;
+				// 	if (canvas.current.getHeight() < image.height * scaleX) {
+				// 		scaleX = scaleX * (canvas.current.getHeight() / (image.height * scaleX));
+				// 	}
+				// }
+
+				const imageRatio = image.width / image.height;
+				let scale = 1;
+				if (image.width > image.height) {
+					scale = 500 / image.width;
+					canvas.current.setWidth(500).setHeight(500 / imageRatio);
 				} else {
-					scaleY = scaleX;
-					if (canvas.current.getHeight() < image.height * scaleX) {
-						scaleX = scaleX * (canvas.current.getHeight() / (image.height * scaleX));
-					}
+					scale = 500 / image.height;
+					canvas.current.setHeight(500).setWidth(500 * imageRatio);
 				}
 
 				canvas.current.setBackgroundImage(image, canvas.current.renderAll.bind(canvas.current));
 
 				// TODO: center the background image
-				canvas.current.setWidth(image.width);
-				canvas.current.zoomToPoint(new fabric.Point(image.left, image.top), scaleX);
+				// canvas.current.setWidth(image.width).setHeight(image.height);
+				// canvasWrapperRef.current.style.width = image.width;
+				// canvasWrapperRef.current.style.height = image.height;
+				// const zoomPoint = { x: canvas.current.getCenter().top, y: canvas.current.getCenter().left };
+				canvas.current.zoomToPoint(new fabric.Point(image.top, image.left), scale);
 
 				canvas.current.renderAll();
 			},
@@ -932,11 +945,11 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		initCustomMethods(canvas.current);
 
-		canvas.current.setWidth(canvas.current.wrapperEl.parentNode.offsetWidth);
-		canvas.current.setHeight(canvas.current.wrapperEl.parentNode.offsetHeight);
+		// canvas.current.setWidth(canvas.current.wrapperEl.parentNode.offsetWidth);
+		// canvas.current.setHeight(canvas.current.wrapperEl.parentNode.offsetHeight);
 
-		// canvas.current.setDimensions({width: 1, height: 1}, {cssOnly: true});
 		addBackground();
+
 		fabric.Object.prototype.borderColor = '#7d2ae8';
 		fabric.Object.prototype.cornerColor = '#ffffff';
 		fabric.Object.prototype.cornerStyle = 'circle';
@@ -1005,10 +1018,10 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			ctx.restore();
 		}
 
-		const resizeObserver = initResizeObserver();
+		// const resizeObserver = initResizeObserver();
 
 		return () => {
-			resizeObserver.disconnect();
+			// resizeObserver.disconnect();
 		};
 	}, [design]);
 
@@ -1057,9 +1070,15 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	};
 
 	return (
-		<div style={{ width: '100%', height: '100%' }} tabIndex={0} onKeyUp={handleOnKeyUp} onKeyDown={handleOnKeyDown}>
+		<Box
+			ref={canvasWrapperRef}
+			sx={{ ':hover': { outline: '2px solid green' } }}
+			tabIndex={0}
+			onKeyUp={handleOnKeyUp}
+			onKeyDown={handleOnKeyDown}
+		>
 			<canvas id='canvas' ref={fabricRef}></canvas>
-		</div>
+		</Box>
 	);
 };
 

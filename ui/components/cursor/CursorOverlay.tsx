@@ -18,7 +18,7 @@ const CursorOverlay: React.FC<CursorOverlayProps> = ({}) => {
 				return (
 					<Flex key={index} sx={{ position: 'absolute', left: c.x, top: c.y, transition: '0.1s' }}>
 						<CursorIcon width={16} height={16} />
-						<Avatar size={20} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${c.avatar}`} />
+						<Avatar size={20} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${c.avatar}`} />
 					</Flex>
 				);
 			})}

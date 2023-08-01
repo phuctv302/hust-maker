@@ -57,7 +57,7 @@ const AccountsTable: React.FC<AccountsTableProps> = ({}) => {
 			render: (value) => (
 				<img
 					style={{ objectFit: 'contain', width: '100%' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${value}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${value}`}
 					alt='avatar'
 				/>
 			),

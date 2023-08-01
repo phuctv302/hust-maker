@@ -56,7 +56,7 @@ function DesignItem({ design }) {
 			<Flex className='image' sx={{ width: '50px', alignItems: 'center', justifyContent: 'center' }}>
 				<img
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/designs/${design.thumbnail}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${design.thumbnail}`}
 					alt={design.name}
 				/>
 			</Flex>

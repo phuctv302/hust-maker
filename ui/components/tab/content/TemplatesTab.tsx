@@ -125,13 +125,13 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 								<CustomCard
 									title={el.name}
 									description={el.description || <>...</>}
-									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/templates/${el.thumbnail}`}
+									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`}
 									actions={[
 										<Dropdown placement='bottom' menu={{ items }}>
 											<SettingOutlined key='setting' />
 										</Dropdown>,
 									]}
-									avatar={<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`} />}
+									avatar={<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`} />}
 								/>
 							</Box>
 						);

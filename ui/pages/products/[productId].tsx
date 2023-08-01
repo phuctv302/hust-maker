@@ -145,7 +145,7 @@ const Product: React.FC = () => {
 			return;
 		}
 
-		fabric.Image.fromURL(`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${product.image}`, (image: any) => {
+		fabric.Image.fromURL(`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${product.image}`, (image: any) => {
 			image.scaleToWidth(editor.canvas.width);
 			image.scaleToWidth(editor.canvas.height);
 

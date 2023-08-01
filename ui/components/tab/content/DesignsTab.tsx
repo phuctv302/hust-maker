@@ -123,15 +123,15 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 									description={el.description || '...'}
 									imageUrl={
 										el.thumbnail
-											? `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/designs/${el.thumbnail}`
-											: `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${el.product.image}`
+											? `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`
+											: `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.product.image}`
 									}
 									actions={[
 										<Dropdown placement='bottom' menu={{ items }}>
 											<SettingOutlined key='setting' />
 										</Dropdown>,
 									]}
-									avatar={<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${el.user?.image}`} />}
+									avatar={<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.user?.image}`} />}
 								/>
 							</Box>
 						);

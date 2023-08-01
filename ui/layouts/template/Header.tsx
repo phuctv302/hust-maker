@@ -206,7 +206,7 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 					</Flex>
 
 					<Box>
-						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser.image}`} />
+						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser.image}`} />
 					</Box>
 				</Flex>
 			</Flex>

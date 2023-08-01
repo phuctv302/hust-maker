@@ -73,7 +73,7 @@ exports.createPermission = catchAsync(async (req, res, next) => {
 		return next(new AppError('Can not invite yourself', 400));
 	}
 
-	const permission = await Permission.findOne({user: user.id});
+	const permission = await Permission.findOne({user: user.id, design: designId});
 	if (permission){
 		return next(new AppError('You invited this people', 400));
 	}

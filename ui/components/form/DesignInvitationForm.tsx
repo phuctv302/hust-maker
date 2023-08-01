@@ -352,6 +352,6 @@ async function sendInvitation(email: string, access: string, designId: string) {
 		return null;
 	} catch (err) {
 		console.log(err);
-		toast.error(err.response.data.message);
+		toast.error(err.response?.data?.message || err);
 	}
 }

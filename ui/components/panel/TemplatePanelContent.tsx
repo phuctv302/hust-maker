@@ -115,7 +115,7 @@ function TemplateItem({ template, onClick, isLast, newLimit, ...other }) {
 		observer.observe(templateRef.current);
 	}, [isLast]);
 
-	const thumbnailUrl = `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/templates/${template.thumbnail}`;
+	const thumbnailUrl = `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${template.thumbnail}`;
 	return (
 		<Flex
 			ref={templateRef}

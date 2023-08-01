@@ -77,7 +77,7 @@ function ProductItem({ product, onClick }) {
 			<Box className='image' sx={{ width: '50px' }}>
 				<img
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/products/${product.image}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${product.image}`}
 					alt={product.name}
 				/>
 			</Box>

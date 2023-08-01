@@ -114,7 +114,7 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 								<CustomCard
 									title={el.name || el.image}
 									description={`Image - Uploaded ${dayjs().to(dayjs(el.createdAt))}`}
-									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/image.assets/${el.image}`}
+									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.image}`}
 									actions={[
 										<Dropdown placement='bottom' menu={{ items }}>
 											<SettingOutlined key='setting' />

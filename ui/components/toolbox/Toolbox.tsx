@@ -72,6 +72,7 @@ const Toolbox: React.FC<ToolboxProps> = ({
 			padding={10}
 			bg='#fff'
 			sx={{
+				zIndex: 1,
 				alignItems: 'center',
 				justifyContent: 'flex-start',
 				height: '50px',

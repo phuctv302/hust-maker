@@ -215,7 +215,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 										}}
 										key={el.name}
 										alt={el.name}
-										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${el.image}`}
+										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.image}`}
 									/>
 								</Tooltip>
 							))}
@@ -287,7 +287,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 					</Flex>
 
 					<Box>
-						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser.image}`} />
+						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser.image}`} />
 					</Box>
 				</Flex>
 			</Flex>

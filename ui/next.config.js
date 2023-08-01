@@ -21,12 +21,33 @@ module.exports = {
 		STATIC_CLOUD_PATH: process.env.STATIC_CLOUD_PATH,
 		IMAGE_CLOUD_PATH: process.env.IMAGE_CLOUD_PATH,
 		API_URL: process.env.API_URL,
-		STATIC_CLOUD_PATH: process.env.STATIC_CLOUD_PATH,
 		SOCKET_HOST: process.env.SOCKET_HOST,
 		SOCKET_PORT: process.env.SOCKET_PORT,
 		SOCKET_URL: process.env.SOCKET_URL,
 		SOCKET_PROTOCOL: process.env.SOCKET_PROTOCOL,
 	},
+
+	images: {
+		remotePatterns: [
+			{
+				protocol: process.env.SERVER_PROTOCOL,
+				hostname: process.env.SERVER_HOST,
+			},
+			{
+				protocol: 'http',
+				hostname: '127.0.0.1',
+			},
+			{
+				protocol: 'https',
+				hostname: 'hydeparkwinterwonderland.com',
+			},
+			{
+				protocol: 'https',
+				hostname: 'wembleypark.com',
+			},
+		],
+	},
+
 	typescript: {
 		ignoreBuildErrors: true,
 	},

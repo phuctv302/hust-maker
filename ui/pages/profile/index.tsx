@@ -91,7 +91,7 @@ const Profile: React.FC<ProfileProps> = ({}) => {
 							<img
 								height={250}
 								style={{ width: '100%', objectFit: 'contain' }}
-								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${currentUser?.image}`}
+								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`}
 								alt='avatar'
 							/>
 							<input

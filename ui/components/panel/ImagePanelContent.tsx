@@ -129,7 +129,7 @@ function ImageItem({ image, isLast, onClick, onRemove, newLimit, ...other }) {
 		observer.observe(imageRef.current);
 	}, [isLast]);
 
-	const imageUrl = `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/image.assets/${image.image}`;
+	const imageUrl = `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${image.image}`;
 	return (
 		<Flex
 			ref={imageRef}

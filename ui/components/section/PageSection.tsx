@@ -83,7 +83,7 @@ const PageSection: React.FC<PageSectionProps> = ({ title, action, imageField, ty
 						description = (
 							<Flex sx={{ alignItems: 'center' }}>
 								<Box>
-									<Avatar size={32} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/users/${el.user.image}`} />
+									<Avatar size={32} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.user.image}`} />
 								</Box>
 
 								<Box>
@@ -101,7 +101,7 @@ const PageSection: React.FC<PageSectionProps> = ({ title, action, imageField, ty
 								onClick={async (e) => await handleClick(el)}
 								key={index}
 								title={el.name + index}
-								imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${type}/${el[imageField]}`}
+								imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el[imageField]}`}
 								width={200}
 								height={150}
 								description={description}

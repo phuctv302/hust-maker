@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Flex, Box } from 'theme-ui';
 
 import { Card, CardProps, Typography } from 'antd';
+import Image from 'next/image';
 
 const { Meta } = Card;
 const { Text } = Typography;
@@ -54,8 +55,9 @@ const CustomCard: React.FC<CustomCardProps> = forwardRef<HTMLDivElement, CustomC
 								maxWidth: '100%',
 								maxHeight: '100%',
 							}}
-							alt='example'
+							alt=''
 							src={imageUrl}
+							loading='lazy'
 						/>
 					</Flex>
 				</Link>
