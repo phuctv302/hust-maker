@@ -16,8 +16,8 @@ router.use(authController.protect);
 router.patch('/my-password', userController.updatePassword);
 router.patch(
   '/me',
-  handlerImage.uploadImage('image', 'users', true),
-  handlerImage.resizeImage('users', 500, 500),
+  handlerImage.uploadImage('image'),
+  handlerImage.resizeImage(500, 500),
   userController.updateMe
 );
 

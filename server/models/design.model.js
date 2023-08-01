@@ -57,6 +57,10 @@ designSchema.pre('save', async function (next) {
 	product.numDesigns += 1;
 	await product.save();
 
+	if (!this.thumbnail) {
+		this.thumbnail = product.image;
+	}
+
 	next();
 });
 

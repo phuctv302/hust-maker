@@ -1,6 +1,7 @@
 const { promisify } = require('util');
-const unidecode = require('unidecode');
 const jwt = require('jsonwebtoken');
+const fs = require('fs');
+const util = require('util');
 
 const User = require('../models/user.model');
 const catchAsync = require('../utils/catch.async');
@@ -8,6 +9,10 @@ const factory = require('./handler.factory');
 const AppError = require('../utils/app.error');
 const APIFeatures = require('../utils/api.features');
 const handlerFactory = require('./handler.factory');
+const { uploadBufferImageToS3 } = require('../services/s3');
+
+const writeFileAsync = util.promisify(fs.writeFile);
+
 
 exports.getUserFromToken = catchAsync(async (req, res, next) => {
 	const { token } = req.body;
@@ -64,7 +69,16 @@ exports.updateMe = catchAsync(async (req, res, next) => {
 	const filteredBody = handlerFactory.filterObj(req.body, 'name', 'email');
 
 	if (req.file) {
-		filteredBody.image = req.file.filename;
+		if (process.env.NODE_ENV === 'development') {
+			await writeFileAsync(`public/images/users/${req.file.filename}`, req.file.buffer)
+
+			filteredBody.image = `users/${req.file.filename}`;
+		}
+
+		if (process.env.NODE_ENV === 'production') {
+			const result = await uploadBufferImageToS3(req.file.buffer, req.file.filename, 'users');
+			filteredBody.image = result.Key;
+		}
 	}
 
 	const updatedUser = await User.findByIdAndUpdate(req.user._id, filteredBody, {

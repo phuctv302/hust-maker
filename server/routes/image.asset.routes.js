@@ -11,7 +11,11 @@ router.use(authController.protect);
 router
 	.route('/')
 	.get(imageAssetController.getImagesByUser)
-	.post(handlerImage.uploadImage('image', 'image.assets'), imageAssetController.createImageAsset);
+	.post(
+		handlerImage.uploadImage('image'),
+		handlerImage.resizeImage(2000),
+		imageAssetController.createImageAsset
+	);
 
 router.route('/:id').delete(imageAssetController.deleteImageAsset).patch(imageAssetController.updateImageAsset);
 

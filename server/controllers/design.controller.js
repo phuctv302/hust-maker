@@ -1,4 +1,5 @@
 const fs = require('fs');
+const util = require('util');
 
 const Design = require('../models/design.model');
 const Permission = require('../models/design.permission.model');
@@ -9,6 +10,9 @@ const factory = require('./handler.factory');
 const APIFeatures = require('../utils/api.features');
 const Template = require('../models/template.model');
 const DesignPermission = require('../models/design.permission.model');
+const { uploadFile, uploadBase64ImageToS3 } = require('../services/s3');
+
+const writeFileAsync = util.promisify(fs.writeFile);
 
 exports.searchMines = catchAsync(async (req, res, next) => {
 	const searchQuery = req.query.q;
@@ -163,16 +167,24 @@ exports.updateDesign = catchAsync(async (req, res, next) => {
 		const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
 		const bufferData = Buffer.from(base64Data, 'base64');
 
-		const destFolder = `public/images/designs`;
-		if (!fs.existsSync(destFolder)){
-			fs.mkdirSync(destFolder, {recursive: true});
+		const filename = `design-${id}.png`;
+		if (process.env.NODE_ENV === 'development'){
+			const destFolder = `public/images/designs`;
+			if (!fs.existsSync(destFolder)){
+				fs.mkdirSync(destFolder, {recursive: true});
+			}
+	
+			const filePath = `${destFolder}/${filename}`;
+			await writeFileAsync(`${filePath}`, bufferData);
+
+			req.body.thumbnail = `designs/${filename}`;
 		}
 
-		const filename = `${id}-update.png`;
-		const filePath = `${destFolder}/${filename}`;
-		fs.writeFileSync(`${filePath}`, bufferData);
+		if (process.env.NODE_ENV === 'production'){
+			const result = await uploadBase64ImageToS3(thumbnail, filename, 'designs');
+			req.body.thumbnail = result.Key;
+		}
 
-		req.body.thumbnail = filename;
 	}
 
 	const updatedDesign = await Design.findByIdAndUpdate(id, req.body, {

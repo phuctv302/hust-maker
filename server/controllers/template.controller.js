@@ -1,5 +1,6 @@
 const uuidv4 = require('uuid/v4');
 const fs = require('fs');
+const util = require('util');
 
 const Template = require('../models/template.model');
 const TemplatePermission = require('../models/template.permission.model');
@@ -8,6 +9,9 @@ const handlerFactory = require('./handler.factory');
 const catchAsync = require('../utils/catch.async');
 const AppError = require('../utils/app.error');
 const APIFeatures = require('../utils/api.features');
+const { uploadBase64ImageToS3 } = require('../services/s3');
+
+const writeFileAsync = util.promisify(fs.writeFile);
 
 exports.createTemplate = catchAsync(async (req, res, next) => {
 	req.body.user = req.user.id;
@@ -35,19 +39,27 @@ exports.updateTemplate = catchAsync(async (req, res, next) => {
 	}
 
 	if (thumbnail) {
-		const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
-		const bufferData = Buffer.from(base64Data, 'base64');
 
-		const destFolder = `public/images/templates`;
-		if (!fs.existsSync(destFolder)){
-			fs.mkdirSync(destFolder, {recursive: true});
+		const filename = `template-${id}.png`;
+		if (process.env.NODE_ENV === 'development'){
+			const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
+			const bufferData = Buffer.from(base64Data, 'base64');
+	
+			const destFolder = `public/images/templates`;
+			if (!fs.existsSync(destFolder)){
+				fs.mkdirSync(destFolder, {recursive: true});
+			}
+	
+			const filePath = `${destFolder}/${filename}`;
+			await writeFileAsync(`${filePath}`, bufferData);
+	
+			req.body.thumbnail = `templates/${filename}`;
 		}
 
-		const filename = `${id}.png`;
-		const filePath = `${destFolder}/${filename}`;
-		fs.writeFileSync(`${filePath}`, bufferData);
-
-		req.body.thumbnail = filename;
+		if (process.env.NODE_ENV === 'production'){
+			const result = await uploadBase64ImageToS3(thumbnail, filename, 'templates');
+			req.body.thumbnail = result.Key;
+		}
 	}
 
 	const updatedTemplate = await Template.findByIdAndUpdate(id, req.body, {

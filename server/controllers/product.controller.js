@@ -1,13 +1,31 @@
+const fs = require('fs');
+const util = require('util');
+
 const Product = require('../models/product.model');
 const factory = require('./handler.factory');
 const catchAsync = require('../utils/catch.async');
 const APIFeatures = require('../utils/api.features');
 const handlerFactory = require('./handler.factory');
 const AppError = require('../utils/app.error');
+const { uploadBufferImageToS3 } = require('../services/s3');
+
+const writeFileAsync = util.promisify(fs.writeFile);
 
 exports.createProduct = catchAsync(async (req, res, next) => {
-	req.body.image = req.file.filename;
 	req.body.user = req.user.id;
+
+	if (process.env.NODE_ENV === 'development') {
+		const localPath = `products/${req.file.filename}`;
+
+		await writeFileAsync(`public/images/${localPath}`, req.file.buffer);
+
+		req.body.image = localPath;
+	}
+
+	if (process.env.NODE_ENV === 'production') {
+		const result = await uploadBufferImageToS3(req.file.buffer, req.file.filename, 'products');
+		req.body.image = result.Key;
+	}
 
 	const newProduct = await Product.create(req.body);
 
@@ -60,7 +78,7 @@ exports.updateProduct = catchAsync(async (req, res, next) => {
 		return next(new AppError('No product found with that id', 404));
 	}
 
-	if (req.user.id != product.user){
+	if (req.user.id != product.user) {
 		return next(new AppError('Only creator can update product', 401));
 	}
 
@@ -79,18 +97,18 @@ exports.updateProduct = catchAsync(async (req, res, next) => {
 });
 
 exports.deleteProduct = catchAsync(async (req, res, next) => {
-	const {id} = req.params;
+	const { id } = req.params;
 
 	const product = await Product.findById(id);
 	if (!product) {
 		return next(new AppError('No product found with that id', 404));
 	}
 
-	if (req.user.id != product.user && req.user.role !== 'owner'){
+	if (req.user.id != product.user && req.user.role !== 'owner') {
 		return next(new AppError('You are not creator of this product', 400));
 	}
 
-	if (product.numDesigns > 0){
+	if (product.numDesigns > 0) {
 		return next(new AppError('There are some designs using this product', 400));
 	}
 
@@ -99,8 +117,8 @@ exports.deleteProduct = catchAsync(async (req, res, next) => {
 	res.status(200).json({
 		status: 'success',
 		message: 'Delete product successfully',
-		data: null
+		data: null,
 	});
-})
+});
 
 exports.getProduct = factory.getOne(Product);
