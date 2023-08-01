@@ -145,7 +145,7 @@ const AccountsTable: React.FC<AccountsTableProps> = ({}) => {
 	};
 
 	const fetchData = async (pagination?, filters?, sorter?, query?) => {
-		const data: any = await getData(pagination, filters, sorter, query);
+		const data: any = await getData(pagination, filters, sorter, query, columns);
 
 		setUsers(data.data);
 		setTotal(data.total);
@@ -208,7 +208,8 @@ async function getData(
 	pagination: TablePaginationConfig,
 	filter: Record<string, FilterValue>,
 	sorter: SorterResult<DataType>,
-	query: string
+	query: string,
+	columns: ColumnsType<DataType>,
 ) {
 	let sort = '';
 	if (sorter && sorter.column) {
