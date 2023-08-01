@@ -77,7 +77,7 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 				position: 'sticky',
 				width: '100%',
 				zIndex: 10,
-				background: 'linear-gradient(90deg, #00c4cc, #7d2ae8)',
+				background: '#000',
 			}}
 		>
 			{/* Left side of header */}

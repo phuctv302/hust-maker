@@ -1,3 +1,6 @@
+import { toast } from "react-toastify";
+import FontFaceObserver from 'fontfaceobserver';
+
 export const handleRedo = (
 	present: {
 		actionType?: string;
@@ -181,3 +184,17 @@ export const handleUndo = (
 			break;
 	}
 };
+
+export function loadAndUseFont(font: string, callback: () => void) {
+	const myFont = new FontFaceObserver(font);
+	myFont
+		.load()
+		.then(function () {
+			// when font is loaded, use it
+			callback();
+		})
+		.catch(function (e) {
+			console.log(e);
+			toast.error('Error loading font: ' + font);
+		});
+}

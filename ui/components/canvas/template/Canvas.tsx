@@ -10,15 +10,10 @@ import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActi
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 import { updateTemplate } from 'services/dbhandler';
 import { initCustomMethods } from '@utils/canvas/canvas';
-
-interface LayerProps {
-	id: string;
-	index: number;
-}
+import { loadAndUseFont } from '@utils/canvas/handler';
 
 interface CanvasProps {}
 
-let canSave = true;
 const Canvas: React.FC<CanvasProps> = ({}) => {
 	const fabricRef = useFabricCanvas();
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
@@ -27,22 +22,21 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const template = useAppSelector((state) => state.app.template);
 
-
 	useEffect(() => {
 		// update immediately when user leave
-		async function handleBeforeUnload (){
-			if (!template || !canvas.current){
+		async function handleBeforeUnload() {
+			if (!template || !canvas.current) {
 				return;
 			}
-			await updateTemplate(template.id, {elements: canvas.current.getObjects()});
+			await updateTemplate(template.id, { elements: canvas.current.getObjects() });
 		}
 
-		window.addEventListener('beforeunload',handleBeforeUnload)
+		window.addEventListener('beforeunload', handleBeforeUnload);
 
 		return () => {
-			window.removeEventListener('beforeunload', handleBeforeUnload);	
-		}
-	})
+			window.removeEventListener('beforeunload', handleBeforeUnload);
+		};
+	});
 
 	// loading elements in the first time
 	useEffect(() => {
@@ -54,7 +48,13 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				template.objects,
 				(enlivenedObjects: fabric.Object[]) => {
 					enlivenedObjects.forEach((object) => {
-						canvas.current.add(object);
+						if (object.superType === 'textbox') {
+							loadAndUseFont(object.fontFamily, () => {
+								canvas.current.add(object);
+							});
+						} else {
+							canvas.current.add(object);
+						}
 					});
 				},
 				'fabric'
@@ -63,99 +63,103 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	}, [canvas.current, template]);
 
 	// keyboard event listener
-	useEffect(() => {
-		if (!template || !canvas) {
+	const handleOnKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+		if (!canvas.current) {
 			return;
 		}
 
-		const onKeyDown = async (e: KeyboardEvent) => {
-			
-			if (e.key === 's' && e.ctrlKey) {
-				e.preventDefault();
-				if (!canSave) {
-					return;
-				}
+		if ((e.key === 's' || e.key === 'S') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-				try {
-					let zoom = canvas.current.getZoom();
-					if (zoom > 1) {
-						zoom = 1;
-					}
-					const transform = canvas.current.viewportTransform.slice();
-					canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-					const thumbnail = canvas.current.toDataURL();
-					canvas.current.viewportTransform = transform;
-					const updatedTemplate = await updateTemplate(template.id, {
-						objects: canvas.current.getObjects(),
-						thumbnail,
-					});
+		if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey) {
+			e.preventDefault();
+		}
+		if ((e.key === 'y' || e.key === 'Y') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-					if (updatedTemplate) {
-						toast.success('Save template successfully');
-					}
-				} catch (err) {
-					console.error(err);
-					toast.error(err.response?.data?.message || 'Something went wrong');
-				}
+		if ((e.key === 'd' || e.key === 'D') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-				canSave = false;
-			}
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.undo();
-			}
-			if ((e.key === 'y' || e.key === 'Y') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.redo();
-			}
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'd' || e.key === 'D') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.cloneObjects();
-			}
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.group();
-			}
+		if ((e.key === 'a' || e.key === 'A') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
-				e.preventDefault();
-				canvas.current.ungroup();
-			}
+		if (e.key === 'Delete' || e.key === 'Backspace') {
+			e.preventDefault();
+		}
+	};
 
-			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
-				e.preventDefault();
-				canvas.current.ungroup();
-			}
+	const handleOnKeyUp = async (e: React.KeyboardEvent<HTMLDivElement>) => {
+		if (!canvas.current) {
+			return;
+		}
 
-			if ((e.key === 'a' || e.key === 'A') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.selectAllObjects();
-			}
+		if ((e.key === 's' || e.key === 'S') && e.ctrlKey) {
+			e.preventDefault();
 
-			if (e.key === 'Delete' || e.key === 'Backspace') {
-				e.preventDefault();
-				canvas.current.removeSelectedObjects();
-			}
-		};
+			const thumbnail = canvas.current.myExportData('png');
+			await updateTemplate(
+				template.id,
+				{ objects: canvas.current.getObjects(), thumbnail },
+				() => toast.success('Save data successfully'),
+				(err) => toast.error(err.response.data.message)
+			);
+		}
 
-		const onKeyUp = (e: KeyboardEvent) => {
-			if (e.key === 's' && e.ctrlKey) {
-				e.preventDefault();
-			}
-			canSave = true;
-		};
+		if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.undo();
+		}
+		if ((e.key === 'y' || e.key === 'Y') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.redo();
+		}
 
-		window.addEventListener('keydown', onKeyDown);
-		window.addEventListener('keyup', onKeyUp);
+		if ((e.key === 'd' || e.key === 'D') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.cloneObjects();
+		}
 
-		return () => {
-			window.removeEventListener('keydown', onKeyDown);
-			window.removeEventListener('keyup', onKeyUp);
-		};
-	}, [template, canvas]);
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.group();
+		}
+
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+			e.preventDefault();
+			canvas.current.ungroup();
+		}
+
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+			e.preventDefault();
+			canvas.current.ungroup();
+		}
+
+		if ((e.key === 'a' || e.key === 'A') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.selectAllObjects();
+		}
+
+		if (e.key === 'Delete' || e.key === 'Backspace') {
+			e.preventDefault();
+			canvas.current.removeSelectedObjects();
+		}
+	};
 
 	// Set event lister
 	useEffect(() => {
@@ -520,7 +524,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		};
 	}, [canvas.current]);
 
-
 	// init editor canvas
 	useEffect(() => {
 		if (!canvas.current || !fabric) {
@@ -529,7 +532,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		initCustomMethods(canvas.current);
 
-		if (currentUser.id != template.user.id){
+		if (currentUser.id != template.user.id) {
 			fabric.Object.prototype.selectable = false;
 		}
 
@@ -654,7 +657,11 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		return resizeObserver;
 	};
 
-	return <canvas ref={fabricRef}></canvas>;
+	return (
+		<div tabIndex={0} onKeyUp={handleOnKeyUp} onKeyDown={handleOnKeyDown}>
+			<canvas id='canvas' ref={fabricRef}></canvas>
+		</div>
+	);
 };
 
 const useFabricCanvas = () => {

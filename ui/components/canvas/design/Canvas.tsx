@@ -15,6 +15,8 @@ import { initCustomMethods } from '@utils/canvas/canvas';
 
 import getConfig from 'next/config';
 import { updateDesign } from 'services/dbhandler';
+import { Box } from 'theme-ui';
+import { loadAndUseFont } from '@utils/canvas/handler';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 interface dataProps {
@@ -38,12 +40,12 @@ let emitObjectMoving = true;
 let lastObjectPositions = {};
 
 let emitCursor = true;
-let canSave = true;
 let lastCursorPosition;
 
 const Canvas: React.FC<CanvasProps> = ({}) => {
 	const fabricRef = useFabricCanvas();
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
+	const canvasContainer = document.getElementById('canvas');
 	const socket: Socket = useContext(SocketContext);
 	const dispatch = useAppDispatch();
 
@@ -54,19 +56,19 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 	useEffect(() => {
 		// update immediately when user leave
-		async function handleBeforeUnload (){
-			if (!design || !canvas.current){
+		async function handleBeforeUnload() {
+			if (!design || !canvas.current) {
 				return;
 			}
-			await updateDesign(design.id, {elements: canvas.current.getObjects()});
+			await updateDesign(design.id, { elements: canvas.current.getObjects() });
 		}
 
-		window.addEventListener('beforeunload',handleBeforeUnload)
+		window.addEventListener('beforeunload', handleBeforeUnload);
 
 		return () => {
-			window.removeEventListener('beforeunload', handleBeforeUnload);	
-		}
-	})
+			window.removeEventListener('beforeunload', handleBeforeUnload);
+		};
+	});
 
 	// collaborative sync
 	useEffect(() => {
@@ -217,79 +219,96 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		};
 	}, [socket]);
 
-	// keyboard event listener
-	useEffect(() => {
-		if (!design || !canvas) {
+	const handleOnKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+		if (!canvas.current) {
 			return;
 		}
 
-		const onKeyDown = async (e: KeyboardEvent) => {
-			if ((e.key === 's' || e.key === 'S') && e.ctrlKey) {
-				e.preventDefault();
-				if (!canSave) {
-					return;
-				}
+		if ((e.key === 's' || e.key === 'S') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-				toast.info('Your design is saved automatically');
+		if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey) {
+			e.preventDefault();
+		}
+		if ((e.key === 'y' || e.key === 'Y') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-				canSave = false;
-			}
+		if ((e.key === 'd' || e.key === 'D') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.undo();
-			}
-			if ((e.key === 'y' || e.key === 'Y') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.redo();
-			}
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'd' || e.key === 'D') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.cloneObjects();
-			}
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.group();
-			}
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
-				e.preventDefault();
-				canvas.current.ungroup();
-			}
+		if ((e.key === 'a' || e.key === 'A') && e.ctrlKey) {
+			e.preventDefault();
+		}
 
-			if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
-				e.preventDefault();
-				canvas.current.ungroup();
-			}
+		if (e.key === 'Delete' || e.key === 'Backspace') {
+			e.preventDefault();
+		}
+	};
 
-			if ((e.key === 'a' || e.key === 'A') && e.ctrlKey) {
-				e.preventDefault();
-				canvas.current.selectAllObjects();
-			}
+	const handleOnKeyUp = (e: React.KeyboardEvent<HTMLDivElement>) => {
+		if (!canvas.current) {
+			return;
+		}
 
-			if (e.key === 'Delete' || e.key === 'Backspace') {
-				e.preventDefault();
-				canvas.current.removeSelectedObjects();
-			}
-		};
+		if ((e.key === 's' || e.key === 'S') && e.ctrlKey) {
+			e.preventDefault();
+			toast.info('Your design is saved automatically');
+		}
 
-		const onKeyUp = (e: KeyboardEvent) => {
-			if ((e.key === 's' || e.key === 'S') && e.ctrlKey) {
-				e.preventDefault();
-			}
-			canSave = true;
-		};
+		if ((e.key === 'z' || e.key === 'Z') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.undo();
+		}
+		if ((e.key === 'y' || e.key === 'Y') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.redo();
+		}
 
-		window.addEventListener('keydown', onKeyDown);
-		window.addEventListener('keyup', onKeyUp);
+		if ((e.key === 'd' || e.key === 'D') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.cloneObjects();
+		}
 
-		return () => {
-			window.removeEventListener('keydown', onKeyDown);
-			window.removeEventListener('keyup', onKeyUp);
-		};
-	}, [design, canvas]);
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.group();
+		}
+
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+			e.preventDefault();
+			canvas.current.ungroup();
+		}
+
+		if ((e.key === 'g' || e.key === 'G') && e.ctrlKey && e.shiftKey) {
+			e.preventDefault();
+			canvas.current.ungroup();
+		}
+
+		if ((e.key === 'a' || e.key === 'A') && e.ctrlKey) {
+			e.preventDefault();
+			canvas.current.selectAllObjects();
+		}
+
+		if (e.key === 'Delete' || e.key === 'Backspace') {
+			e.preventDefault();
+			canvas.current.removeSelectedObjects();
+		}
+	};
 
 	// Set event lister
 	useEffect(() => {
@@ -844,7 +863,14 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 								});
 							};
 						})(object.toJSON);
-						canvas.current.add(object);
+
+						if (object.superType === 'textbox') {
+							loadAndUseFont(object.fontFamily, () => {
+								canvas.current.add(object);
+							});
+						} else {
+							canvas.current.add(object);
+						}
 					});
 				},
 				'fabric'
@@ -1030,7 +1056,11 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		return resizeObserver;
 	};
 
-	return <canvas ref={fabricRef}></canvas>;
+	return (
+		<div style={{ width: '100%', height: '100%' }} tabIndex={0} onKeyUp={handleOnKeyUp} onKeyDown={handleOnKeyDown}>
+			<canvas id='canvas' ref={fabricRef}></canvas>
+		</div>
+	);
 };
 
 const useFabricCanvas = () => {
@@ -1039,7 +1069,7 @@ const useFabricCanvas = () => {
 		if (!element) {
 			return canvas.current?.dispose();
 		}
-		
+
 		canvas.current = new fabric.Canvas(element, {
 			preserveObjectStacking: true,
 		});

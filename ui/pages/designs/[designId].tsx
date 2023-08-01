@@ -19,6 +19,7 @@ import ProtectedDesignRoute from '@components/auth/ProtectedDesignRoute';
 import MenuContext from '@components/menu/MenuContext';
 
 import getConfig from 'next/config';
+import { toast } from 'react-toastify';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Content, Sider, Footer } = Layout;
@@ -123,11 +124,15 @@ const Design: React.FC = () => {
 										<Content
 											onMouseEnter={(e) => {
 												const target = e.target as HTMLElement;
-												target.style.outline = '2px solid green';
+												target.parentElement.style.outlineColor = 'green';
+												target.parentElement.style.outlineStyle = 'solid';
+
 											}}
 											onMouseLeave={(e) => {
 												const target = e.target as HTMLElement;
-												target.style.outline = 'none';
+												target.parentElement.style.outlineColor = 'none';
+												target.parentElement.style.outlineStyle = 'none';
+
 											}}
 											style={{
 												padding: 0,
