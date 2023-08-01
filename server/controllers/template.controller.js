@@ -38,9 +38,14 @@ exports.updateTemplate = catchAsync(async (req, res, next) => {
 		const base64Data = thumbnail.replace(/^data:image\/\w+;base64,/, '');
 		const bufferData = Buffer.from(base64Data, 'base64');
 
+		const destFolder = `public/images/templates`;
+		if (!fs.existsSync(destFolder)){
+			fs.mkdirSync(destFolder, {recursive: true});
+		}
+
 		const filename = `${id}.png`;
-		const filePath = `images/templates/${filename}`;
-		fs.writeFileSync(`public/${filePath}`, bufferData);
+		const filePath = `${destFolder}/${filename}`;
+		fs.writeFileSync(`${filePath}`, bufferData);
 
 		req.body.thumbnail = filename;
 	}

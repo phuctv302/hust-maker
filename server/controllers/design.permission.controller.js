@@ -73,6 +73,11 @@ exports.createPermission = catchAsync(async (req, res, next) => {
 		return next(new AppError('Can not invite yourself', 400));
 	}
 
+	const permission = await Permission.findOne({user: user.id});
+	if (permission){
+		return next(new AppError('You invited this people', 400));
+	}
+
 	req.body.user = user.id;
 
 	const design = await Design.findById(designId);
@@ -92,7 +97,7 @@ exports.createPermission = catchAsync(async (req, res, next) => {
 	newPermission.user = user;
 
 	// send email
-	const confirmURL = `http://${process.env.HOST}:${process.env.PORT}/invitation/design/${token}`;
+	const confirmURL = `http://${process.env.CLIENT_URL}/invitation/design/${token}`;
 	new Email(user, confirmURL).sendDesignInvitation(req.user);
 
 	newPermission.token = null;

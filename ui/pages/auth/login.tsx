@@ -24,7 +24,7 @@ const Login: NextPage = () => {
 			<Head>
 				<title>Login Page</title>
 				<meta name='viewport' content='width=device-width, initial-scale=1' />
-				<link rel='icon' href='/favicon.ico' />
+				<link rel='icon' href='/static/images/favicon.ico' />
 			</Head>
 
 			<main className='vh-100 d-flex justify-content-center align-items-center'>
@@ -35,7 +35,7 @@ const Login: NextPage = () => {
 					>
 						<img
 							style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-							src='/static/images/login.png'
+							src='/static/images/background/login.png'
 							alt='login bg'
 						/>
 					</Box>

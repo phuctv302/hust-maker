@@ -17,6 +17,7 @@ module.exports = {
 		NEXTAUTH_URL: process.env.NEXTAUTH_URL,
 	},
 	publicRuntimeConfig: {
+		NODE_ENV: process.env.NODE_ENV,
 		STATIC_CLOUD_PATH: process.env.STATIC_CLOUD_PATH,
 		IMAGE_CLOUD_PATH: process.env.IMAGE_CLOUD_PATH,
 		API_URL: process.env.API_URL,

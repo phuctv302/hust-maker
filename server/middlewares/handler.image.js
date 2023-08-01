@@ -1,6 +1,7 @@
 const uuidv4 = require('uuid/v4');
 const multer = require('multer');
 const sharp = require('sharp');
+const fs = require('fs');
 
 const AppError = require('../utils/app.error');
 const catchAsync = require('../utils/catch.async');
@@ -10,7 +11,12 @@ exports.uploadImage = (fileName, folder, isResized = false) => {
 	if (!isResized) {
 		multerStorage = multer.diskStorage({
 			destination: (req, file, cb) => {
-				cb(null, `./public/images/${folder}`);
+				let dest = `public/images/${folder}`;
+				if (!fs.existsSync(dest)){
+					fs.mkdirSync(dest, {recursive: true});
+				}
+
+				cb(null, dest);
 			},
 			filename: (req, file, cb) => {
 				const savedFileName = file.originalname.toLowerCase().split(' ').join('-');
@@ -43,18 +49,23 @@ exports.resizeImage = (folder, width, height) =>
 		// for updateMe to use
 		req.file.filename = `user-${req.user.id}-${Date.now()}-${folder}.png`;
 
+		const destFolder = `public/images/${folder}`;
+		if (!fs.existsSync(destFolder)){
+			fs.mkdirSync(destFolder, {recursive: true});
+		}
+
 		if (height) {
 			await sharp(req.file.buffer)
 				.resize(width, height)
 				.toFormat('png')
 				.png({ quality: 90, palette: true })
-				.toFile(`public/images/${folder}/${req.file.filename}`);
+				.toFile(`${destFolder}/${req.file.filename}`);
 		} else {
 			await sharp(req.file.buffer)
 				.toFormat('png')
 				.resize({ width, fit: sharp.fit.inside})
 				.png({ quality: 90, palette: true })
-				.toFile(`public/images/${folder}/${req.file.filename}`);
+				.toFile(`${destFolder}/${req.file.filename}`);
 		}
 
 		next();

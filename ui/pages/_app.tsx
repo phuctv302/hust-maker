@@ -15,15 +15,20 @@ import 'slick-carousel/slick/slick-theme.css';
 import './common.css';
 import '../global.css';
 import 'bootstrap/dist/css/bootstrap.css';
+import Head from 'next/head';
 
 function MyApp({ Component, pageProps }) {
 	return (
 		<Provider store={store}>
 			<CookiesProvider>
+				<Head>
+					<link rel='shortcut icon' href='/static/favicon.ico' />
+				</Head>
+
 				<Component {...pageProps} />
 				<ToastContainer
 					position='top-center'
-					autoClose={2300}
+					autoClose={2000}
 					closeOnClick
 					pauseOnHover
 					theme='colored'

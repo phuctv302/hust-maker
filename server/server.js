@@ -4,10 +4,10 @@
 
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
+const AppUtils = require('./utils/app.utils');
 
 dotenv.config({ path: './config.env' });
 const app = require('./app');
-const AppUtils = require('./utils/app.utils');
 
 // Uncaught exception
 process.on('uncaughtException', (err) => {

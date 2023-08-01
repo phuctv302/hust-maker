@@ -3,7 +3,7 @@ module.exports = {
 		{
 			name: 'app.api',
 			script: './server.js',
-			instance: 3,
+			instances: 3,
 		},
 	],
 };

@@ -42,19 +42,29 @@ const Design: React.FC = () => {
 
 	// Socket
 	// connect socket
-	// const localTest = 'localhost:3001';
 	React.useEffect(() => {
-		const newSocket: Socket = io({
-			host: SOCKET_HOST,
-			port: SOCKET_PORT,
-			protocols: SOCKET_PROTOCOL,
-			path: '/hm-socket',
-			transports: ['websocket', 'polling'],
-		});
+		let newSocket: Socket;
+		
+		if (publicRuntimeConfig.NODE_ENV === 'development'){
+			newSocket = io('localhost:3001', {
+				path: '/hm-socket',
+				transports: ['websocket', 'polling'],
+			});
+			
+		} else {
+			newSocket = io({
+				host: SOCKET_HOST,
+				port: SOCKET_PORT,
+				protocols: SOCKET_PROTOCOL,
+				path: '/hm-socket',
+				transports: ['websocket', 'polling'],
+			});
+		}
 
-		newSocket.on('connection', () => console.log('[x] Socket connected successfully!'));
+
+		newSocket.on('connect', () => console.log('[x] Socket connected successfully!'));
 		newSocket.on('connect_error', (err) => {
-			console.log(`connect_error due to ${err.message}`);
+			console.log(`connect socket error due to ${err.message}`);
 		});
 
 		socket.current = newSocket;

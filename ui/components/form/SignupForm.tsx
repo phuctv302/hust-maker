@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useRouter } from 'next/router';
 
+import { CheckCircleOutlined } from '@ant-design/icons';
 import { LockOutlined, UserOutlined, MailOutlined } from '@ant-design/icons';
-import { Button, Form, Input, Typography } from 'antd';
+import { Button, Form, Input } from 'antd';
 
 import { setCurrentUser } from '../slice/AppSlice';
 import { useAppDispatch } from '@store/hooks';
@@ -74,7 +75,6 @@ export default function SignupForm() {
 				<Input size='large' prefix={<MailOutlined />} placeholder='Your email' />
 			</Item>
 
-
 			<Item
 				style={{ marginBottom: 30 }}
 				name='password'
@@ -108,7 +108,7 @@ export default function SignupForm() {
 			<Item>
 				<Button
 					loading={loading}
-					icon={success ? 'check-circle' : null}
+					icon={success ? <CheckCircleOutlined /> : null}
 					style={{ width: '100%', fontWeight: 500, background: '#7C73C0' }}
 					htmlType='submit'
 					type='primary'

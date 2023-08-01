@@ -82,7 +82,7 @@ export default function LoginForm() {
 					htmlType='submit'
 					type='primary'
 				>
-					{success ? 'Success' : 'Log in using account'}
+					{success ? '' : 'Log in using account'}
 				</Button>
 			</Item>
 

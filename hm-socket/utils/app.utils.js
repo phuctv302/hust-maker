@@ -19,6 +19,10 @@ class AppUtils {
 		const datetime = new Date().toLocaleString('en-US', {
 			timeZone: 'Asia/Bangkok',
 		});
+
+		if (typeof err_log !== 'string'){
+			err_log = JSON.stringify(err_log);
+		}
 		const content = `[${datetime}] ${err_log}\n\n`;
 
 		// Write log to file

@@ -4,15 +4,14 @@ const http = require('http');
 const app = express();
 const AutoSaver = require('true-autosaver');
 const server = http.createServer(app);
+
 const AppUtils = require('./utils/app.utils');
+const ArrayUtils = require('./utils/array');
+const QueueConnection = require('./utils/queue');
 
 app.enable('trust proxy');
 
 const { queue_names } = require('./constants');
-
-const ArrayUtils = require('./utils/array');
-const QueueConnection = require('./utils/queue');
-const AppUtils = require('./utils/app.utils');
 
 dotenv.config({ path: './config.env' });
 

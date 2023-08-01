@@ -151,7 +151,7 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 						}}
 					>
 						<Box>
-							<img width={200} height={200} src='/invitation.svg' alt='invitation' />
+							<img width={200} height={200} src='/static/images/icons/svg/invitation.svg' alt='invitation' />
 						</Box>
 						<Box>{InvitationContent}</Box>
 					</Flex>
