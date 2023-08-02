@@ -150,7 +150,13 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 						}}
 					>
 						<Box>
-							<img width={200} height={200} src='/static/images/icons/svg/invitation.svg' alt='invitation' />
+							<img
+								loading='lazy'
+								width={200}
+								height={200}
+								src='/static/images/icons/svg/invitation.svg'
+								alt='invitation'
+							/>
 						</Box>
 						<Box>{InvitationContent}</Box>
 					</Flex>
@@ -159,6 +165,5 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 		</ProtectedPage>
 	);
 };
-
 
 export default ProtectedRoute(Invitation);

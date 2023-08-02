@@ -5,15 +5,14 @@ import { AiFillFileImage } from 'react-icons/ai';
 import styles from './Uploader.module.css';
 
 interface UploaderProps {
-	inputRef: React.RefObject<HTMLInputElement>
+	inputRef: React.RefObject<HTMLInputElement>;
 }
 
 function Uploader(props: UploaderProps) {
-
 	const [image, setImage] = useState(null);
 	const [fileName, setFileName] = useState('No selected file');
 
-	const {inputRef: imageRef} = props;
+	const { inputRef: imageRef } = props;
 
 	const onChangeImage = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = e.target.files;
@@ -26,9 +25,7 @@ function Uploader(props: UploaderProps) {
 
 	return (
 		<>
-			<form className={styles.formUploader}
-				onClick={() => imageRef.current.click()}
-			>
+			<form className={styles.formUploader} onClick={() => imageRef.current.click()}>
 				<input
 					type='file'
 					accept='image/*'
@@ -39,7 +36,7 @@ function Uploader(props: UploaderProps) {
 				/>
 
 				{image ? (
-					<img src={image} height='100%' alt={fileName} />
+					<img loading='lazy' src={image} height='100%' alt={fileName} />
 				) : (
 					<>
 						<MdCloudUpload color='#1475cf' size={60} />
@@ -53,11 +50,11 @@ function Uploader(props: UploaderProps) {
 				<span className={styles.uploadContent}>
 					{fileName} -
 					<MdDelete
-						style={{cursor: 'pointer'}}
+						style={{ cursor: 'pointer' }}
 						onClick={() => {
 							setFileName('No selected File');
 							setImage(null);
-							imageRef.current.value = "";
+							imageRef.current.value = '';
 						}}
 					/>
 				</span>

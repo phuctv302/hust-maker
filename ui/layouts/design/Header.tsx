@@ -89,23 +89,6 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 		await updateDesign(design.id, { name: e.target.value }, null, (err) => toast.error(err.response.data.message));
 	}
 
-	const downloadImage = () => {
-		let zoom = canvas.current.getZoom();
-		if (zoom > 1) {
-			zoom = 1;
-		}
-		const transform = canvas.current.viewportTransform.slice();
-		canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
-		const data = canvas.current.toDataURL({ multiplier: 3 });
-		canvas.current.viewportTransform = transform;
-
-		if (data) {
-			const a = document.createElement('a');
-			a.href = data;
-			a.download = `${designName}-${Date.now()}.png`;
-			a.click();
-		}
-	};
 
 	const hiddenJoiners = joiners.slice(VISIBLE_AVATARS);
 

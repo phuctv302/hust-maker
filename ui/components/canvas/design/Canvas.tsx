@@ -68,7 +68,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		cursorLayerCanvas.getElement().parentNode.style.zIndex = 2;
 		cursorLayerCanvas.getElement().parentNode.style.pointerEvents = 'none';
 
-		cursorLayerCanvas.add(new fabric.Rect({ width: 50, height: 50, fill: 'red', top: 120, left: 120 }));
 	}, []);
 
 	useEffect(() => {

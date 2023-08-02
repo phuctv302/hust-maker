@@ -12,7 +12,7 @@ import Upload from '@components/Upload/Upload';
 import { deleteImageAsset, getMyImageAssets } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 interface ImagePanelContentProps {
 	setIsSidebarOpen: (value: boolean) => void;
@@ -151,6 +151,7 @@ function ImageItem({ image, isLast, onClick, onRemove, newLimit, ...other }) {
 			}}
 		>
 			<img
+				loading='lazy'
 				src={imageUrl}
 				alt='Preview for images'
 				style={{

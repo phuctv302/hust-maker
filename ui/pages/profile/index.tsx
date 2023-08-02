@@ -16,7 +16,7 @@ import { useRouter } from 'next/navigation';
 import { setAuthTokenCookie } from '@utils/cookie';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Title, Text, Paragraph } = Typography;
 const { Item } = Form;
@@ -71,7 +71,7 @@ const Profile: React.FC<ProfileProps> = ({}) => {
 							border: '1px solid #ccc',
 							borderRadius: 15,
 							width: 300,
-							height: 'min-content'
+							height: 'min-content',
 						}}
 					>
 						<Box
@@ -89,10 +89,11 @@ const Profile: React.FC<ProfileProps> = ({}) => {
 							}}
 						>
 							<img
+								loading='lazy'
 								height={250}
 								style={{ width: '100%', objectFit: 'contain' }}
 								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`}
-								alt='avatar'
+								alt=''
 							/>
 							<input
 								type='file'

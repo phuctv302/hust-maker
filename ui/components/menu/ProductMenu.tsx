@@ -5,16 +5,16 @@ import { Box, Flex } from 'theme-ui';
 import { getAllProducts } from 'services/dbhandler/product';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Text } = Typography;
 
 interface ProductMenuProps {
-	onSelect?: (product: any) => void
+	onSelect?: (product: any) => void;
 }
 
 let allProducts = [];
-const ProductMenu: React.FC<ProductMenuProps> = ({onSelect}) => {
+const ProductMenu: React.FC<ProductMenuProps> = ({ onSelect }) => {
 	const [products, setProducts] = useState([]);
 	const [query, setQuery] = useState('');
 
@@ -76,6 +76,7 @@ function ProductItem({ product, onClick }) {
 		>
 			<Box className='image' sx={{ width: '50px' }}>
 				<img
+					loading='lazy'
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
 					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${product.image}`}
 					alt={product.name}

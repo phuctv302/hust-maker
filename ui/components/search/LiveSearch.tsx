@@ -7,7 +7,7 @@ import { searchMyDesigns, searchMyTemplates } from 'services/dbhandler';
 import Link from 'next/link';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Text } = Typography;
 
@@ -86,6 +86,7 @@ function TabItem({ image, name, folder }) {
 		>
 			<Flex className='image' sx={{ width: '50px', alignItems: 'center', justifyContent: 'center' }}>
 				<img
+					loading='lazy'
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
 					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${folder}/${image}`}
 					alt={name}

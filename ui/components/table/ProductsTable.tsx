@@ -22,7 +22,7 @@ import { deleteProduct, getProducts } from 'services/dbhandler';
 import { useAppSelector } from '@store/hooks';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Text, Title } = Typography;
 dayjs.locale('vi');
@@ -79,9 +79,10 @@ const ProductsTable: React.FC<ProductsTableProps> = ({}) => {
 			width: 80,
 			render: (value) => (
 				<img
+					loading='lazy'
 					style={{ objectFit: 'contain', width: '100%' }}
 					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${value}`}
-					alt='product'
+					alt=''
 				/>
 			),
 		},

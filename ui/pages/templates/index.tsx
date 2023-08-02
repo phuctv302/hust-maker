@@ -26,7 +26,7 @@ import { cloneTemplate, createDesignFromTemplate, fetchAuthData, getProducts } f
 import { getAllProducts, createTemplate } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -221,10 +221,10 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 				sx={{ width: '50%', border: '1px solid #ddd', borderRadius: 12, overflow: 'hidden' }}
 			>
 				<img
+					loading='lazy'
 					style={{ width: '100%' }}
 					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${template.thumbnail}`}
-					loading='lazy'
-					alt={template.name}
+					alt=''
 				/>
 			</Box>
 
@@ -329,6 +329,7 @@ export function ProductsModalContent({ template }) {
 						>
 							<Box sx={{ minWidth: 50, maxWidth: 50, height: '100%' }}>
 								<img
+									loading='lazy'
 									width={50}
 									height='100%'
 									style={{ objectFit: 'contain' }}

@@ -8,7 +8,7 @@ import { getTemplates } from 'services/dbhandler';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 interface TemplatePanelContentProps {
 	setIsSidebarOpen: (value: boolean) => void;
@@ -34,7 +34,7 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 	}, [page]);
 
 	const addTemplateToCanvas = (template: any) => {
-		if (!canvas.current){
+		if (!canvas.current) {
 			return;
 		}
 
@@ -134,6 +134,7 @@ function TemplateItem({ template, onClick, isLast, newLimit, ...other }) {
 			}}
 		>
 			<img
+				loading='lazy'
 				src={thumbnailUrl}
 				alt='Preview for template'
 				style={{

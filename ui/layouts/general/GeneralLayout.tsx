@@ -59,7 +59,7 @@ export function Logo() {
 	return (
 		<Flex sx={{ alignItems: 'center', justifyContent: 'flex-start' }}>
 			<Box>
-				<img src='/static/images/icons/svg/logo.svg' width={64} height={64} alt='logo' />
+				<img loading='lazy' src='/static/images/icons/svg/logo.svg' width={64} height={64} alt='logo' />
 			</Box>
 			<Box>
 				<div style={{ fontFamily: 'Pacifico', fontSize: '18px' }}>Hust Maker</div>

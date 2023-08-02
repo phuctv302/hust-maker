@@ -34,6 +34,7 @@ const Login: NextPage = () => {
 						sx={{ width: '45%', borderTopRightRadius: 50, borderBottomRightRadius: 50, overflow: 'hidden' }}
 					>
 						<img
+							loading='lazy'
 							style={{ width: '100%', height: '100%', objectFit: 'cover' }}
 							src='/static/images/background/login.png'
 							alt='login bg'
@@ -52,14 +53,16 @@ const Login: NextPage = () => {
 							<Box className='welcome-header'>
 								<Flex sx={{ alignItems: 'center', columnGap: 10 }}>
 									<Box>
-										<Text strong style={{fontSize: 26}}>Hello there</Text>
+										<Text strong style={{ fontSize: 26 }}>
+											Hello there
+										</Text>
 									</Box>
 									<Box>
 										<HandShakeIcon />
 									</Box>
 								</Flex>
 
-								<Paragraph style={{color: '#ccc'}}>Welcome to hust maker</Paragraph>
+								<Paragraph style={{ color: '#ccc' }}>Welcome to hust maker</Paragraph>
 							</Box>
 
 							<Box>

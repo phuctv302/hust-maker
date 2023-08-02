@@ -17,7 +17,7 @@ import EditUserForm from '@components/form/EditUserForm';
 import { getUsers } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 dayjs.locale('vi');
 
@@ -56,6 +56,7 @@ const AccountsTable: React.FC<AccountsTableProps> = ({}) => {
 			width: 50,
 			render: (value) => (
 				<img
+					loading='lazy'
 					style={{ objectFit: 'contain', width: '100%' }}
 					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${value}`}
 					alt='avatar'
@@ -209,7 +210,7 @@ async function getData(
 	filter: Record<string, FilterValue>,
 	sorter: SorterResult<DataType>,
 	query: string,
-	columns: ColumnsType<DataType>,
+	columns: ColumnsType<DataType>
 ) {
 	let sort = '';
 	if (sorter && sorter.column) {

@@ -116,6 +116,7 @@ const ShapePanelContent: React.FC<ShapePanelContentProps> = ({ setIsSidebarOpen 
 							}}
 						>
 							<img
+							loading='lazy'
 								src={el.previewImage}
 								alt='Preview for shapes'
 								style={{

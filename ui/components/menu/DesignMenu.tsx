@@ -6,7 +6,7 @@ import { searchMyDesigns } from 'services/dbhandler';
 import Link from 'next/link';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Text } = Typography;
 
@@ -30,7 +30,7 @@ const DesignMenu: React.FC<DesignMenuProps> = ({ query }) => {
 	return (
 		<Flex sx={{ flexDirection: 'column', rowGap: 9, width: 350 }}>
 			{designs.map((el, index) => (
-				<Link style={{textDecoration: 'none', color: '#000'}} href={`/designs/${el.id}`} target='_blank'>
+				<Link style={{ textDecoration: 'none', color: '#000' }} href={`/designs/${el.id}`} target='_blank'>
 					<DesignItem key={index} design={el} />
 				</Link>
 			))}
@@ -55,6 +55,7 @@ function DesignItem({ design }) {
 		>
 			<Flex className='image' sx={{ width: '50px', alignItems: 'center', justifyContent: 'center' }}>
 				<img
+					loading='lazy'
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
 					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${design.thumbnail}`}
 					alt={design.name}
