@@ -16,7 +16,7 @@ const { queue_names } = require('./constants');
 dotenv.config({ path: './config.env' });
 
 process.on('uncaughtException', (error) => {
-	AppUtils.writeErrorLog(err);;
+	AppUtils.writeErrorLog(error);
 	console.error('Uncaught Exception:');
 
 	process.exit(1);
@@ -38,7 +38,6 @@ let users = {};
 const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE_TEST);
 
 socketIo.on('connection', async (socket) => {
-	///Handle khi có connect từ client tới
 	console.log('New client connected ');
 
 	const autoSaver = new AutoSaver(
@@ -95,9 +94,9 @@ socketIo.on('connection', async (socket) => {
 		await socket.to(data.id).emit('updated-layer', data);
 	});
 
-	// socket.on('cursor-position', (cursorData) => {
-	// 	socket.to(cursorData.id).emit('update-cursor-position', cursorData);
-	// });
+	socket.on('cursor-position', (cursorData) => {
+		socket.to(cursorData.id).emit('update-cursor-position', cursorData);
+	});
 
 	// for displaying current online joiner
 	socket.on('join-design', async ({ designId, user }) => {
@@ -130,7 +129,7 @@ socketIo.on('connection', async (socket) => {
 		const leavedDesignRoom = designRooms.find((design) => design.socketIds.includes(socket.id));
 
 		if (leavedDesignRoom) {
-			// socket.to(leavedDesignRoom.id).emit('user-disconnected', users[socket.id]);
+			socket.to(leavedDesignRoom.id).emit('user-disconnected', users[socket.id]);
 
 			socket.leave(leavedDesignRoom.id);
 			const index = leavedDesignRoom.socketIds.indexOf(socket.id);

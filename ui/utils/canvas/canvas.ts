@@ -11,12 +11,8 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 	};
 
 	fabric.Canvas.prototype.myExportData = function (type: string) {
-		let zoom = canvas.getZoom();
-		if (zoom > 1) {
-			zoom = 1;
-		}
 		const transform = canvas.viewportTransform.slice();
-		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+		canvas.viewportTransform = [1, 0, 0, 1, 0, 0];
 
 		const excludes = canvas.myFindObjectsByAttr('superType', 'cursor');
 		excludes.forEach((el) => (el.visible = false));
@@ -132,7 +128,7 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 	fabric.Canvas.prototype.download = function (name: string, type: string) {
 		if (type === 'png') {
 			const data = canvas.myExportData('png');
-			const a = document.createElement('a');
+			const a = document.createElement('a') ;
 			a.href = data;
 			a.download = `${name}-${Date.now()}.png`;
 			a.click();
@@ -171,7 +167,7 @@ interface CustomObject {
 
 interface CustomCanvas {
 	myFindObjectsByAttr: (attr: string, value: any) => fabric.Object[];
-	myExportData: (type: string) => void;
+	myExportData: (type: string) => string;
 	removeSelectedObjects: () => void;
 	group: () => void;
 	ungroup: () => void;

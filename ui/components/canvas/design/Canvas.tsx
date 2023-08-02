@@ -17,6 +17,7 @@ import getConfig from 'next/config';
 import { updateDesign } from 'services/dbhandler';
 import { Box } from 'theme-ui';
 import { loadAndUseFont } from '@utils/canvas/handler';
+import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 interface dataProps {
@@ -42,6 +43,8 @@ let lastObjectPositions = {};
 let emitCursor = true;
 let lastCursorPosition;
 
+let cursorLayerCanvas: fabric.Canvas;
+
 const Canvas: React.FC<CanvasProps> = ({}) => {
 	const fabricRef = useFabricCanvas();
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
@@ -53,6 +56,20 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	const designPermission = useAppSelector((state) => state.app.designPermission);
 	const design = useAppSelector((state) => state.app.design);
 	const token = getAuthTokenFromCookie();
+
+	useEffect(() => {
+		cursorLayerCanvas = new fabric.Canvas('canvas-cursor', {
+			selection: false,
+		});
+
+		cursorLayerCanvas.getElement().parentNode.style.position = 'absolute';
+		cursorLayerCanvas.getElement().parentNode.style.left = 0;
+		cursorLayerCanvas.getElement().parentNode.style.top = 0;
+		cursorLayerCanvas.getElement().parentNode.style.zIndex = 2;
+		cursorLayerCanvas.getElement().parentNode.style.pointerEvents = 'none';
+
+		cursorLayerCanvas.add(new fabric.Rect({ width: 50, height: 50, fill: 'red', top: 120, left: 120 }));
+	}, []);
 
 	useEffect(() => {
 		// update immediately when user leave
@@ -168,53 +185,67 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		// listen event
 		socket.on('sendDataServer', onReceiveFromSocketServer);
 		socket.on('updated-layer', onUpdatedLayer);
-		// socket.on('update-cursor-position', (cursorData) => {
-		// 	const cursors = canvas.current.myFindObjectsByAttr('id', cursorData.userId);
-		// 	if (cursors && cursors.length > 0) {
-		// 		// update cursor position
-		// 		cursors.forEach((el: fabric.Object) => {
-		// 			el.set({ left: cursorData.x, top: cursorData.y });
-		// 			el.setCoords();
-		// 			canvas.current.renderAll();
-		// 		});
-		// 	} else {
-		// 		// add new cursor image
-		// 		fabric.loadSVGFromURL('/images/icons/svg/cursor.svg', function (imgs) {
-		// 			imgs.forEach((img) => {
-		// 				img.set({
-		// 					id: cursorData.userId,
-		// 					left: cursorData.x,
-		// 					top: cursorData.y,
-		// 					originX: 'center',
-		// 					originY: 'center',
-		// 					superType: 'cursor',
-		// 					selectable: false,
-		// 					preserveObjectStacking: true,
-		// 				});
-		// 				img.scaleToWidth(20);
-		// 				canvas.current.add(img);
-		// 			});
-		// 		});
-		// 	}
 
-		// 	// dispatch(updateCursorPosition(cursorData));
-		// });
-		// socket.on('user-disconnected', (leavedUser) => {
-		// 	const cursors = canvas.current.myFindObjectsByAttr('id', leavedUser.id);
-		// 	if (cursors && cursors.length > 0) {
-		// 		// update cursor position
-		// 		cursors.forEach((el: fabric.Object) => {
-		// 			canvas.current.remove(el);
-		// 		});
-		// 		canvas.current.renderAll();
-		// 	}
-		// 	// dispatch(removeCursorPosition(disconnectedUserId));
-		// });
+		socket.on('update-cursor-position', (cursorData) => {
+			const cursors = cursorLayerCanvas.getObjects().filter((el) => el.id == cursorData.userId);
+			console.log(cursorLayerCanvas.getObjects());
+
+			if (cursors && cursors.length > 0) {
+				// update cursor position
+				cursors.forEach((el: fabric.Object) => {
+					el.set({ left: cursorData.x, top: cursorData.y });
+					el.setCoords();
+					cursorLayerCanvas.renderAll();
+				});
+			} else {
+				// add new cursor image
+				fabric.loadSVGFromURL('/static/images/icons/svg/cursor.svg', function (imgs) {
+					imgs.forEach((img) => {
+						img.set({
+							id: cursorData.userId,
+							left: cursorData.x,
+							top: cursorData.y,
+							originX: 'center',
+							originY: 'center',
+							superType: 'cursor',
+							selectable: false,
+						});
+						img.scaleToWidth(20);
+
+						img.toObject = (function (toObject) {
+							return function () {
+								return fabric.util.object.extend(toObject.call(this), {
+									id: this.id,
+									superType: this.superType,
+								});
+							};
+						})(img.toObject);
+
+						cursorLayerCanvas.add(img);
+					});
+
+					cursorLayerCanvas.renderAll();
+				});
+			}
+
+			dispatch(updateCursorPosition(cursorData));
+		});
+		socket.on('user-disconnected', (leavedUser) => {
+			const cursors = cursorLayerCanvas.getObjects().filter((el) => el.id == leavedUser.id);
+			if (cursors && cursors.length > 0) {
+				// update cursor position
+				cursors.forEach((el: fabric.Object) => {
+					cursorLayerCanvas.remove(el);
+				});
+				cursorLayerCanvas.renderAll();
+			}
+			dispatch(removeCursorPosition(leavedUser.id));
+		});
 
 		return () => {
 			socket.off('sendDataServer', onReceiveFromSocketServer);
 			socket.off('updated-layer', onUpdatedLayer);
-			// socket.off("cursor-position")
+			socket.off('cursor-position');
 			socket.off('user-disconnected');
 		};
 	}, [socket]);
@@ -318,7 +349,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		// for objects
 		function onAddNewObjectHandler(opt: fabric.IEvent<MouseEvent>): void {
-			console.log('[+] New object added', opt.target);
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
+				console.log('[+] New object added', opt.target);
+			}
 
 			const obj = opt.target;
 			// if (obj && obj.superType === 'cursor') {
@@ -427,8 +460,10 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		function onBeforeTransformObject(opt: fabric.IEvent): void {
-			console.log('[x] Before transforming object: ', opt.transform);
-			console.log(opt);
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
+				console.log('[x] Before transforming object: ', opt.transform);
+				console.log(opt);
+			}
 
 			const _activeObjs = canvas.current.getActiveObjects();
 			const activeObjs = _activeObjs.map((el) => {
@@ -456,7 +491,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		function onModifyObjectHandler(opt: fabric.IEvent): void {
-			console.log('[x] Object modified: ', opt);
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
+				console.log('[x] Object modified: ', opt);
+			}
 
 			let selectedObjs = canvas.current.getActiveObjects();
 			let updatedObjs = [];
@@ -531,7 +568,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		function onRemoveObjectHandler(opt: fabric.IEvent): void {
-			console.log('[x] Object removed: ', opt.target);
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
+				console.log('[x] Object removed: ', opt.target);
+			}
 
 			const obj = opt.target;
 			// if (obj && obj.superType === 'cursor') {
@@ -633,9 +672,14 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			var zoom = canvas.current.getZoom();
 			zoom *= 0.999 ** delta;
 			if (zoom > 5) zoom = 5;
-			if (zoom < 1) zoom = 1;
+			if (zoom < 0.5) zoom = 0.5;
 
 			canvas.current.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
+
+			// sync to cursor layout
+			cursorLayerCanvas.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
+
+			cursorLayerCanvas.renderAll();
 
 			opt.e.preventDefault();
 			opt.e.stopPropagation();
@@ -659,6 +703,11 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				var vpt = this.viewportTransform;
 				vpt[4] += e.clientX - this.lastPosX;
 				vpt[5] += e.clientY - this.lastPosY;
+
+				// sync to cursor layout
+				cursorLayerCanvas.viewportTransform = [...vpt];
+				cursorLayerCanvas.renderAll();
+
 				this.requestRenderAll();
 				this.lastPosX = e.clientX;
 				this.lastPosY = e.clientY;
@@ -707,7 +756,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				});
 				emitCursor = false;
 
-				console.log('sending-position');
+				if (publicRuntimeConfig.NODE_ENV === 'development') {
+					console.log('sending-position');
+				}
 
 				setTimeout(() => {
 					emitCursor = true;
@@ -736,14 +787,18 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				})
 			);
 
-			console.log('[x] Saved to history: ', {
-				old: opt.originals,
-				new: opt.target,
-			});
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
+				console.log('[x] Saved to history: ', {
+					old: opt.originals,
+					new: opt.target,
+				});
+			}
 		}
 
 		function onUpdateLayer(opt: any) {
-			console.log('[x] Update layer: ', opt.target);
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
+				console.log('[x] Update layer: ', opt.target);
+			}
 
 			const newLayer = opt.target as fabric.Object[];
 			const originals = opt.transform.originals as fabric.Object[];
@@ -779,7 +834,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		function onUndoRedoObject(opt: any) {
-			console.log('Sync update undo redo: ', opt);
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
+				console.log('Sync update undo redo: ', opt);
+			}
 
 			const data = opt.target;
 
@@ -814,7 +871,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
-		// canvas.current.on('mouse:move', onMouseMove);
+		canvas.current.on('mouse:move', onMouseMove);
 		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
 
 		canvas.current.on('history:updated', onModifyObjectHistoryHandler);
@@ -827,7 +884,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			canvas.current.off('object:moving', onMovingObjectHandler);
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:removed', onRemoveObjectHandler);
-			// canvas.current.off('mouse:move', onMouseMove);
+			canvas.current.off('mouse:move', onMouseMove);
 			canvas.current.off('selection:updated', onSelectObjectHandler);
 			canvas.current.off('selection:created', onSelectObjectHandler);
 			canvas.current.off('selection:cleared', onDeselectObjectHandler);
@@ -880,7 +937,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 	// add background(product) to canvas
 	const addBackground = () => {
-		if (!canvas.current || !fabric) {
+		if (!canvas.current || !fabric || !cursorLayerCanvas) {
 			return;
 		}
 
@@ -910,16 +967,19 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					scale = 500 / image.height;
 					canvas.current.setHeight(500).setWidth(500 * imageRatio);
 				}
+				cursorLayerCanvas.setWidth(canvas.current.width).setHeight(canvas.current.height);
+				cursorLayerCanvas.setDimensions({ width: canvas.current.width, height: canvas.current.height });
 
 				canvas.current.setBackgroundImage(image, canvas.current.renderAll.bind(canvas.current));
 
-				// TODO: center the background image
 				// canvas.current.setWidth(image.width).setHeight(image.height);
 				// canvasWrapperRef.current.style.width = image.width;
 				// canvasWrapperRef.current.style.height = image.height;
 				// const zoomPoint = { x: canvas.current.getCenter().top, y: canvas.current.getCenter().left };
 				canvas.current.zoomToPoint(new fabric.Point(image.top, image.left), scale);
+				cursorLayerCanvas.zoomToPoint(new fabric.Point(image.top, image.left), scale);
 
+				cursorLayerCanvas.renderAll();
 				canvas.current.renderAll();
 			},
 			{ crossOrigin: 'anonymous' }
@@ -1072,12 +1132,13 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	return (
 		<Box
 			ref={canvasWrapperRef}
-			sx={{ ':hover': { outline: '2px solid green' } }}
+			sx={{ ':hover': { outline: '2px solid green' }, position: 'relative' }}
 			tabIndex={0}
 			onKeyUp={handleOnKeyUp}
 			onKeyDown={handleOnKeyDown}
 		>
-			<canvas id='canvas' ref={fabricRef}></canvas>
+			<canvas id='canvas' ref={fabricRef} style={{ zIndex: 1 }}></canvas>
+			<canvas id='canvas-cursor'></canvas>
 		</Box>
 	);
 };
