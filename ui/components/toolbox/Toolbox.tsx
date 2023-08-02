@@ -1,14 +1,11 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import { fabric } from 'fabric';
-import { toast } from 'react-toastify';
-import Button from '@mui/material/Button';
+
 
 import {
 	CDropdown,
 	CDropdownToggle,
 	CDropdownMenu,
-	CDropdownItem,
 } from '@coreui/react';
 import { Flex, Box } from 'theme-ui';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
@@ -17,7 +14,7 @@ import { RootState } from '../../store/store';
 import { ActiveObjects } from '../canvas/CanvasSlice';
 
 import ShapeTool from './ShapeTool';
-import ImageTool from './ImageTool';
+import ImageTool from './imagetool/ImageTool';
 import TextTool from './TextTool';
 import PathTool from './PathTool';
 import GeneralTool from './generaltool/GeneralTool';
