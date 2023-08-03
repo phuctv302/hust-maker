@@ -954,6 +954,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		fabric.Image.fromURL(
 			`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${design.product.image}`,
 			(image: fabric.Image) => {
+				image.crossOrigin = "anonymous";
 				// let scaleX = canvas.current.getWidth() / image.width;
 				// let scaleY = canvas.current.getHeight() / image.height;
 				// if (image.height >= image.width) {

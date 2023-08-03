@@ -42,6 +42,7 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 		fabric.Image.fromURL(
 			url,
 			function (img) {
+				img.crossOrigin = "anonymous";
 				img.set({
 					left: canvas.current.width / 2,
 					top: canvas.current.height / 2,
