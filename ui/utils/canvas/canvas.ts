@@ -13,7 +13,7 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 
 	fabric.Canvas.prototype.myExportData = function (type: string) {
 		const transform = canvas.viewportTransform.slice();
-		const zoom = canvas.initZoom;
+		const zoom = canvas.initZoom || 1;
 		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
 		const excludes = canvas.myFindObjectsByAttr('superType', 'cursor');
