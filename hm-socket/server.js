@@ -24,7 +24,7 @@ process.on('uncaughtException', (error) => {
 
 const socketIo = require('socket.io')(server, {
 	cors: {
-		origin: [`http://${process.env.SERVER_HOST}`, 'http://127.0.0.1:3000', 'http://localhost'],
+		origin: [`${process.env.PROTOCOL}://${process.env.SERVER_HOST}`, 'http://127.0.0.1:3000', 'http://localhost'],
 		method: ['GET', 'POST'],
 		transports: ['websocket', 'polling'],
 	},
