@@ -12,7 +12,7 @@ const userSchema = new mongoose.Schema(
 
 		image: {
 			type: String,
-			default: 'default.jpg',
+			default: 'users/default.jpg',
 		},
 		email: {
 			type: String,
