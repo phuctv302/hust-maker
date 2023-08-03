@@ -67,7 +67,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		cursorLayerCanvas.getElement().parentNode.style.top = 0;
 		cursorLayerCanvas.getElement().parentNode.style.zIndex = 2;
 		cursorLayerCanvas.getElement().parentNode.style.pointerEvents = 'none';
-
 	}, []);
 
 	useEffect(() => {
@@ -94,14 +93,13 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		// Sync canvas to all client
 		function onReceiveFromSocketServer(data: dataProps) {
-			console.log('Some clients are editing: ', data);
+			if (publicRuntimeConfig.NODE_ENV === 'development'){
+				console.log('Some clients are editing: ', data);
+			}
 
 			const objects = canvas.current.getObjects();
 			const receiveObj = data.data;
 
-			if (receiveObj && receiveObj.superType === 'cursor') {
-				return;
-			}
 
 			if (Array.isArray(receiveObj)) {
 				let existed = false;
@@ -109,8 +107,17 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					const existingObj = objects.find((el) => el.id === obj.id);
 					if (existingObj) {
 						existed = true;
-						existingObj.set(obj);
+
+						if (obj.superType === 'textbox') {
+							loadAndUseFont(obj.fontFamily, () => {
+								existingObj.set(obj);
+								canvas.current.renderAll();
+							});
+						} else {
+							existingObj.set(obj);
+						}
 						existingObj.setCoords();
+
 					}
 				});
 
@@ -127,7 +134,12 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 										});
 									};
 								})(object.toJSON);
-								canvas.current.add(object);
+
+								if (object.superType === 'textbox') {
+									loadAndUseFont(object.fontFamily, () => canvas.current.add(object));
+								} else {
+									canvas.current.add(object);
+								}
 							});
 						},
 						'fabric'
@@ -149,7 +161,12 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 										});
 									};
 								})(object.toJSON);
-								canvas.current.add(object);
+
+								if (object.superType === 'textbox') {
+									loadAndUseFont(object.fontFamily, () => canvas.current.add(object));
+								} else {
+									canvas.current.add(object);
+								}
 							});
 						},
 						'fabric'
@@ -187,7 +204,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		socket.on('update-cursor-position', (cursorData) => {
 			const cursors = cursorLayerCanvas.getObjects().filter((el) => el.id == cursorData.userId);
-			console.log(cursorLayerCanvas.getObjects());
 
 			if (cursors && cursors.length > 0) {
 				// update cursor position
@@ -403,7 +419,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					zoom = 1;
 				}
 				const transform = canvas.current.viewportTransform.slice();
-				canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+				canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
 				const thumbnail = canvas.current.toDataURL();
 				canvas.current.viewportTransform = transform;
 				socket.emit('edit-client', {
@@ -514,6 +530,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					scaleY,
 				};
 
+
 				return newObj;
 			});
 
@@ -533,7 +550,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				zoom = 1;
 			}
 			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
 			const thumbnail = canvas.current.toDataURL();
 			canvas.current.viewportTransform = transform;
 			socket.emit('edit-client', {
@@ -566,6 +583,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			);
 		}
 
+		
 		function onRemoveObjectHandler(opt: fabric.IEvent): void {
 			if (publicRuntimeConfig.NODE_ENV === 'development') {
 				console.log('[x] Object removed: ', opt.target);
@@ -605,7 +623,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				zoom = 1;
 			}
 			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
 			const thumbnail = canvas.current.toDataURL();
 			canvas.current.viewportTransform = transform;
 			socket.emit('edit-client', {
@@ -808,7 +826,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				zoom = 1;
 			}
 			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
 			const thumbnail = canvas.current.toDataURL();
 			canvas.current.viewportTransform = transform;
 
@@ -845,7 +863,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				zoom = 1;
 			}
 			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
 			const thumbnail = canvas.current.toDataURL();
 			canvas.current.viewportTransform = transform;
 			socket.emit('edit-client', {
@@ -857,6 +875,44 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			});
 		}
 
+		function onFlipImage(opt: fabric.IEvent){
+			const obj = opt.target;
+
+			// save history to redux store
+			if (opt.transform) {
+				dispatch(
+					saveHistory({
+						old: opt.transform.originals,
+						new: [
+							{
+								id: obj.id,
+								flipX: obj.flipX,
+								flipY: obj.flipY
+							}
+						],
+					})
+				);
+			}
+
+			// sync to other clients
+			let zoom = canvas.current.getZoom();
+			if (zoom > 1) {
+				zoom = 1;
+			}
+			const transform = canvas.current.viewportTransform.slice();
+			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
+			const thumbnail = canvas.current.toDataURL();
+			canvas.current.viewportTransform = transform;
+			socket.emit('edit-client', {
+				id: design.id,
+				data: [obj],
+				cacheObjects: canvas.current.getObjects(),
+				thumbnail,
+				token,
+			});
+		}
+
+
 		canvas.current.on('object:added', onAddNewObjectHandler);
 		canvas.current.on('object:moving', onMovingObjectHandler);
 		canvas.current.on('object:modified', onModifyObjectHandler);
@@ -866,17 +922,18 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		canvas.current.on('selection:cleared', onDeselectObjectHandler);
 		canvas.current.on('before:transform', onBeforeTransformObject);
 		canvas.current.on('text:editing:exited', onChangeText);
-
+		
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', onMouseMove);
 		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
-
+		
 		canvas.current.on('history:updated', onModifyObjectHistoryHandler);
 		canvas.current.on('layer:updated', onUpdateLayer);
 		canvas.current.on('object:undoredo', onUndoRedoObject);
-
+		canvas.current.on('image:flip', onFlipImage);
+		
 		return () => {
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:added', onAddNewObjectHandler);
@@ -889,15 +946,16 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			canvas.current.off('selection:cleared', onDeselectObjectHandler);
 			canvas.current.off('before:transform', onBeforeTransformObject);
 			canvas.current.off('text:editing:exited', onChangeText);
-
+			
 			canvas.current.off('mouse:wheel', zoomHandler);
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
 			canvas.current.off('mouse:move', dragHandler.bind(canvas.current));
 			canvas.current.off('mouse:up', releaseHandler.bind(canvas.current));
-
+			
 			canvas.current.off('history:modified', onModifyObjectHistoryHandler);
 			canvas.current.off('layer:updated', onUpdateLayer);
 			canvas.current.off('object:undoredo', onUndoRedoObject);
+			canvas.current.off('image:flip', onFlipImage);
 		};
 	}, [canvas.current]);
 

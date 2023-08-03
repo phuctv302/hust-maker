@@ -12,8 +12,8 @@ import {
 	BottomButton,
 } from './GeneralButton';
 
-import FabricCanvasContext from '../../canvas/CanvasContext';
-import { ActiveObjects } from '../../canvas/CanvasSlice';
+import FabricCanvasContext from '@components/canvas/CanvasContext';
+import { ActiveObjects } from '@components/canvas/CanvasSlice';
 
 interface PositionToolProps {
 	activeObjects: ActiveObjects;

@@ -468,7 +468,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				zoom = 1;
 			}
 			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
 			const thumbnail = canvas.current.toDataURL();
 			canvas.current.viewportTransform = transform;
 
