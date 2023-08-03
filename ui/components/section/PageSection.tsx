@@ -83,12 +83,12 @@ const PageSection: React.FC<PageSectionProps> = ({ title, action, imageField, ty
 						description = (
 							<Flex sx={{ alignItems: 'center' }}>
 								<Box>
-									<Avatar size={32} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.user.image}`} />
+									<Avatar size={32} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.user?.image}`} />
 								</Box>
 
 								<Box>
-									<Paragraph style={{ margin: '0 0 0 7px' }} ellipsis={{ tooltip: el.user.name }}>
-										{el.user.name}
+									<Paragraph style={{ margin: '0 0 0 7px' }} ellipsis={{ tooltip: el.user?.name }}>
+										{el.user?.name}
 									</Paragraph>
 								</Box>
 							</Flex>

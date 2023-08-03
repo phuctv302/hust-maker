@@ -6,13 +6,15 @@ import { redo, undo } from '@components/canvas/CanvasSlice';
 import { ActiveSelection } from 'fabric/fabric-impl';
 
 export function initCustomMethods(canvas: fabric.Canvas) {
+
 	fabric.Canvas.prototype.myFindObjectsByAttr = function (attr: string, value: any): fabric.Object[] {
 		return canvas.getObjects().filter((el) => el[attr] == value);
 	};
 
 	fabric.Canvas.prototype.myExportData = function (type: string) {
 		const transform = canvas.viewportTransform.slice();
-		canvas.viewportTransform = [1, 0, 0, 1, 0, 0];
+		const zoom = canvas.initZoom;
+		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
 		const excludes = canvas.myFindObjectsByAttr('superType', 'cursor');
 		excludes.forEach((el) => (el.visible = false));
@@ -166,6 +168,8 @@ interface CustomObject {
 }
 
 interface CustomCanvas {
+	initZoom: number;
+
 	myFindObjectsByAttr: (attr: string, value: any) => fabric.Object[];
 	myExportData: (type: string) => string;
 	removeSelectedObjects: () => void;

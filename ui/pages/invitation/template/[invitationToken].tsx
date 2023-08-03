@@ -107,9 +107,9 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 						<Paragraph>You have accepted invitation</Paragraph>
 					</Box>
 					<Box>
-						<Link href={`/templates/${permission.template}`}>
-							<Button>Visit Template</Button>
-						</Link>
+						<Button onClick={async () => await router.replace(`/templates/${permission.template}`)}>
+							Visit Template
+						</Button>
 					</Box>
 				</Flex>
 			);

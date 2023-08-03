@@ -463,14 +463,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const originals = opt.transform.originals as fabric.Object[];
 
 			// sync to other clients
-			let zoom = canvas.current.getZoom();
-			if (zoom > 1) {
-				zoom = 1;
-			}
-			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
-			const thumbnail = canvas.current.toDataURL();
-			canvas.current.viewportTransform = transform;
+			const thumbnail = canvas.current.myExportData('png');
 
 			// save to history
 			if (originals) {

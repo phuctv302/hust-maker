@@ -412,14 +412,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				);
 
 				console.log('[x] Syncing to all client');
-				let zoom = canvas.current.getZoom();
-				if (zoom > 1) {
-					zoom = 1;
-				}
-				const transform = canvas.current.viewportTransform.slice();
-				canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
-				const thumbnail = canvas.current.toDataURL();
-				canvas.current.viewportTransform = transform;
+				const thumbnail = canvas.current.myExportData('png');
 				socket.emit('edit-client', {
 					id: design.id,
 					cacheObjects: canvas.current.getObjects(),
@@ -542,14 +535,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			}
 
 			// sync to other clients
-			let zoom = canvas.current.getZoom();
-			if (zoom > 1) {
-				zoom = 1;
-			}
-			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
-			const thumbnail = canvas.current.toDataURL();
-			canvas.current.viewportTransform = transform;
+			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-client', {
 				id: design.id,
 				data: updatedObjs,
@@ -614,14 +600,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			}
 
 			// sync to other clients
-			let zoom = canvas.current.getZoom();
-			if (zoom > 1) {
-				zoom = 1;
-			}
-			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
-			const thumbnail = canvas.current.toDataURL();
-			canvas.current.viewportTransform = transform;
+			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-client', {
 				id: design.id,
 				data: obj,
@@ -684,8 +663,8 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			var delta = opt.e.deltaY; // > 0 (zoom in); < 0 (zoom out)
 			var zoom = canvas.current.getZoom();
 			zoom *= 0.999 ** delta;
-			if (zoom > 5) zoom = 5;
-			if (zoom < 0.5) zoom = 0.5;
+			if (zoom > 5 * canvas.current.initZoom) zoom = 5 * canvas.current.initZoom;
+			if (zoom < 0.5 * canvas.current.initZoom) zoom = 0.5 * canvas.current.initZoom;
 
 			canvas.current.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
 
@@ -817,14 +796,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const originals = opt.transform.originals as fabric.Object[];
 
 			// sync to other clients
-			let zoom = canvas.current.getZoom();
-			if (zoom > 1) {
-				zoom = 1;
-			}
-			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
-			const thumbnail = canvas.current.toDataURL();
-			canvas.current.viewportTransform = transform;
+			const thumbnail = canvas.current.myExportData('png');
 
 			// save to history
 			if (originals) {
@@ -854,14 +826,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const data = opt.target;
 
 			// sync to other clients
-			let zoom = canvas.current.getZoom();
-			if (zoom > 1) {
-				zoom = 1;
-			}
-			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
-			const thumbnail = canvas.current.toDataURL();
-			canvas.current.viewportTransform = transform;
+			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-client', {
 				id: design.id,
 				cacheObjects: canvas.current.getObjects(),
@@ -891,14 +856,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			}
 
 			// sync to other clients
-			let zoom = canvas.current.getZoom();
-			if (zoom > 1) {
-				zoom = 1;
-			}
-			const transform = canvas.current.viewportTransform.slice();
-			canvas.current.viewportTransform = [1, 0, 0, 1, 0, 0];
-			const thumbnail = canvas.current.toDataURL();
-			canvas.current.viewportTransform = transform;
+			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-client', {
 				id: design.id,
 				data: [obj],
@@ -1033,6 +991,8 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 				cursorLayerCanvas.renderAll();
 				canvas.current.renderAll();
+
+				fabric.Canvas.prototype.initZoom = scale;
 			},
 			{ crossOrigin: 'anonymous' }
 		);

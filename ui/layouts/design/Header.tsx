@@ -24,7 +24,7 @@ import CustomDropdown from '@components/dropdown/Dropdown';
 import { updateDesign } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Header } = Layout;
 
@@ -89,6 +89,13 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 		await updateDesign(design.id, { name: e.target.value }, null, (err) => toast.error(err.response.data.message));
 	}
 
+	const handleClickDownloadButton = (type: string) => {
+		if (!canvas.current) {
+			return toast.error('Something went wrong! Try reloading page');
+		}
+
+		canvas.current.download(designName, type);
+	};
 
 	const hiddenJoiners = joiners.slice(VISIBLE_AVATARS);
 
@@ -236,7 +243,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 					</Flex>
 
 					<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
-					<CDropdown>
+						<CDropdown>
 							<CDropdownToggle
 								style={{
 									color: '#fff',
@@ -249,19 +256,19 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 							<CDropdownMenu>
 								<CDropdownItem
 									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => canvas.current.download(designName, 'png')}
+									onClick={() => handleClickDownloadButton('png')}
 								>
 									Download PNG Image
 								</CDropdownItem>
 								<CDropdownItem
 									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => canvas.current.download(designName, 'svg')}
+									onClick={() => handleClickDownloadButton('svg')}
 								>
 									Download SVG
 								</CDropdownItem>
 								<CDropdownItem
 									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => canvas.current.download(designName, 'json')}
+									onClick={() => handleClickDownloadButton('json')}
 								>
 									Download JSON
 								</CDropdownItem>
@@ -347,6 +354,5 @@ function HeaderAction() {
 		</Flex>
 	);
 }
-
 
 export default MyHeader;

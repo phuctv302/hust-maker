@@ -89,22 +89,6 @@ const Design: React.FC<DesignLayoutProps> = () => {
 		socket.current.emit('join-design', { designId: design.id, user: currentUser });
 	}, [design]);
 
-	// const downloadImage = () => {
-	// 	const data = canvas.current?.toDataURL({
-	// 		multiplier: 3,
-	// 		top: 0,
-	// 		left: 0,
-	// 		height: canvas.current.height,
-	// 		width: canvas.current.width,
-	// 	});
-	// 	// const data= canvas?.toDataURL("image/png");
-	// 	if (data) {
-	// 		const a = document.createElement('a');
-	// 		a.href = data;
-	// 		a.download = 'drawing.png';
-	// 		a.click();
-	// 	}
-	// };
 
 	return (
 		<ProtectedPage>
