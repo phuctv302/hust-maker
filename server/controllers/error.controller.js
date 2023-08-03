@@ -28,6 +28,7 @@ const handleJWTExpiredError = () => new AppError('Your token has expired! Please
 const sendErrorDev = (err, req, res) => {
 	// A) CHECK URL
 	if (req.originalUrl.startsWith('/api')) {
+
 		return res.status(err.statusCode).json({
 			status: err.status,
 			error: err,
@@ -43,8 +44,6 @@ const sendErrorProd = (err, req, res) => {
 	if (req.originalUrl.startsWith('/api')) {
 		// a) Operational, trusted error: send handled message to client
 		if (err.isOperational) {
-			
-			AppUtils.writeErrorLog(err);
 
 			return res.status(err.statusCode).json({
 				status: err.status,
@@ -54,7 +53,6 @@ const sendErrorProd = (err, req, res) => {
 
 		// b) Programming or other unknown error: don't leak error details
 		// 1) Log error
-		AppUtils.writeErrorLog(err);
 
 		// 2) Send generic message
 		return res.status(500).json({
@@ -67,6 +65,8 @@ const sendErrorProd = (err, req, res) => {
 module.exports = (err, req, res, next) => {
 	err.statusCode = err.statusCode || 500;
 	err.status = err.status || 'error';
+
+	AppUtils.writeErrorLog(err.stack || err);
 
 	if (process.env.NODE_ENV === 'development') {
 		sendErrorDev(err, req, res);

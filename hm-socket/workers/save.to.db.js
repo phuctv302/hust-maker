@@ -36,7 +36,7 @@ function startWorker() {
 				);
 				console.log('[x] Success persist data to DB. Updated: ', el.cacheObjects.length);
 			} catch (err) {
-				AppUtils.writeErrorLog(err.response?.data);
+				AppUtils.writeErrorLog(err.stack || err.response?.data);
 				console.log('Error persisting data to DB');
 			}
 		});

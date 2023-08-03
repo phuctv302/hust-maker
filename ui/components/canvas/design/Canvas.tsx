@@ -93,13 +93,12 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		// Sync canvas to all client
 		function onReceiveFromSocketServer(data: dataProps) {
-			if (publicRuntimeConfig.NODE_ENV === 'development'){
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
 				console.log('Some clients are editing: ', data);
 			}
 
 			const objects = canvas.current.getObjects();
 			const receiveObj = data.data;
-
 
 			if (Array.isArray(receiveObj)) {
 				let existed = false;
@@ -117,7 +116,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 							existingObj.set(obj);
 						}
 						existingObj.setCoords();
-
 					}
 				});
 
@@ -530,7 +528,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					scaleY,
 				};
 
-
 				return newObj;
 			});
 
@@ -583,7 +580,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			);
 		}
 
-		
 		function onRemoveObjectHandler(opt: fabric.IEvent): void {
 			if (publicRuntimeConfig.NODE_ENV === 'development') {
 				console.log('[x] Object removed: ', opt.target);
@@ -875,7 +871,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			});
 		}
 
-		function onFlipImage(opt: fabric.IEvent){
+		function onFlipImage(opt: fabric.IEvent) {
 			const obj = opt.target;
 
 			// save history to redux store
@@ -887,8 +883,8 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 							{
 								id: obj.id,
 								flipX: obj.flipX,
-								flipY: obj.flipY
-							}
+								flipY: obj.flipY,
+							},
 						],
 					})
 				);
@@ -912,7 +908,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			});
 		}
 
-
 		canvas.current.on('object:added', onAddNewObjectHandler);
 		canvas.current.on('object:moving', onMovingObjectHandler);
 		canvas.current.on('object:modified', onModifyObjectHandler);
@@ -922,18 +917,18 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		canvas.current.on('selection:cleared', onDeselectObjectHandler);
 		canvas.current.on('before:transform', onBeforeTransformObject);
 		canvas.current.on('text:editing:exited', onChangeText);
-		
+
 		canvas.current.on('mouse:wheel', zoomHandler);
 		canvas.current.on('mouse:down', clickHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', dragHandler.bind(canvas.current));
 		canvas.current.on('mouse:move', onMouseMove);
 		canvas.current.on('mouse:up', releaseHandler.bind(canvas.current));
-		
+
 		canvas.current.on('history:updated', onModifyObjectHistoryHandler);
 		canvas.current.on('layer:updated', onUpdateLayer);
 		canvas.current.on('object:undoredo', onUndoRedoObject);
 		canvas.current.on('image:flip', onFlipImage);
-		
+
 		return () => {
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:added', onAddNewObjectHandler);
@@ -946,12 +941,12 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			canvas.current.off('selection:cleared', onDeselectObjectHandler);
 			canvas.current.off('before:transform', onBeforeTransformObject);
 			canvas.current.off('text:editing:exited', onChangeText);
-			
+
 			canvas.current.off('mouse:wheel', zoomHandler);
 			canvas.current.off('mouse:down', clickHandler.bind(canvas.current));
 			canvas.current.off('mouse:move', dragHandler.bind(canvas.current));
 			canvas.current.off('mouse:up', releaseHandler.bind(canvas.current));
-			
+
 			canvas.current.off('history:modified', onModifyObjectHistoryHandler);
 			canvas.current.off('layer:updated', onUpdateLayer);
 			canvas.current.off('object:undoredo', onUndoRedoObject);

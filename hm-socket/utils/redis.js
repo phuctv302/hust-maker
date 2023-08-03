@@ -10,7 +10,7 @@ class Redis {
 		this.client = redis.createClient();
 		this.client.on('error', (err) => {
 			console.log(`[!] Redis error`);
-			AppUtils.writeErrorLog(err);
+			AppUtils.writeErrorLog(err.stack || err);
 		});
 		this.client
 			.connect()

@@ -16,7 +16,7 @@ const { queue_names } = require('./constants');
 dotenv.config({ path: './config.env' });
 
 process.on('uncaughtException', (error) => {
-	AppUtils.writeErrorLog(error);
+	AppUtils.writeErrorLog(error.stack || error);
 	console.error('Uncaught Exception:');
 
 	process.exit(1);
@@ -160,7 +160,7 @@ startServer();
 // Handler other process errors
 process.on('unhandledRejection', (error) => {
 	console.error('Unhandled Rejection;');
-	AppUtils.writeErrorLog(error);
+	AppUtils.writeErrorLog(error.stack || error);
 
 	// finish all pending request
 	server.close(() => {

@@ -11,7 +11,7 @@ const app = require('./app');
 
 // Uncaught exception
 process.on('uncaughtException', (err) => {
-    AppUtils.writeErrorLog(err);
+    AppUtils.writeErrorLog(err.stack || err);
     console.log('UNCAUGHT EXCEPTION! 💥 Shutting down...');
 
     process.exit(1);
@@ -38,7 +38,7 @@ const server = app.listen(port, () => {
 
 // Unhandled Rejection & Sigterm
 process.on('unhandledRejection', (err) => {
-    AppUtils.writeErrorLog(err);
+    AppUtils.writeErrorLog(err.stack || err);
     console.log('UNHANDLED REJECTION! 💥 Shutting down...');
 
     // finish all request pending or being handled before close server
@@ -51,7 +51,6 @@ process.on('SIGTERM', () => {
 	const message = '👋 SIGTERM RECEIVED. Shutting down gracefully...';
 
 	AppUtils.writeErrorLog(message);
-    console.log(message);
 
     server.close(() => {
         console.log('💥 Process terminated!');

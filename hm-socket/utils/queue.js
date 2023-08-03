@@ -20,7 +20,7 @@ class QueueConnection {
 				});
 				console.log('[x] Connected to RabbitMQ');
 			} catch (error) {
-				AppUtils.writeErrorLog(err);
+				AppUtils.writeErrorLog(err.stack || err);
 				console.error('[!] Error connecting to RabbitMQ:');
 			}
 		}
@@ -33,7 +33,7 @@ class QueueConnection {
 				await this.connection.close();
 				console.log('Connection to RabbitMQ closed');
 			} catch (error) {
-				AppUtils.writeErrorLog(error);
+				AppUtils.writeErrorLog(error.stack || error);
 				console.error('Error closing RabbitMQ connection:');
 			}
 		}
@@ -53,7 +53,7 @@ class QueueConnection {
 
 			console.log('[x] Send data to queue: ', this.queueName);
 		} catch (err) {
-			AppUtils.writeErrorLog(err);
+			AppUtils.writeErrorLog(err.stack || err);
 			console.log(` [!] Error publishing message`);
 		}
 	}
