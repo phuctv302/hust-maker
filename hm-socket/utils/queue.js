@@ -11,16 +11,23 @@ class QueueConnection {
 	async connect() {
 		if (!this.connection) {
 			try {
-				this.connection = await amqp.connect({
-					hostname: process.env.AMQP_HOST || 'localhost',
-					protocol: process.env.AMQP_PROTOCOL || 'amqp',
-					username: process.env.AMQP_USERNAME,
-					password: process.env.AMQP_PASSWORD,
-					vhost: process.env.AMQP_VHOST,
-				});
+				if (process.env.NODE_ENV === 'production'){
+					this.connection = await amqp.connect({
+						hostname: process.env.AMQP_HOST || 'localhost',
+						protocol: process.env.AMQP_PROTOCOL || 'amqp',
+						username: process.env.AMQP_USERNAME,
+						password: process.env.AMQP_PASSWORD,
+						vhost: process.env.AMQP_VHOST,
+					});
+				}
+
+				if (process.env.NODE_ENV === 'development'){
+					this.connection = await amqp.connect('amqp://localhost');
+				}
+				
 				console.log('[x] Connected to RabbitMQ');
 			} catch (error) {
-				AppUtils.writeErrorLog(err.stack || err);
+				AppUtils.writeErrorLog(error.stack || error);
 				console.error('[!] Error connecting to RabbitMQ:');
 			}
 		}

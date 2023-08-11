@@ -32,7 +32,10 @@ exports.getDesignPermission = catchAsync(async (req, res, next) => {
 		design: designId,
 		user: userId,
 	});
-	if (!permission) {
+
+	const design = await Design.findById(designId);
+
+	if (!permission && req.user.id != design.user) {
 		return next(new AppError('No permission with that design and user', 404));
 	}
 
@@ -94,11 +97,10 @@ exports.createPermission = catchAsync(async (req, res, next) => {
 	req.body.token = crypto.createHash('sha256').update(token).digest('hex');
 
 	const newPermission = await Permission.create(req.body);
-	newPermission.user = user;
 
 	// send email
 	const confirmURL = `${process.env.CLIENT_PROTOCOL}://${process.env.CLIENT_URL}/invitation/design/${token}`;
-	new Email(user, confirmURL).sendDesignInvitation(req.user);
+	await new Email(user, confirmURL).sendDesignInvitation(req.user);
 
 	newPermission.token = null;
 

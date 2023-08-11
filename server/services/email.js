@@ -16,24 +16,17 @@ module.exports = class Email {
 	 * @return {nodemailer.Transporter}
 	 */
 	newTransport() {
-		// FOR DEPLOYMENT -> SEND_GRID
+		// FOR DEPLOYMENT -> BREVO
 		if (process.env.NODE_ENV === 'production') {
 			return nodemailer.createTransport(
 				new SendinblueTransport({
 					apiKey: process.env.BREVO_API_KEY,
 				})
 			);
-			// return nodemailer.createTransport({
-			// 	service: 'SendGrid',
-			// 	auth: {
-			// 		user: process.env.SENDGRID_USERNAME,
-			// 		pass: process.env.SENDGRID_PASSWORD,
-			// 	},
-			// });
 		}
 
-		// FOR DEV -> nodemailer
-		if (process.env.NODE_ENV === 'development'){
+		// FOR DEV -> nodemailer. visit mailtrap.io to see
+		if (process.env.NODE_ENV === 'development') {
 			return nodemailer.createTransport({
 				host: process.env.EMAIL_HOST,
 				port: process.env.EMAIL_PORT,
@@ -56,7 +49,7 @@ module.exports = class Email {
 	async send(template, subject, { ...other }) {
 		// 1) Render Html based on pug template
 		const html = pug.renderFile(`${__dirname}/../views/email/${template}.pug`, {
-			firstName: this.firstName,
+			name: this.name,
 			url: this.url,
 			subject,
 			...other,
@@ -76,11 +69,15 @@ module.exports = class Email {
 	}
 
 	async sendDesignInvitation(fromUser) {
-		await this.send('invitation.design', 'You have received an invitation to join a design!', { fromUser });
+		await this.send('invitation.design', 'You have received an invitation to join a design!', {
+			fromUser,
+		});
 	}
 
 	async sendTemplateInvitation(fromUser) {
-		await this.send('invitation.template', 'You have received an invitation to access a template!', { fromUser });
+		await this.send('invitation.template', 'You have received an invitation to access a template!', {
+			fromUser,
+		});
 	}
 
 	async sendPasswordReset() {

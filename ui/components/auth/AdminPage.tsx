@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAppSelector } from '../../store/hooks';
+import Error from '@pages/error';
 
 
 interface AdminPageProps {
@@ -15,7 +16,7 @@ const AdminPage:React.FC<AdminPageProps> = ({children}) => {
 	}
 
 	if (currentUser.role === 'user'){
-		return <>This is admin page</>
+		return <Error message='authorization' />
 	}
 
 	return (

@@ -7,7 +7,7 @@ const { filterUniqueByKey } = require('../utils/array');
 const AppUtils = require('../utils/app.utils');
 
 function startWorker() {
-	const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE_TEST);
+	const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE);
 
 	queueConn.listen(async (msg) => {
 		console.log('[x] Receive msg:');

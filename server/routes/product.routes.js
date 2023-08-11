@@ -16,7 +16,7 @@ router
 	.post(
 		authController.restrictTo('admin', 'owner'),
 		handlerImage.uploadImage('image'),
-		handlerImage.resizeImage(2000),
+		handlerImage.resizeImage(500),
 		productController.createProduct
 	);
 

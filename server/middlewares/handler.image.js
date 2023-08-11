@@ -6,8 +6,8 @@ const fs = require('fs');
 const AppError = require('../utils/app.error');
 const catchAsync = require('../utils/catch.async');
 
-exports.uploadImage = (fileName, folder, isResized = false) => {
-	const multerStorage = multer.memoryStorage();;
+exports.uploadImage = (fieldName) => {
+	const multerStorage = multer.memoryStorage();
 
 	const upload = multer({
 		storage: multerStorage,
@@ -21,7 +21,7 @@ exports.uploadImage = (fileName, folder, isResized = false) => {
 		},
 	});
 
-	return upload.single(fileName);
+	return upload.single(fieldName);
 };
 
 exports.resizeImage = (width, height) =>
@@ -29,20 +29,17 @@ exports.resizeImage = (width, height) =>
 		if (!req.file) return next();
 
 		// for updateMe to use
-		
+
 		req.file.filename = `user-${req.user.id}-${Date.now()}.png`;
 
-		if (height) {
-			await sharp(req.file.buffer)
-				.resize(width, height)
-				.toFormat('png')
-				.png({ quality: 90, palette: true })
-		} else {
-			await sharp(req.file.buffer)
-				.toFormat('png')
-				.resize({ width, fit: sharp.fit.inside})
-				.png({ quality: 90, palette: true })
-		}
+		await sharp(req.file.buffer)
+			.resize(width, height)
+			.toFormat('png')
+			.png({ quality: 90, palette: true })
+			.toBuffer()
+			.then((buffer) => {
+				req.file.buffer = buffer;
+			});
 
 		next();
 	});

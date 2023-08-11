@@ -35,7 +35,7 @@ const socketIo = require('socket.io')(server, {
 let designRooms = [];
 let users = {};
 
-const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE_TEST);
+const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE);
 
 socketIo.on('connection', async (socket) => {
 	console.log('New client connected ');
@@ -45,6 +45,9 @@ socketIo.on('connection', async (socket) => {
 		5,
 		3,
 		async function (save_data) {
+			if (!save_data){
+				return;
+			}
 			// save to db
 			if (typeof save_data.cacheObjects == 'string') {
 				save_data.cacheObjects = JSON.parse(save_data.cacheObjects);

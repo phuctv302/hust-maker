@@ -11,7 +11,7 @@ import { useAppSelector } from '@store/hooks';
 import ProtectedPage from '@components/auth/ProtectedPage';
 import ProtectedRoute from '@components/auth/ProtectedRoute';
 import { getAuthTokenFromCookie } from 'utils/cookie';
-import { getDesignPermissionByToken, updateDesignPermissionByToken } from 'services/dbhandler';
+import { getDesignPermissionByToken, logout, updateDesignPermissionByToken } from 'services/dbhandler';
 
 const { Paragraph } = Typography;
 
@@ -132,7 +132,18 @@ const Invitation: React.FC<InvitationProps> = ({}) => {
 					</Box>
 					<Box>
 						<Paragraph>
-							If you want to accept this invitation. Please <Link href='/'>log out</Link>
+							If you want to accept this invitation. Please{' '}
+							<Box
+								sx={{ color: 'blue', cursor: 'pointer' }}
+								onClick={() => {
+									logout(
+										() => router.push('/auth/login'),
+										(err) => toast.error(err.response.data.message)
+									);
+								}}
+							>
+								log out
+							</Box>
 						</Paragraph>
 					</Box>
 				</Flex>
