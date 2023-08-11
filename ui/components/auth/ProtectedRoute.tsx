@@ -8,7 +8,7 @@ import { useAppDispatch } from '@store/hooks';
 import { setCurrentUser } from '@components/slice/AppSlice';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { publicRuntimeConfig } = getConfig();
 
 const ProtectedRoute = (WrappedComponent: React.FC) => {
 	const WithProtectedRoute = (props: any) => {
@@ -16,15 +16,12 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 		const router = useRouter();
 		const dispatch = useAppDispatch();
 
-
 		const fetchData = async () => {
 			if (token) {
 				try {
 					const currentUser = await fetchUserData(token);
 					if (!currentUser) {
-						toast.error(
-							'Something went wrong. Please log in again'
-						);
+						toast.error('Something went wrong. Please log in again');
 						removeAuthTokenCookie();
 						router.push('/auth/login');
 						return;
@@ -36,13 +33,11 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 					return <WrappedComponent {...props} />;
 				} catch (err) {
 					console.log(err);
-					toast.error(
-						err.response?.data?.message || 'An error occurred.'
-						);
-						removeAuthTokenCookie();
-						router.push('/auth/login');
-					}
+					toast.error(err.response?.data?.message || 'An error occurred.');
+					removeAuthTokenCookie();
+					router.push('/auth/login');
 				}
+			}
 		};
 
 		useEffect(() => {
@@ -56,7 +51,6 @@ const ProtectedRoute = (WrappedComponent: React.FC) => {
 			fetchData();
 		}, []);
 
-		
 		// If the token is present or the router is not ready yet, render the component
 		return <WrappedComponent {...props} />;
 	};

@@ -23,6 +23,7 @@ import { useAppSelector } from '@store/hooks';
 
 import getConfig from 'next/config';
 import { confirmAlert } from 'react-confirm-alert';
+import { getImageUrl } from '@utils/user';
 const { publicRuntimeConfig } = getConfig();
 
 const { Text, Title } = Typography;
@@ -121,7 +122,7 @@ const ProductsTable: React.FC<ProductsTableProps> = ({}) => {
 			render: (value) => (
 				<Flex sx={{ alignItem: 'center', columnGap: 10 }}>
 					<Box>
-						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${value.image}`} />
+						<Avatar src={getImageUrl(value)} />
 					</Box>
 					<Box>
 						<Text ellipsis={{ tooltip: value.name }} style={{ verticalAlign: 'middle' }}>
@@ -294,7 +295,7 @@ function PreviewModalContent({ product }) {
 
 				<Flex className='product-creator' sx={{ alignItems: 'center', columnGap: 15 }}>
 					<Box className='avatar' sx={{ display: 'flex', alignItems: 'center' }}>
-						<Avatar size={30} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${product.user.image}`} />
+						<Avatar size={30} src={getImageUrl(product.user)} />
 					</Box>
 					<Box className='name'>
 						<Text style={{ fontWeight: 300 }}>by </Text>

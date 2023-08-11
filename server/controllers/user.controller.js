@@ -98,6 +98,10 @@ exports.updatePassword = catchAsync(async (req, res, next) => {
 	// 1) Get the User from collection
 	const user = await User.findById(req.user.id).select('+password');
 
+	if (user.oauthProvider){
+		return next(new AppError('Can not change password', 401));
+	}
+
 	// 2) Check if POSTed current password is correct
 	if (!(await user.correctPassword(req.body.currentPassword, user.password))) {
 		return next(new AppError('Your current password is incorrect! Please try again.'));

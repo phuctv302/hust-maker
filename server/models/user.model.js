@@ -33,16 +33,32 @@ const userSchema = new mongoose.Schema(
 		},
 		password: {
 			type: String,
-			required: [true, 'Please provide us password!'],
-			minlength: [8, 'Password must have more or equal 8 character'],
+			required: [
+				function () {
+					return !this.oauthProvider;
+				},
+				'Please provide us password!',
+			],
+			validate: {
+				validator: function (value) {
+					// Additional validation logic if needed
+					return !this.oauthProvider || value.length >= 8;
+				},
+				message: 'Password must be at least 8 characters',
+			},
 			select: false,
 		},
 		passwordConfirm: {
 			type: String,
-			required: [true, 'Please confirm your password!'],
+			required: [
+				function () {
+					return !this.oauthProvider;
+				},
+				'Please confirm your password!',
+			],
 			validate: {
 				validator: function (el) {
-					return el === this.password;
+					return !this.oauthProvider || el === this.password;
 				},
 				message: 'Password are not the same!',
 			},

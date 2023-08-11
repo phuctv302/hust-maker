@@ -15,6 +15,7 @@ import { createDesignFromProduct, getAllDesigns, getProducts, getTemplates } fro
 import { ProductsModalContent, TemplateModalContent } from '@pages/templates';
 
 import getConfig from 'next/config';
+import { getImageUrl } from '@utils/user';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 const { Text, Paragraph } = Typography;
@@ -83,7 +84,7 @@ const PageSection: React.FC<PageSectionProps> = ({ title, action, imageField, ty
 						description = (
 							<Flex sx={{ alignItems: 'center' }}>
 								<Box>
-									<Avatar size={32} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.user?.image}`} />
+									<Avatar size={32} src={getImageUrl(el.user)} />
 								</Box>
 
 								<Box>

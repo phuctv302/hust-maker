@@ -27,6 +27,7 @@ import { cloneTemplate, createDesignFromTemplate, fetchAuthData } from 'services
 import { getAllProducts, createTemplate } from 'services/dbhandler';
 
 import getConfig from 'next/config';
+import { getImageUrl } from '@utils/user';
 const { publicRuntimeConfig } = getConfig();
 
 const { Title, Text, Paragraph } = Typography;
@@ -236,7 +237,7 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 
 				<Flex className='template-creator' sx={{ alignItems: 'center', columnGap: 15 }}>
 					<Box className='avatar' sx={{ display: 'flex', alignItems: 'center' }}>
-						<Avatar size={30} src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${template.user.image}`} />
+						<Avatar size={30} src={getImageUrl(template.user)} />
 					</Box>
 					<Box className='name'>
 						<Text style={{ fontWeight: 300 }}>by </Text>
@@ -276,7 +277,7 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 										}}
 										key={el.name}
 										alt={el.name}
-										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.image}`}
+										src={getImageUrl(el)}
 									/>
 								</Tooltip>
 							))}

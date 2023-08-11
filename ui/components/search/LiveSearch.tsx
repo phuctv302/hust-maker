@@ -7,6 +7,7 @@ import { searchMyDesigns, searchMyTemplates } from 'services/dbhandler';
 import Link from 'next/link';
 
 import getConfig from 'next/config';
+import AppEmpty from '@components/empty/AppEmpty';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Text } = Typography;
@@ -27,16 +28,20 @@ export function TemplatesTab({ query }) {
 
 	return (
 		<Flex sx={{ flexDirection: 'column', rowGap: 9 }}>
-			{templates.map((el, index) => (
-				<Link
-					key={index}
-					style={{ textDecoration: 'none', color: '#000' }}
-					href={`/templates/${el.id}`}
-					target='_blank'
-				>
-					<TabItem name={el.name} image={el.thumbnail} folder='templates' />
-				</Link>
-			))}
+			{!templates || templates.length === 0 ? (
+				<AppEmpty title='No template' />
+			) : (
+				templates.map((el, index) => (
+					<Link
+						key={index}
+						style={{ textDecoration: 'none', color: '#000' }}
+						href={`/templates/${el.id}`}
+						target='_blank'
+					>
+						<TabItem name={el.name} image={el.thumbnail} />
+					</Link>
+				))
+			)}
 		</Flex>
 	);
 }
@@ -62,14 +67,14 @@ export function DesignsTab({ query }) {
 					href={`/designs/${el.id}`}
 					target='_blank'
 				>
-					<TabItem name={el.name} image={el.thumbnail} folder='designs' />
+					<TabItem name={el.name} image={el.thumbnail} />
 				</Link>
 			))}
 		</Flex>
 	);
 }
 
-function TabItem({ image, name, folder }) {
+function TabItem({ image, name }) {
 	return (
 		<Flex
 			padding='5px 10px'
@@ -88,7 +93,7 @@ function TabItem({ image, name, folder }) {
 				<img
 					loading='lazy'
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${folder}/${image}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${image}`}
 					alt={name}
 				/>
 			</Flex>
@@ -147,6 +152,7 @@ const LiveSearch: React.FC<LiveSearchProps> = ({}) => {
 				<Flex
 					ref={dropdownRef}
 					sx={{
+						boxShadow: 'rgba(0, 0, 0, 0.1) 0px 4px 12px',
 						position: 'absolute',
 						left: 0,
 						background: '#fff',

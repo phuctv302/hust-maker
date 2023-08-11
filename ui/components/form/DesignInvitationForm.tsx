@@ -11,6 +11,7 @@ import { useAppSelector } from '@store/hooks';
 import { getAuthTokenFromCookie } from 'utils/cookie';
 
 import getConfig from 'next/config';
+import { getImageUrl } from '@utils/user';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 const { Text } = Typography;
@@ -140,7 +141,7 @@ export default function InvitationForm() {
 								}}
 							>
 								<Box>
-									<Avatar src={design.user.image} />
+									<Avatar src={getImageUrl(design.user)} />
 								</Box>
 								<Flex
 									sx={{
@@ -189,7 +190,7 @@ export default function InvitationForm() {
 										email={el.user.email}
 										type={el.type}
 										status={el.status}
-										image={el.user.image}
+										image={getImageUrl(el.user)}
 										onChange={handleChangePermission}
 									/>
 								);

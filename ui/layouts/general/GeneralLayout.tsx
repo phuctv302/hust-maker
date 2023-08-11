@@ -40,6 +40,7 @@ import { useRouter } from 'next/navigation';
 import DesignMenu from '@components/menu/DesignMenu';
 
 import getConfig from 'next/config';
+import { getImageUrl } from '@utils/user';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Header, Content } = Layout;
@@ -129,6 +130,7 @@ export function HeaderAction() {
 						<Flex
 							ref={dropdownRef}
 							sx={{
+								boxShadow: 'rgba(0, 0, 0, 0.16) 0px 10px 36px 0px, rgba(0, 0, 0, 0.06) 0px 0px 0px 1px',
 								position: 'absolute',
 								left: 0,
 								background: '#fff',
@@ -136,6 +138,7 @@ export function HeaderAction() {
 								maxHeight: '500px',
 								overflowY: 'auto',
 								zIndex: 19999,
+								transform: 'translateY(-10px)'
 							}}
 						>
 							<DesignMenu query={query} />
@@ -251,7 +254,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 								toggle={
 									<Avatar
 										size={50}
-										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`}
+										src={getImageUrl(currentUser)}
 										style={{ transition: 'all 0.3s ease', cursor: 'pointer' }}
 									/>
 								}
@@ -318,7 +321,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 						>
 							<Avatar
 								size={collapsed ? 40 : 50}
-								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`}
+								src={getImageUrl(currentUser)}
 								style={{ transition: 'all 0.3s ease' }}
 							/>
 						</Box>

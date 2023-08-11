@@ -24,6 +24,7 @@ import CustomDropdown from '@components/dropdown/Dropdown';
 import { updateDesign } from 'services/dbhandler';
 
 import getConfig from 'next/config';
+import { getImageUrl } from '@utils/user';
 const { publicRuntimeConfig } = getConfig();
 
 const { Header } = Layout;
@@ -205,7 +206,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 										}}
 										key={el.name}
 										alt={el.name}
-										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.image}`}
+										src={getImageUrl(el)}
 									/>
 								</Tooltip>
 							))}
@@ -277,7 +278,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 					</Flex>
 
 					<Box>
-						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser.image}`} />
+						<Avatar src={getImageUrl(currentUser)} />
 					</Box>
 				</Flex>
 			</Flex>

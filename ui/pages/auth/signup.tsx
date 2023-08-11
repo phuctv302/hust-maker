@@ -1,15 +1,17 @@
 import type { NextPage } from 'next';
 import Head from 'next/head';
-import LoginForm from '@components/form/LoginForm';
 
-import { Typography } from 'antd';
+import GoogleIcon from '@mui/icons-material/Google';
+import { Typography, Button } from 'antd';
 import { useRouter } from 'next/navigation';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 import { Box, Flex } from 'theme-ui';
-import { HandShakeIcon, LogoIcon } from '@components/icons/SvgIcon';
+import { LogoIcon } from '@components/icons/SvgIcon';
 import SignupForm from '@components/form/SignupForm';
 
-const { Text, Paragraph } = Typography;
+import getConfig from 'next/config';
+const { publicRuntimeConfig } = getConfig();
+const { Text } = Typography;
 
 const Signup: NextPage = () => {
 	const router = useRouter();
@@ -42,12 +44,36 @@ const Signup: NextPage = () => {
 					</Box>
 
 					<Flex
+						padding='30px 0'
 						className='form-container'
 						sx={{ alignItems: 'center', justifyContent: 'center', flexGrow: 1, overflow: 'auto' }}
 					>
-						<Flex sx={{ flexDirection: 'column', rowGap: 20 }}>
+						<Flex sx={{ flexDirection: 'column', rowGap: 20, height: '100%' }}>
 							<Box className='logo'>
 								<LogoIcon width={50} height={50} />
+							</Box>
+
+							<Box>
+								<Button
+									icon={<GoogleIcon style={{ marginRight: 4 }} fontSize='small' />}
+									style={{ width: '100%', background: '#fff', fontWeight: 500 }}
+									href={`${publicRuntimeConfig.API_URL}/api/v1/auth/google`}
+								>
+									Sign in with Google
+								</Button>
+							</Box>
+
+							<Box
+								sx={{
+									textAlign: 'center',
+									width: '100%',
+									borderBottom: '1px solid #ccc',
+									lineHeight: '0.1em',
+									color: '#ccc',
+									marginBottom: 20,
+								}}
+							>
+								<span style={{ background: '#fff', padding: '0 10px' }}>Or</span>
 							</Box>
 
 							<Box className='welcome-header'>

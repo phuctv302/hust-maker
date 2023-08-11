@@ -28,6 +28,7 @@ import {
 import CustomDropdown from '@components/dropdown/Dropdown';
 
 import getConfig from 'next/config';
+import { getImageUrl } from '@utils/user';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
 
 const { Header } = Layout;
@@ -206,7 +207,7 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 					</Flex>
 
 					<Box>
-						<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser.image}`} />
+						<Avatar src={getImageUrl(currentUser)} />
 					</Box>
 				</Flex>
 			</Flex>
@@ -408,7 +409,7 @@ function ShareForm() {
 								}}
 							>
 								<Box>
-									<Avatar src={template.user.image} />
+									<Avatar src={getImageUrl(template.user)} />
 								</Box>
 								<Flex
 									sx={{
@@ -457,7 +458,7 @@ function ShareForm() {
 										email={el.user.email}
 										type={el.type}
 										status={el.status}
-										image={el.user.image}
+										image={getImageUrl(el.user)}
 										onChange={handleChangePermission}
 									/>
 								);

@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation';
 import { setAuthTokenCookie } from '@utils/cookie';
 
 import getConfig from 'next/config';
+import { getImageUrl } from '@utils/user';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Title, Text, Paragraph } = Typography;
@@ -92,7 +93,7 @@ const Profile: React.FC<ProfileProps> = ({}) => {
 								loading='lazy'
 								height={250}
 								style={{ width: '100%', objectFit: 'contain' }}
-								src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`}
+								src={getImageUrl(currentUser)}
 								alt=''
 							/>
 							<input
@@ -148,9 +149,11 @@ const Profile: React.FC<ProfileProps> = ({}) => {
 
 						<Box sx={{ borderBottom: '1px solid #f5f5f5' }}></Box>
 
-						<Box className='password-form'>
-							<PasswordForm user={currentUser} />
-						</Box>
+						{!currentUser.oauthProvider && (
+							<Box className='password-form'>
+								<PasswordForm />
+							</Box>
+						)}
 					</Flex>
 				</Flex>
 			</GeneralLayout>
@@ -187,7 +190,7 @@ function BasicInfoForm({ user }) {
 			</Item>
 
 			<Item label='Email' name='email' rules={[{ required: true }]}>
-				<Input type='email' />
+				<Input disabled={user.oauthProvider} type='email' />
 			</Item>
 
 			<Item>
@@ -205,7 +208,6 @@ function PasswordForm() {
 	const [form] = Form.useForm();
 
 	const handleOnSubmit = async (values: any) => {
-		console.log(values);
 		await updateMyPassword(
 			values,
 			(data) => {

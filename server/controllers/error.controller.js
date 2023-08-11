@@ -7,8 +7,9 @@ const handleCastErrorDB = (err) => {
 };
 
 const handleDuplicateFieldsDB = (err) => {
-	const values = Object.values(err.keyValue).join(', ');
-	const message = `Duplicate field value: ${values}. Please try another value!`;
+	console.log(err);
+	const values = Object.keys(err.keyValue).map(key => `${key}: ${err.keyValue[key]}`).join(', ');
+	const message = `${values} existed. Please try another value!`;
 
 	return new AppError(message, 400);
 };
@@ -16,7 +17,7 @@ const handleDuplicateFieldsDB = (err) => {
 const handleValidationErrorDB = (err) => {
 	const errors = Object.values(err.errors).map((el) => el.message);
 
-	const message = `Invalid input data. ${errors.join('. ')}`;
+	const message = `Invalid input. ${errors.join('. ')}`;
 	return new AppError(message, 400);
 };
 
@@ -68,9 +69,9 @@ module.exports = (err, req, res, next) => {
 
 	AppUtils.writeErrorLog(err.stack || err);
 
-	if (process.env.NODE_ENV === 'development') {
+	if (process.env.NODE_ENV === 'prod') {
 		sendErrorDev(err, req, res);
-	} else if (process.env.NODE_ENV === 'production') {
+	} else if (process.env.NODE_ENV === 'development') {
 		let error = { ...err };
 		error.message = err.message;
 		error.name = err.name;

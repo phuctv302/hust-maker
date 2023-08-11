@@ -101,6 +101,24 @@ export async function login(
 	}
 }
 
+export async function loginWithGoogle(
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+) {
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/auth/google`;
+	try {
+		const res = await axios.get(url);
+
+		if (res.data.status === 'success') {
+			setAuthTokenCookie(res.data.token);
+			onSuccess && onSuccess(res.data);
+		}
+	} catch (err) {
+		console.error(err);
+		onError && onError(err);
+	}
+}
+
 export async function signup(data: any, onSuccess?: (data: any) => void, onError?: (error: any) => void) {
 	const url = `${publicRuntimeConfig.API_URL}/api/v1/users/signup`;
 	try {

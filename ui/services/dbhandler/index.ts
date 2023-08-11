@@ -41,6 +41,6 @@ export {
 	getDesign,
 } from './design';
 
-export { getUsers, updateUser, updateMe, updateMyPassword, logout, login, signup } from './user';
+export { getUsers, updateUser, updateMe, updateMyPassword, logout, login, signup, loginWithGoogle } from './user';
 
 export { deleteImageAsset, createImageAsset, updateImageAsset, getMyImageAssets } from './image.asset';

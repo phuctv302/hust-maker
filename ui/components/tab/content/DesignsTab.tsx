@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation';
 
 import getConfig from 'next/config';
 import { confirmAlert } from 'react-confirm-alert';
+import { getImageUrl } from '@utils/user';
 const {  publicRuntimeConfig } = getConfig();
 
 const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
@@ -148,7 +149,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 										</Dropdown>,
 									]}
 									avatar={
-										<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.user?.image}`} />
+										<Avatar src={getImageUrl(el.user)} />
 									}
 								/>
 							</Box>
