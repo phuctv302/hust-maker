@@ -32,9 +32,8 @@ export default function LoginForm() {
 				setSuccess(true);
 				dispatch(setCurrentUser(data.data));
 
-				toast.success('Login successfully');
 				setTimeout(() => {
-					router.push('/');
+					router.replace('/');
 				}, 1000);
 			},
 			(err) => {
@@ -90,11 +89,11 @@ export default function LoginForm() {
 				Don't have an account? <Link href='/auth/signup'>Sign up</Link>
 			</Item>
 
-			<Item style={{ textAlign: 'center' }}>
+			{/* <Item style={{ textAlign: 'center' }}>
 				<Link style={{ fontSize: 14 }} href='/auth/forgot-password'>
 					Forgot password
 				</Link>
-			</Item>
+			</Item> */}
 		</Form>
 	);
 }

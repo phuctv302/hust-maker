@@ -33,9 +33,8 @@ export default function SignupForm() {
 				setSuccess(true);
 				dispatch(setCurrentUser(data.data));
 
-				toast.success('Sign up successfully');
 				setTimeout(() => {
-					router.push('/');
+					router.replace('/');
 				}, 1000);
 			},
 			(err) => {
@@ -113,7 +112,7 @@ export default function SignupForm() {
 					htmlType='submit'
 					type='primary'
 				>
-					{success ? 'Success' : 'Sign up new account'}
+					{success ? '' : 'Sign up new account'}
 				</Button>
 			</Item>
 

@@ -173,7 +173,7 @@ async function getData(filters: any, options: any) {
 		const token = getAuthTokenFromCookie();
 
 		const baseURL = `${publicRuntimeConfig.API_URL}/api/v1`;
-		let apiPath = '/templates';
+		let apiPath = '/templates/mines';
 
 		if (filters.project_template_type === 'mines') {
 			apiPath = '/templates/mines';

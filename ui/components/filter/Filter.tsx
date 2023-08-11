@@ -49,8 +49,7 @@ const Filter: React.FC<FilterProps> = ({ prefixIcon, label, filterKey, disabled,
 
 	if (filterKey === 'project_template_type') {
 		items = [
-			{ value: 'all', label: 'All', default: true },
-			{ value: 'mines', label: 'My templates' },
+			{ value: 'mines', label: 'My templates', default: true },
 			{ value: 'shared', label: 'Shared with you' },
 		];
 	}
