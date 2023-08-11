@@ -7,7 +7,7 @@ const { filterUniqueByKey } = require('../utils/array');
 const AppUtils = require('../utils/app.utils');
 
 function startWorker() {
-	const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE);
+	const queueConn = new QueueConnection(queue_names.TEMPLATES_TABLE_QUEUE);
 
 	queueConn.listen(async (msg) => {
 		console.log('[x] Receive msg:');
@@ -17,15 +17,15 @@ function startWorker() {
 		const updateData = filterUniqueByKey(data);
 
 		updateData.forEach(async (el) => {
-			if (typeof el.cacheObjects === 'string') {
-				el.cacheObjects = JSON.parse(el.cacheObjects);
+			if (typeof el.objects === 'string') {
+				el.objects = JSON.parse(el.objects);
 			}
 
 			try {
 				await axios.patch(
-					`${process.env.API_URL}/api/v1/designs/${el.id}`,
+					`${process.env.API_URL}/api/v1/templates/${el.id}`,
 					{
-						elements: el.cacheObjects,
+						objects: el.objects,
 						thumbnail: el.thumbnail,
 					},
 					{
@@ -34,7 +34,7 @@ function startWorker() {
 						},
 					}
 				);
-				console.log('[x] Success persist data to DB. Updated: ', el.cacheObjects.length);
+				console.log('[x] Success persist data to DB. Updated: ', el.objects.length);
 			} catch (err) {
 				AppUtils.writeErrorLog(err.stack || err.response?.data);
 				console.log('Error persisting data to DB');

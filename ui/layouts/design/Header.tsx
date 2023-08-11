@@ -23,9 +23,7 @@ import FabricCanvasContext from '@components/canvas/CanvasContext';
 import CustomDropdown from '@components/dropdown/Dropdown';
 import { updateDesign } from 'services/dbhandler';
 
-import getConfig from 'next/config';
 import { getImageUrl } from '@utils/user';
-const { publicRuntimeConfig } = getConfig();
 
 const { Header } = Layout;
 

@@ -1,9 +1,6 @@
 // components/ProtectedRoute.js
 import React, { useEffect } from 'react';
-import { getAuthTokenFromCookie } from '../../utils/cookie';
 import { useRouter } from 'next/router';
-import { toast } from 'react-toastify';
-import axios from 'axios';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { setDesign, setDesignPermission } from '../slice/AppSlice';
 import { getDesign, getDesignPermission } from 'services/dbhandler';

@@ -27,7 +27,7 @@ const designSchema = new mongoose.Schema(
 		},
 		product_export: Object,
 
-		elements: {
+		objects: {
 			type: [Object],
 			default: [],
 		},

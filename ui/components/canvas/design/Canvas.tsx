@@ -1,24 +1,24 @@
 import React, { useContext, useCallback, useEffect, RefObject, useRef } from 'react';
 import { fabric } from 'fabric';
-import { io, Socket } from 'socket.io-client';
+import { Socket } from 'socket.io-client';
 import { v4 as uuid } from 'uuid';
 import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from '../CanvasSlice';
+import { Box } from 'theme-ui';
 
+import { SocketContext } from '@pages/designs/[designId]';
+import { useAppDispatch, useAppSelector } from '@store/hooks';
+import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from '../CanvasSlice';
+import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
 import FabricCanvasContext from '../CanvasContext';
-import { SocketContext } from '../../../pages/designs/[designId]';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 import { initCustomMethods } from '@utils/canvas/canvas';
+import { loadAndUseFont } from '@utils/canvas/handler';
+import { updateDesign } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-import { updateDesign } from 'services/dbhandler';
-import { Box } from 'theme-ui';
-import { loadAndUseFont } from '@utils/canvas/handler';
-import { removeCursorPosition, updateCursorPosition } from './CursorSlice';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 interface dataProps {
 	id: string;
@@ -48,7 +48,6 @@ let cursorLayerCanvas: fabric.Canvas;
 const Canvas: React.FC<CanvasProps> = ({}) => {
 	const fabricRef = useFabricCanvas();
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
-	const canvasWrapperRef = useRef(null);
 	const socket: Socket = useContext(SocketContext);
 	const dispatch = useAppDispatch();
 
@@ -354,7 +353,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 	};
 
-	// Set event lister
+	// Set socket event lister
 	useEffect(() => {
 		if (!canvas.current || !fabric) {
 			return;
@@ -411,17 +410,17 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					})
 				);
 
-				console.log('[x] Syncing to all client');
 				const thumbnail = canvas.current.myExportData('png');
-				socket.emit('edit-client', {
+				socket.emit('edit-design', {
 					id: design.id,
-					cacheObjects: canvas.current.getObjects(),
+					objects: canvas.current.getObjects(),
 					data: {
 						...obj.toObject(['id', 'superType']),
 						...absolutePosition,
 					},
 					thumbnail,
 					token,
+					collection: 'design',
 				});
 			}
 		}
@@ -447,7 +446,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 			if (emitObjectMoving) {
 				emitObjectMoving = false;
-				socket.emit('edit-client', {
+				socket.emit('edit-design', {
 					id: design.id,
 					data: positions,
 					token,
@@ -456,7 +455,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				setTimeout(() => {
 					emitObjectMoving = true;
 
-					socket.emit('edit-client', {
+					socket.emit('edit-design', {
 						id: design.id,
 						data: lastObjectPositions,
 						token,
@@ -536,12 +535,13 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 			// sync to other clients
 			const thumbnail = canvas.current.myExportData('png');
-			socket.emit('edit-client', {
+			socket.emit('edit-design', {
 				id: design.id,
 				data: updatedObjs,
-				cacheObjects: canvas.current.getObjects(),
+				objects: canvas.current.getObjects(),
 				thumbnail,
 				token,
+				collection: 'design',
 			});
 		}
 
@@ -601,12 +601,13 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 			// sync to other clients
 			const thumbnail = canvas.current.myExportData('png');
-			socket.emit('edit-client', {
+			socket.emit('edit-design', {
 				id: design.id,
 				data: obj,
-				cacheObjects: canvas.current.getObjects(),
+				objects: canvas.current.getObjects(),
 				thumbnail,
 				token,
+				collection: 'design',
 			});
 			canvas.current.discardActiveObject();
 		}
@@ -809,12 +810,13 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				);
 			}
 
-			socket.emit('update-layer', {
+			socket.emit('update-design-layer', {
 				id: design.id,
 				data: newLayer,
-				cacheObjects: canvas.current.getObjects(),
+				objects: canvas.current.getObjects(),
 				thumbnail,
 				token,
+				collection: 'design',
 			});
 		}
 
@@ -827,12 +829,13 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 			// sync to other clients
 			const thumbnail = canvas.current.myExportData('png');
-			socket.emit('edit-client', {
+			socket.emit('edit-design', {
 				id: design.id,
-				cacheObjects: canvas.current.getObjects(),
+				objects: canvas.current.getObjects(),
 				data: data,
 				thumbnail: thumbnail,
 				token,
+				collection: 'design',
 			});
 		}
 
@@ -857,12 +860,13 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 			// sync to other clients
 			const thumbnail = canvas.current.myExportData('png');
-			socket.emit('edit-client', {
+			socket.emit('edit-design', {
 				id: design.id,
 				data: [obj],
-				cacheObjects: canvas.current.getObjects(),
+				objects: canvas.current.getObjects(),
 				thumbnail,
 				token,
+				collection: 'design',
 			});
 		}
 
@@ -917,9 +921,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		if (!canvas.current || !design) {
 			return;
 		}
-		if (design.elements) {
+		if (design.objects) {
 			fabric.util.enlivenObjects(
-				design.elements,
+				design.objects,
 				(enlivenedObjects: fabric.Object[]) => {
 					enlivenedObjects.forEach((object) => {
 						object.toJSON = (function (toJSON) {
@@ -1144,7 +1148,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 	return (
 		<Box
-			ref={canvasWrapperRef}
 			sx={{ ':hover': { outline: '2px solid green' }, position: 'relative' }}
 			tabIndex={0}
 			onKeyUp={handleOnKeyUp}

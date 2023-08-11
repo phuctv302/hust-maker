@@ -1,9 +1,10 @@
 import React, { RefObject, useContext, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import axios from 'axios';
 import { Socket } from 'socket.io-client';
 import Link from 'next/link';
 
+import CloudSyncOutlinedIcon from '@mui/icons-material/CloudSyncOutlined';
+import CloudDoneIcon from '@mui/icons-material/CloudDone';
 import { UndoOutlined, RedoOutlined } from '@ant-design/icons';
 import PublicIcon from '@mui/icons-material/Public';
 import LockIcon from '@mui/icons-material/Lock';
@@ -27,9 +28,8 @@ import {
 } from 'services/dbhandler';
 import CustomDropdown from '@components/dropdown/Dropdown';
 
-import getConfig from 'next/config';
 import { getImageUrl } from '@utils/user';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+import { SocketContext } from '@pages/templates/[templateId]';
 
 const { Header } = Layout;
 const { Text } = Typography;
@@ -216,9 +216,35 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 };
 
 function HeaderAction() {
+	const [isSaving, setIsSaving] = useState(false);
+
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
+	const socket: Socket = useContext(SocketContext);
 
 	const history = useAppSelector((state) => state.canvas.history);
+
+	useEffect(() => {
+		if (!socket) {
+			return;
+		}
+
+		function updateSavingStatus(data: { value: string }) {
+			console.log(data.value);
+			if (data.value === 'saving') {
+				setIsSaving(true);
+			}
+
+			if (data.value === 'saved') {
+				setIsSaving(false);
+			}
+		}
+
+		socket.on('saving-status', updateSavingStatus);
+
+		return () => {
+			socket.off('saving-status', updateSavingStatus);
+		};
+	}, [socket]);
 
 	return (
 		<Flex padding='0 40px' sx={{ columnGap: 30 }}>
@@ -245,6 +271,17 @@ function HeaderAction() {
 					</IconButton>
 				</Box>
 			</Flex>
+
+			<Tooltip
+				placement='right-end'
+				arrow
+				title={isSaving ? 'Saving your design' : 'Your design is saved successfully'}
+				children={
+					<Box className='save-state-icon' sx={{ color: '#fff' }}>
+						{isSaving ? <CloudSyncOutlinedIcon /> : <CloudDoneIcon />}
+					</Box>
+				}
+			></Tooltip>
 		</Flex>
 	);
 }

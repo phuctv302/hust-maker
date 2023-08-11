@@ -3,14 +3,20 @@ import { fabric } from 'fabric';
 import { v4 as uuid } from 'uuid';
 import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
+import { Socket } from 'socket.io-client';
 
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from '../CanvasSlice';
 
 import FabricCanvasContext from '@components/canvas/CanvasContext';
-import { updateTemplate } from 'services/dbhandler';
+import { getTemplate, updateTemplate } from 'services/dbhandler';
 import { initCustomMethods } from '@utils/canvas/canvas';
 import { loadAndUseFont } from '@utils/canvas/handler';
+import { SocketContext } from '@pages/templates/[templateId]';
+
+import getConfig from 'next/config';
+import { getAuthTokenFromCookie } from '@utils/cookie';
+const { publicRuntimeConfig } = getConfig();
 
 interface CanvasProps {}
 
@@ -19,8 +25,10 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 	const dispatch = useAppDispatch();
 
+	const socket: Socket = useContext(SocketContext);
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const template = useAppSelector((state) => state.app.template);
+	const token = getAuthTokenFromCookie();
 
 	useEffect(() => {
 		// update immediately when user leave
@@ -37,6 +45,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			window.removeEventListener('beforeunload', handleBeforeUnload);
 		};
 	});
+
 
 	// loading elements in the first time
 	useEffect(() => {
@@ -161,7 +170,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 	};
 
-	// Set event lister
+	// Set socket and canvas event lister
 	useEffect(() => {
 		if (!canvas.current || !fabric) {
 			return;
@@ -213,27 +222,19 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 						],
 					})
 				);
+
+				// autosave
+				const thumbnail = canvas.current.myExportData('png');
+				socket.emit('edit-template', {
+					id: template.id,
+					objects: canvas.current.getObjects(),
+					thumbnail,
+					token,
+					collection: 'template',
+				});
 			}
 		}
 
-		function onMovingObjectHandler(opt: fabric.IEvent): void {
-			const selectedObjs = canvas.current.getActiveObjects();
-			const positions = selectedObjs.map((el: fabric.Object) => {
-				// calc actual left, top and angle
-				el.set({
-					originX: 'center',
-					originY: 'center',
-				});
-				const matrix = el.calcTransformMatrix();
-				const { translateX: left, translateY: top, angle } = fabric.util.qrDecompose(matrix);
-
-				return {
-					id: el.id,
-					left,
-					top,
-				};
-			});
-		}
 
 		function onBeforeTransformObject(opt: fabric.IEvent): void {
 			const _activeObjs = canvas.current.getActiveObjects();
@@ -296,6 +297,16 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					})
 				);
 			}
+
+			// autosave
+			const thumbnail = canvas.current.myExportData('png');
+			socket.emit('edit-template', {
+				id: template.id,
+				objects: canvas.current.getObjects(),
+				thumbnail,
+				token,
+				collection: 'template',
+			});
 		}
 
 		function onChangeText(opt: fabric.IEvent) {
@@ -317,6 +328,16 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					],
 				})
 			);
+
+			// autosave
+			const thumbnail = canvas.current.myExportData('png');
+			socket.emit('edit-template', {
+				id: template.id,
+				objects: canvas.current.getObjects(),
+				thumbnail,
+				token,
+				collection: 'template',
+			});
 		}
 
 		function onRemoveObjectHandler(opt: fabric.IEvent): void {
@@ -345,6 +366,16 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					})
 				);
 			}
+
+			// autosave
+			const thumbnail = canvas.current.myExportData('png');
+			socket.emit('edit-template', {
+				id: template.id,
+				objects: canvas.current.getObjects(),
+				thumbnail,
+				token,
+				collection: 'template',
+			});
 		}
 
 		function onSelectObjectHandler(opt: fabric.IEvent) {
@@ -462,8 +493,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const newLayer = opt.target as fabric.Object[];
 			const originals = opt.transform.originals as fabric.Object[];
 
-			// sync to other clients
-			const thumbnail = canvas.current.myExportData('png');
 
 			// save to history
 			if (originals) {
@@ -475,10 +504,19 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 					})
 				);
 			}
+
+			// autosave
+			const thumbnail = canvas.current.myExportData('png');
+			socket.emit('edit-template', {
+				id: template.id,
+				objects: canvas.current.getObjects(),
+				thumbnail,
+				token,
+				collection: 'template',
+			});
 		}
 
 		canvas.current.on('object:added', onAddNewObjectHandler);
-		canvas.current.on('object:moving', onMovingObjectHandler);
 		canvas.current.on('object:modified', onModifyObjectHandler);
 		canvas.current.on('object:removed', onRemoveObjectHandler);
 		canvas.current.on('selection:updated', onSelectObjectHandler);
@@ -498,7 +536,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		return () => {
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:added', onAddNewObjectHandler);
-			canvas.current.off('object:moving', onMovingObjectHandler);
 			canvas.current.off('object:modified', onModifyObjectHandler);
 			canvas.current.off('object:removed', onRemoveObjectHandler);
 			canvas.current.off('selection:updated', onSelectObjectHandler);
@@ -605,50 +642,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		// const resizeObserver = initResizeObserver();
 	}, [canvas.current]);
-
-	// TODO: Handler resize for responsive canvas
-	const initResizeObserver = (): ResizeObserver => {
-		if (!canvas.current) {
-			return;
-		}
-
-		const canvasParent = canvas.current.wrapperEl.parentNode;
-		if (!canvasParent) {
-			return;
-		}
-
-		const resizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]) => {
-			let { width = 0, height = 0 } = (entries[0] && entries[0].contentRect) || {};
-
-			width = Math.max(width, 100);
-			height = Math.max(height, 100);
-
-			canvas.current.setWidth(width).setHeight(height);
-
-			let imageBackground: fabric.Image = canvas.current.backgroundImage as fabric.Image;
-			if (imageBackground) {
-				let scaleX = width / imageBackground.width;
-				let scaleY = height / imageBackground.height;
-				if (imageBackground.height >= imageBackground.width) {
-					scaleX = scaleY;
-					if (canvas.current.getWidth() < imageBackground.width * scaleX) {
-						scaleX = scaleX * (canvas.current.getWidth() / (imageBackground.width * scaleX));
-					}
-				} else {
-					scaleY = scaleX;
-					if (canvas.current.getHeight() < imageBackground.height * scaleX) {
-						scaleX = scaleX * (canvas.current.getHeight() / (imageBackground.height * scaleX));
-					}
-				}
-
-				canvas.current.zoomToPoint(new fabric.Point(0, 0), scaleX);
-				canvas.current.renderAll();
-			}
-		});
-		resizeObserver.observe(canvasParent);
-
-		return resizeObserver;
-	};
 
 	return (
 		<div tabIndex={0} onKeyUp={handleOnKeyUp} onKeyDown={handleOnKeyDown}>

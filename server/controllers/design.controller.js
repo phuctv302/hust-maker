@@ -99,7 +99,7 @@ exports.createDesign = catchAsync(async (req, res, next) => {
 			return next(new AppError('No permission to access this template', 40``));
 		}
 
-		req.body.elements = template.objects;
+		req.body.objects = template.objects;
 
 		// update clone count
 		if (template.user.id != req.user.id && !template.cloneUsers.includes(req.user.id)) {

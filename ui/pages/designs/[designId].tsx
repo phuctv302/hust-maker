@@ -1,6 +1,6 @@
 import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 import { Layout, theme } from 'antd';
 import { Flex } from 'theme-ui';
@@ -19,8 +19,7 @@ import ProtectedDesignRoute from '@components/auth/ProtectedDesignRoute';
 import MenuContext from '@components/menu/MenuContext';
 
 import getConfig from 'next/config';
-import { toast } from 'react-toastify';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 const { Content, Sider, Footer } = Layout;
 

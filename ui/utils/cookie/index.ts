@@ -7,7 +7,6 @@ export const setAuthTokenCookie = (token: string) => {
 };
 
 export const getAuthTokenFromCookie = () => {
-	console.log(Cookies.get(TOKEN_COOKIE_NAME));
 	return Cookies.get(TOKEN_COOKIE_NAME);
 };
 

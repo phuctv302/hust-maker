@@ -35,12 +35,13 @@ const socketIo = require('socket.io')(server, {
 let designRooms = [];
 let users = {};
 
-const queueConn = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE);
+const designQueue = new QueueConnection(queue_names.DESIGNS_TABLE_QUEUE);
+const templateQueue = new QueueConnection(queue_names.TEMPLATES_TABLE_QUEUE);
 
 socketIo.on('connection', async (socket) => {
 	console.log('New client connected ');
 
-	const autoSaver = new AutoSaver(
+	const designAutoSaver = new AutoSaver(
 		`Design:${socket.id}`,
 		5,
 		3,
@@ -49,13 +50,13 @@ socketIo.on('connection', async (socket) => {
 				return;
 			}
 			// save to db
-			if (typeof save_data.cacheObjects == 'string') {
-				save_data.cacheObjects = JSON.parse(save_data.cacheObjects);
+			if (typeof save_data.objects == 'string') {
+				save_data.objects = JSON.parse(save_data.objects);
 			}
 
 			const data = JSON.stringify(save_data);
 			
-			await queueConn.produce(data);
+			await designQueue.produce(data);
 
 			ArrayUtils.filterUniqueByKey(save_data).forEach(el => {
 				socketIo.to(el.id).emit('saving-status', { value: 'saved' });
@@ -70,27 +71,57 @@ socketIo.on('connection', async (socket) => {
 		}
 	);
 
+	const templateAutoSaver = new AutoSaver(
+		`Template:${socket.id}`,
+		5,
+		3,
+		async function (save_data) {
+			if (!save_data){
+				return;
+			}
+			// save to db
+			if (typeof save_data.objects == 'string') {
+				save_data.objects = JSON.parse(save_data.objects);
+			}
+
+			const data = JSON.stringify(save_data);
+			
+			await templateQueue.produce(data);
+
+			ArrayUtils.filterUniqueByKey(save_data).forEach(el => {
+				socket.emit('saving-status', { value: 'saved' });
+			});
+		},
+		{
+			url: process.env.REDIS_URL || 'localhost:6379',
+			auth: {
+				username: process.env.REDIS_USERNAME,
+				password: process.env.REDIS_PASSWORD,
+			},
+		}
+	);
+
 	// event when someone is editing canvas
-	socket.on('edit-client', async function (data) {
+	socket.on('edit-design', async function (data) {
 		if (!data) {
 			return;
 		}
 
-		if (data.cacheObjects) {
-			await autoSaver.addData({...data});
+		if (data.objects) {
+			await designAutoSaver.addData({...data});
 		}
 
 		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
 		await socket.to(data?.id).emit('sendDataServer', data);
 	});
 
-	socket.on('update-layer', async function (data) {
+	socket.on('update-design-layer', async function (data) {
 		if (!data) {
 			return;
 		}
 
-		if (data.cacheObjects) {
-			await autoSaver.addData({...data});
+		if (data.objects) {
+			await designAutoSaver.addData({...data});
 		}
 
 		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
@@ -124,6 +155,32 @@ socketIo.on('connection', async (socket) => {
 		socketIo.to(designId).emit('update-online-joiners', onlineJoiners);
 
 		console.log(`New client joined design`);
+	});
+
+	// for TEMPLATE
+	// event when someone is editing canvas
+	socket.on('edit-template', async function (data) {
+		if (!data) {
+			return;
+		}
+
+		if (data.objects) {
+			await templateAutoSaver.addData({...data});
+		}
+
+		await socket.emit('saving-status', { value: 'saving' });
+	});
+
+	socket.on('update-template-layer', async function (data) {
+		if (!data) {
+			return;
+		}
+
+		if (data.objects) {
+			await templateAutoSaver.addData({...data});
+		}
+
+		await socket.emit('saving-status', { value: 'saving' });
 	});
 
 	socket.on('disconnect', async () => {
