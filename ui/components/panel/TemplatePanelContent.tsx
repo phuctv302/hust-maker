@@ -4,7 +4,7 @@ import { fabric } from 'fabric';
 import { Button } from '@mui/material';
 import { Box, Flex, Grid } from 'theme-ui';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
-import { getTemplates } from 'services/dbhandler';
+import { getTemplates, updateTemplateNumUsed } from 'services/dbhandler';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 
 import getConfig from 'next/config';
@@ -63,6 +63,8 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 							},
 							'fabric'
 						);
+
+						await updateTemplateNumUsed(template.id);
 					},
 				},
 				{

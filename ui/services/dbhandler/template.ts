@@ -3,7 +3,7 @@ import { getAuthTokenFromCookie } from 'utils/cookie';
 import { fetchAuthData } from './fetchData';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const {  publicRuntimeConfig } = getConfig()
 
 export async function updateTemplate(
 	id: string,
@@ -78,4 +78,13 @@ export async function createTemplate(
 ) {
 	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates`;
 	return fetchAuthData(url, 'post', data, onSuccess, onError);
+}
+
+export async function updateTemplateNumUsed(
+	id: string,
+	onSuccess?: (data: any) => void,
+	onError?: (error: any) => void
+) {
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/${id}/numUsed`;
+	return fetchAuthData(url, 'patch', null, onSuccess, onError);
 }

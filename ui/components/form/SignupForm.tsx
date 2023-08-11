@@ -77,7 +77,16 @@ export default function SignupForm() {
 			<Item
 				style={{ marginBottom: 30 }}
 				name='password'
-				rules={[{ required: true, message: 'Please input your Password!' }]}
+				rules={[
+					{ required: true, message: 'Please input your Password!' },
+					{
+						validator: async (_, value) => {
+							if (value && value.length < 8) {
+								throw new Error('Password must be at least 8 characters');
+							}
+						},
+					},
+				]}
 			>
 				<Input size='large' prefix={<LockOutlined />} type='password' placeholder='Password' />
 			</Item>
@@ -96,7 +105,7 @@ export default function SignupForm() {
 							if (!value || getFieldValue('password') === value) {
 								return Promise.resolve();
 							}
-							return Promise.reject(new Error('The new password that you entered do not match!'));
+							return Promise.reject(new Error('Password confirm does not match!'));
 						},
 					}),
 				]}

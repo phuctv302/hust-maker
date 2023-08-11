@@ -10,7 +10,6 @@ import { useAppDispatch } from '@store/hooks';
 import Link from 'next/link';
 import { login } from 'services/dbhandler';
 
-
 const { Item } = Form;
 interface Values {
 	email: string;
@@ -68,7 +67,16 @@ export default function LoginForm() {
 			<Item
 				style={{ marginBottom: 40 }}
 				name='password'
-				rules={[{ required: true, message: 'Please input your Password!' }]}
+				rules={[
+					{ required: true, message: 'Please input your Password!' },
+					{
+						validator: async (_, value) => {
+							if (value && value.length < 8) {
+								throw new Error('Password must be at least 8 characters');
+							}
+						},
+					},
+				]}
 			>
 				<Input size='large' prefix={<LockOutlined />} type='password' placeholder='Password' />
 			</Item>

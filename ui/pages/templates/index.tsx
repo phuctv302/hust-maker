@@ -1,17 +1,18 @@
-import axios from 'axios';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 // antd
 import { Button as AntdButton, Avatar } from 'antd';
 import { Typography } from 'antd';
-import { Input, Tabs } from 'antd';
+import { Input } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 
 // mui
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { IconButton } from '@mui/material';
+import { Avatar as MuiAvatar, AvatarGroup } from '@mui/material';
+import Tooltip from '@mui/material/Tooltip';
 
 import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle, CModalHeader, CModalTitle } from '@coreui/react';
 import { CModal, CModalBody } from '@coreui/react';
@@ -22,11 +23,11 @@ import ProtectedRoute from '@components/auth/ProtectedRoute';
 import InfiniteCard from '@components/card/InfiniteCard';
 import Filters from '@components/filter/TemplateFilter';
 import AppEmpty from '@components/empty/AppEmpty';
-import { cloneTemplate, createDesignFromTemplate, fetchAuthData, getProducts } from 'services/dbhandler';
+import { cloneTemplate, createDesignFromTemplate, fetchAuthData } from 'services/dbhandler';
 import { getAllProducts, createTemplate } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -257,6 +258,46 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 						</CDropdownMenu>
 					</CDropdown>
 				</Box>
+
+				<Flex paddingTop={20} className='template-stats' sx={{ alignItems: 'center', columnGap: 10 }}>
+					<Box>
+						<Text>Used <Text strong>{template.numUsed}</Text> times by: </Text>
+					</Box>
+
+					<Box>
+						<AvatarGroup sx={{ zIndex: 999 }}>
+							{template.cloneUsers.slice(0, 6).map((el: any, index: number) => (
+								<Tooltip key={index} title={el.name}>
+									<MuiAvatar
+										sx={{
+											width: 16,
+											height: 16,
+											cursor: 'pointer',
+										}}
+										key={el.name}
+										alt={el.name}
+										src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.image}`}
+									/>
+								</Tooltip>
+							))}
+							{template.cloneUsers.slice(6).length > 0 && (
+								<Tooltip
+									title={
+										<div>
+											{template.cloneUsers.slice(6).map((el: any, index: number) => {
+												return <div key={index}>{el.name}</div>;
+											})}
+										</div>
+									}
+								>
+									<MuiAvatar sx={{ width: 16, height: 16 }} sizes='small'>
+										+{template.cloneUsers.slice(6).length}
+									</MuiAvatar>
+								</Tooltip>
+							)}
+						</AvatarGroup>
+					</Box>
+				</Flex>
 			</Flex>
 		</Flex>
 	);

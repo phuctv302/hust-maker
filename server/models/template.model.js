@@ -6,7 +6,7 @@ const TemplateSchema = new mongoose.Schema(
 		user: {
 			type: mongoose.Schema.ObjectId,
 			ref: 'User',
-			required: [true, 'Template should belong to one user']
+			required: [true, 'Template should belong to one user'],
 		},
 
 		name: {
@@ -21,11 +21,11 @@ const TemplateSchema = new mongoose.Schema(
 			type: Array,
 			default: [],
 			validate: {
-				validator: function (arr){
-					return arr.length > 0
+				validator: function (arr) {
+					return arr.length > 0;
 				},
-				message: 'Template must contain at least one element'
-			}
+				message: 'Template must contain at least one element',
+			},
 		},
 
 		isPublic: {
@@ -34,12 +34,14 @@ const TemplateSchema = new mongoose.Schema(
 		},
 		numUsed: {
 			type: Number,
-			default: 0
+			default: 0,
 		},
-		cloneUsers: {
-			type: [mongoose.Schema.ObjectId],
-			ref: 'User'
-		}
+		cloneUsers: [
+			{
+				type: mongoose.Schema.ObjectId,
+				ref: 'User',
+			},
+		],
 	},
 	{
 		timestamps: true,
@@ -48,9 +50,9 @@ const TemplateSchema = new mongoose.Schema(
 	}
 );
 
-TemplateSchema.index({name: 'text'});
+TemplateSchema.index({ name: 'text' });
 
-TemplateSchema.methods.canAccessByUser = async function(user){
+TemplateSchema.methods.canAccessByUser = async function (user) {
 	if (!this.isPublic && user.id != this.user.id) {
 		const permission = await TemplatePermission.findOne({ template: this.id, user: user.id });
 
@@ -60,7 +62,7 @@ TemplateSchema.methods.canAccessByUser = async function(user){
 	}
 
 	return true;
-}
+};
 
 const Template = mongoose.model('Template', TemplateSchema);
 module.exports = Template;

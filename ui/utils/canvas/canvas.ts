@@ -165,6 +165,7 @@ interface CustomObject {
 	superType: string;
 	undo: boolean;
 	removed: boolean;
+	fontFamily: string,
 }
 
 interface CustomCanvas {

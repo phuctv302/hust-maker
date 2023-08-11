@@ -24,7 +24,7 @@ import CustomDropdown from '@components/dropdown/Dropdown';
 import { updateDesign } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 const { Header } = Layout;
 

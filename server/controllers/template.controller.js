@@ -1,10 +1,8 @@
-const uuidv4 = require('uuid/v4');
 const fs = require('fs');
 const util = require('util');
 
 const Template = require('../models/template.model');
 const TemplatePermission = require('../models/template.permission.model');
-const handlerFactory = require('./handler.factory');
 
 const catchAsync = require('../utils/catch.async');
 const AppError = require('../utils/app.error');
@@ -157,7 +155,7 @@ exports.getAllTemplates = catchAsync(async (req, res, next) => {
 
 	const apiFeatures = new APIFeatures(Template.find(filter), req.query).filter().limitFields().paginate().sort();
 
-	const templates = await apiFeatures.query.populate('user');
+	const templates = await apiFeatures.query.populate('user').populate('cloneUsers');
 
 	const total = await Template.countDocuments(filter);
 
@@ -204,3 +202,24 @@ exports.cloneTemplate = catchAsync(async (req, res, next) => {
 		data: newTemplate,
 	});
 });
+
+exports.updateNumUsed = catchAsync(async (req, res, next) => {
+	const {id} = req.params;
+
+	const template = await Template.findById(id);
+	if (!template){
+		return next (new AppError('No template found', 404));
+	}
+
+	if (req.user.id != template.user && !template.cloneUsers.includes(req.user.id)) {
+		template.numUsed += 1;
+		template.cloneUsers.push(req.user.id);
+		await template.save();
+	}
+
+	res.status(200).json({
+		status: 'success',
+		message: 'Update num used of template successfully',
+		data: template
+	})
+})

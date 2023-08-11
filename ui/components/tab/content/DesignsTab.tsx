@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
-import { EditOutlined, SettingOutlined } from '@ant-design/icons';
+import {  SettingOutlined } from '@ant-design/icons';
 import { Flex, Box, Grid } from 'theme-ui';
 import { Avatar, Pagination, Dropdown, MenuProps, Modal } from 'antd';
 
@@ -20,7 +20,7 @@ import { useRouter } from 'next/navigation';
 
 import getConfig from 'next/config';
 import { confirmAlert } from 'react-confirm-alert';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const {  publicRuntimeConfig } = getConfig();
 
 const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [designs, setDesigns] = useState([]);
@@ -54,7 +54,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	}, [filters]);
 
 	let Designs: React.ReactNode;
-	if (!designs) {
+	if (!designs || designs.length === 0) {
 		Designs = <AppEmpty title='No designs' />;
 	} else {
 		Designs = (

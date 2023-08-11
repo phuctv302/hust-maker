@@ -139,6 +139,7 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 						return (
 							<Box key={index}>
 								<CustomCard
+									href={`templates/${el.id}`}
 									title={el.name}
 									description={el.description || <>...</>}
 									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`}

@@ -56,7 +56,7 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	}, [filters]);
 
 	let Assets: React.ReactNode;
-	if (!assets) {
+	if (!assets || assets.length === 0) {
 		Assets = <AppEmpty title='No asset' />;
 	} else {
 		Assets = (

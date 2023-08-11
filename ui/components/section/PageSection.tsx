@@ -100,7 +100,7 @@ const PageSection: React.FC<PageSectionProps> = ({ title, action, imageField, ty
 							<CustomCard
 								onClick={async (e) => await handleClick(el)}
 								key={index}
-								title={el.name + index}
+								title={el.name}
 								imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el[imageField]}`}
 								width={200}
 								height={150}

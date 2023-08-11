@@ -74,7 +74,7 @@ exports.getTemplatePermission = catchAsync(async (req, res, next) => {
 		user: userId,
 	});
 
-	if (!permission) {
+	if (!permission && req.user.id != userId) {
 		return next(new AppError('No permission with that template and user', 404));
 	}
 

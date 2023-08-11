@@ -24,7 +24,7 @@ ImageAssetSchema.pre('save', function(next) {
 	if (!this.isNew) return next();
 
 	if (!this.name) {
-		this.name = this.image;
+		this.name = this.image.split('/', 2)[1] || this.image;
 	}
 
 	next();

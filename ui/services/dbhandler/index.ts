@@ -7,7 +7,8 @@ export {
 	cloneTemplate,
 	searchMyTemplates,
 	deleteTemplate,
-	createTemplate
+	createTemplate,
+	updateTemplateNumUsed,
 } from './template';
 
 export {
@@ -37,7 +38,7 @@ export {
 	getAllDesigns,
 	updateDesign,
 	deleteDesign,
-	getDesign
+	getDesign,
 } from './design';
 
 export { getUsers, updateUser, updateMe, updateMyPassword, logout, login, signup } from './user';
