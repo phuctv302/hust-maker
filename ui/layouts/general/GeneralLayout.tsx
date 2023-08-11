@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ReactCSS from 'reactcss';
 
+import { confirmAlert } from 'react-confirm-alert';
+
 // antd
 import { Button } from 'antd';
 import {
@@ -38,7 +40,7 @@ import { useRouter } from 'next/navigation';
 import DesignMenu from '@components/menu/DesignMenu';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
@@ -245,6 +247,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 
 						<Box>
 							<CustomDropdown
+								closeOnClick
 								toggle={
 									<Avatar
 										size={50}
@@ -262,11 +265,26 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 										</MenuItemMui>
 										<Divider />
 										<MenuItemMui
+											className='logout-button'
 											onClick={() => {
-												logout(
-													() => router.push('/auth/login'),
-													(err) => toast.error(err.response.data.message)
-												);
+												confirmAlert({
+													message: 'Are you sure to logout.',
+													buttons: [
+														{
+															label: 'Confirm',
+															onClick: () => {
+																logout(
+																	() => router.push('/auth/login'),
+																	(err) => toast.error(err.response.data.message)
+																);
+															},
+														},
+														{
+															label: 'Cancel',
+															onClick: () => {}
+														}
+													],
+												});
 											}}
 										>
 											<ListItemIcon>

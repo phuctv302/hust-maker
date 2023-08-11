@@ -8,6 +8,8 @@ import { getTemplates } from 'services/dbhandler';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
 
 import getConfig from 'next/config';
+import { loadAndUseFont } from '@utils/canvas/handler';
+import { confirmAlert } from 'react-confirm-alert';
 const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 interface TemplatePanelContentProps {
@@ -38,18 +40,37 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 			return;
 		}
 
-		canvas.current.remove(...canvas.current.getObjects());
+		confirmAlert({
+			title: 'Use template',
+			message: 'Do you want to use this template? This will remove current design!',
+			buttons: [
+				{
+					label: 'Confirm',
+					onClick: async () => {
+						canvas.current.remove(...canvas.current.getObjects());
 
-		fabric.util.enlivenObjects(
-			template.objects,
-			(enlivenedObjects: fabric.Object[]) => {
-				enlivenedObjects.forEach((object) => {
-					object.id = null;
-					canvas.current.add(object);
-				});
-			},
-			'fabric'
-		);
+						fabric.util.enlivenObjects(
+							template.objects,
+							(enlivenedObjects: fabric.Object[]) => {
+								enlivenedObjects.forEach((object) => {
+									object.id = null;
+									if (object.superType === 'textbox') {
+										loadAndUseFont(object.fontFamily, () => canvas.current.add(object));
+									} else {
+										canvas.current.add(object);
+									}
+								});
+							},
+							'fabric'
+						);
+					},
+				},
+				{
+					label: 'Cancel',
+					onClick: () => {}
+				}
+			],
+		});
 	};
 
 	return (

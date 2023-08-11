@@ -19,7 +19,8 @@ import { deleteDesign } from 'services/dbhandler';
 import { useRouter } from 'next/navigation';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+import { confirmAlert } from 'react-confirm-alert';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [designs, setDesigns] = useState([]);
@@ -97,15 +98,30 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 								danger: true,
 								label: (
 									<Box
-										onClick={async () => {
-											await deleteDesign(
-												el.id,
-												() =>
-													toast.success('Delete successfully', {
-														onClose: () => router.refresh(),
-													}),
-												(err) => toast.error(err.response.data.message)
-											);
+										onClick={() => {
+											confirmAlert({
+												title: 'Delete design',
+												message: 'Confirm to delete this design? This can not be undone!',
+												buttons: [
+													{
+														label: 'Cancel',
+														onClick: () => {},
+													},
+													{
+														label: 'Confirm',
+														onClick: async () => {
+															await deleteDesign(
+																el.id,
+																() =>
+																	toast.success('Delete successfully', {
+																		onClose: () => router.refresh(),
+																	}),
+																(err) => toast.error(err.response.data.message)
+															);
+														},
+													},
+												],
+											});
 										}}
 									>
 										Delete
@@ -131,7 +147,9 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 											<SettingOutlined key='setting' />
 										</Dropdown>,
 									]}
-									avatar={<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.user?.image}`} />}
+									avatar={
+										<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.user?.image}`} />
+									}
 								/>
 							</Box>
 						);

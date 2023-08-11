@@ -22,7 +22,8 @@ import EditTemplateForm from '@components/form/EditTemplateForm';
 import { deleteTemplate } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+import { confirmAlert } from 'react-confirm-alert';
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 dayjs.extend(relativeTome);
 
@@ -103,14 +104,29 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 								label: (
 									<Box
 										onClick={async () => {
-											await deleteTemplate(
-												el.id,
-												() =>
-													toast.success('Delete successfully', {
-														onClose: () => router.refresh(),
-													}),
-												(err) => toast.error(err.response.data.message)
-											);
+											confirmAlert({
+												title: 'Delete template',
+												message: 'Confirm to delete this template? This can not be undone!',
+												buttons: [
+													{
+														label: 'Cancel',
+														onClick: () => {},
+													},
+													{
+														label: 'Confirm',
+														onClick: async () => {
+															await deleteTemplate(
+																el.id,
+																() =>
+																	toast.success('Delete successfully', {
+																		onClose: () => router.refresh(),
+																	}),
+																(err) => toast.error(err.response.data.message)
+															);
+														},
+													},
+												],
+											});
 										}}
 									>
 										Delete
@@ -131,7 +147,9 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 											<SettingOutlined key='setting' />
 										</Dropdown>,
 									]}
-									avatar={<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`} />}
+									avatar={
+										<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`} />
+									}
 								/>
 							</Box>
 						);

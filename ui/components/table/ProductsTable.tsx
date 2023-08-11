@@ -22,7 +22,8 @@ import { deleteProduct, getProducts } from 'services/dbhandler';
 import { useAppSelector } from '@store/hooks';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+import { confirmAlert } from 'react-confirm-alert';
+const { publicRuntimeConfig } = getConfig();
 
 const { Text, Title } = Typography;
 dayjs.locale('vi');
@@ -62,13 +63,28 @@ const ProductsTable: React.FC<ProductsTableProps> = ({}) => {
 	};
 
 	const handleDeleteProduct = async (product: any) => {
-		await deleteProduct(
-			product.id,
-			() => {
-				toast.success('Delete successfully', { onClose: () => router.refresh() });
-			},
-			(err) => toast.error(err.response.data.message)
-		);
+		confirmAlert({
+			title: 'Delete product',
+			message: 'Confirm to delete this product? This can not be undone!',
+			buttons: [
+				{
+					label: 'Cancel',
+					onClick: () => {},
+				},
+				{
+					label: 'Confirm',
+					onClick: async () => {
+						await deleteProduct(
+							product.id,
+							() => {
+								toast.success('Delete successfully', { onClose: () => router.refresh() });
+							},
+							(err) => toast.error(err.response.data.message)
+						);
+					},
+				},
+			],
+		});
 	};
 
 	const columns: ColumnsType<DataType> = [

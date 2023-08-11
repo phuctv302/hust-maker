@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import axios from 'axios';
@@ -7,9 +7,9 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 
 import { Modal } from 'antd';
 import { CModalBody } from '@coreui/react';
-import {Flex, Box, Grid} from 'theme-ui';
+import { Flex, Box, Grid } from 'theme-ui';
 import CustomCard from '@components/card/Card';
-import { SettingOutlined, } from '@ant-design/icons';
+import { SettingOutlined } from '@ant-design/icons';
 import { TabContentProps } from './TabContentProps';
 import AppEmpty from '@components/empty/AppEmpty';
 import { MenuProps, Pagination, Dropdown } from 'antd';
@@ -19,7 +19,8 @@ import { useAppSelector } from '@store/hooks';
 import EditImageAsset from '@components/form/EditImageAssetForm';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+import { confirmAlert } from 'react-confirm-alert';
+const { publicRuntimeConfig } = getConfig();
 
 dayjs.extend(relativeTime);
 
@@ -32,7 +33,7 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 	const [selectedImageAsset, setSelectedImageAsset] = useState<any>(null);
 
 	const router = useRouter();
-	const currentUser = useAppSelector(state => state.app.currentUser);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
 
 	const fetchData = async (curPage?: number) => {
 		setLoading(true);
@@ -46,14 +47,13 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 
 	// fetch right data when tab is changed
 	useEffect(() => {
-		if (tabKey !== '2'){
+		if (tabKey !== '2') {
 			return;
 		}
-		
+
 		fetchData(1);
 		setPage(1);
 	}, [filters]);
-
 
 	let Assets: React.ReactNode;
 	if (!assets) {
@@ -67,9 +67,7 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 					rowGap: 30,
 				}}
 			>
-				<Grid
-					sx={{ gridTemplateColumns: '1fr 1fr 1fr', width: '100%' }}
-				>
+				<Grid sx={{ gridTemplateColumns: '1fr 1fr 1fr', width: '100%' }}>
 					{assets.map((el, index) => {
 						const items: MenuProps['items'] = [
 							{
@@ -92,14 +90,30 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 								label: (
 									<Box
 										onClick={async () => {
-											await deleteImageAsset(
-												el.id,
-												() =>
-													toast.success('Delete successfully', {
-														onClose: () => router.refresh(),
-													}),
-												(err) => toast.error(err.response.data.message)
-											);
+											confirmAlert({
+												title: 'Delete image asset',
+												message:
+													'Do you want to delete this image asset? This can not be undone!',
+												buttons: [
+													{
+														label: 'Cancel',
+														onClick: () => {},
+													},
+													{
+														label: 'Confirm',
+														onClick: async () => {
+															await deleteImageAsset(
+																el.id,
+																() =>
+																	toast.success('Delete successfully', {
+																		onClose: () => router.refresh(),
+																	}),
+																(err) => toast.error(err.response.data.message)
+															);
+														},
+													},
+												],
+											});
 										}}
 									>
 										Delete
@@ -162,23 +176,23 @@ async function getData(filters: any, options: any) {
 		const baseURL = `${publicRuntimeConfig.API_URL}/api/v1`;
 		let apiPath = '/imageassets';
 
-		if (filters.project_template_type === 'mines'){
-			apiPath = '/imageassets/mines'
+		if (filters.project_template_type === 'mines') {
+			apiPath = '/imageassets/mines';
 		}
-		if (filters.project_template_type === 'shared'){
+		if (filters.project_template_type === 'shared') {
 			apiPath = '/imageassets/shared';
 		}
 
-		if (filters.sort === 'last_created'){
-			apiPath += '?sort=-createdAt'
+		if (filters.sort === 'last_created') {
+			apiPath += '?sort=-createdAt';
 		}
 
-		if (filters.sort === 'last_updated'){
-			apiPath += '?sort=-updatedAt'
+		if (filters.sort === 'last_updated') {
+			apiPath += '?sort=-updatedAt';
 		}
 
-		if (filters.sort === 'first_created'){
-			apiPath += '?sort=createdAt'
+		if (filters.sort === 'first_created') {
+			apiPath += '?sort=createdAt';
 		}
 
 		const url = baseURL + apiPath;

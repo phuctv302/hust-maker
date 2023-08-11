@@ -12,7 +12,8 @@ import Upload from '@components/Upload/Upload';
 import { deleteImageAsset, getMyImageAssets } from 'services/dbhandler';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+import { confirmAlert } from 'react-confirm-alert';
+const { publicRuntimeConfig } = getConfig();
 
 interface ImagePanelContentProps {
 	setIsSidebarOpen: (value: boolean) => void;
@@ -42,7 +43,7 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 		fabric.Image.fromURL(
 			url,
 			function (img) {
-				img.crossOrigin = "anonymous";
+				img.crossOrigin = 'anonymous';
 				img.set({
 					left: canvas.current.width / 2,
 					top: canvas.current.height / 2,
@@ -57,14 +58,29 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 		);
 	};
 
-	const removeImage = async (image: any) => {
-		await deleteImageAsset(
-			image.id,
-			() => {
-				setImageAssets((pre) => pre.filter((el) => el.id != image.id));
-			},
-			(err) => toast.error(err.response.data.message)
-		);
+	const removeImage = (image: any) => {
+		confirmAlert({
+			title: 'Delete image asset',
+			message: 'Do you want to delete this image asset? This can not be undone!',
+			buttons: [
+				{
+					label: 'Cancel',
+					onClick: () => {},
+				},
+				{
+					label: 'Confirm',
+					onClick: async () => {
+						await deleteImageAsset(
+							image.id,
+							() => {
+								setImageAssets((pre) => pre.filter((el) => el.id != image.id));
+							},
+							(err) => toast.error(err.response.data.message)
+						);
+					},
+				},
+			],
+		});
 	};
 
 	return (
