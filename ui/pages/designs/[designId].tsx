@@ -1,6 +1,6 @@
 import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { Flex } from 'theme-ui';
 import { Layout, theme } from 'antd';
@@ -19,6 +19,7 @@ import ProtectedDesignRoute from '@components/auth/ProtectedDesignRoute';
 import MenuContext from '@components/menu/MenuContext';
 
 import getConfig from 'next/config';
+import { canEditDesign } from '@utils/user';
 const { publicRuntimeConfig } = getConfig();
 
 const { Content, Sider, Footer } = Layout;
@@ -38,6 +39,7 @@ const Design: React.FC = () => {
 	const socket = useRef<Socket>(null);
 	const currentUser = useAppSelector((state) => state.app.currentUser);
 	const design = useAppSelector((state) => state.app.design);
+	const permission = useAppSelector((state) => state.app.designPermission);
 
 	// Socket
 	// connect socket
@@ -63,10 +65,9 @@ const Design: React.FC = () => {
 		newSocket.on('connect_error', (err) => {
 			console.log(`connect socket error due to ${err.message}`);
 		});
-		newSocket.on('error', event => {
+		newSocket.on('error', (event) => {
 			console.error('Socket error: ', event);
-			
-		})
+		});
 
 		socket.current = newSocket;
 
@@ -108,7 +109,7 @@ const Design: React.FC = () => {
 										background: colorBgContainer,
 									}}
 								>
-									<Panel />
+									{canEditDesign(currentUser, design, permission) && <Panel />}
 								</Sider>
 
 								<Flex

@@ -19,6 +19,8 @@ import MenuContext from '@components/menu/MenuContext';
 
 
 import getConfig from 'next/config';
+import { canEditTemplate } from '@utils/user';
+import { useAppSelector } from '@store/hooks';
 const { publicRuntimeConfig } = getConfig();
 
 const { Content, Sider, Footer } = Layout;
@@ -37,6 +39,8 @@ const TemplateDesign: React.FC = () => {
 
 	// Socket
 	const socket = useRef<Socket>(null);
+	const currentUser = useAppSelector((state) => state.app.currentUser);
+	const template = useAppSelector((state) => state.app.template);
 
 	// connect socket
 	React.useEffect(() => {
@@ -90,7 +94,8 @@ const TemplateDesign: React.FC = () => {
 										background: colorBgContainer,
 									}}
 								>
-									<Panel />
+									{canEditTemplate(currentUser, template) && <Panel />}
+									
 								</Sider>
 
 								<Layout
