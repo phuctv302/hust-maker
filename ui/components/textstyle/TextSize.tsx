@@ -40,7 +40,7 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 	};
 
 	const handleIncrement = () => {
-		if (fontSize >= 40) {
+		if (fontSize >= 80) {
 			return;
 		}
 
@@ -71,8 +71,8 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 		if (newFontSize <= 1) {
 			newFontSize = 1;
 		}
-		if (newFontSize >= 40) {
-			newFontSize = 40;
+		if (newFontSize >= 80) {
+			newFontSize = 80;
 		}
 
 		const originals = activeObjects.objects.map((el: fabric.Textbox) => {
@@ -128,8 +128,8 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 					if (newFontSize <= 0) {
 						newFontSize = 0;
 					}
-					if (newFontSize >= 40) {
-						newFontSize = 40;
+					if (newFontSize >= 80) {
+						newFontSize = 80;
 					}
 					setFontSize(newFontSize);
 				}}
@@ -139,7 +139,7 @@ const TextSize: React.FC<TextSizeProps> = ({ activeObjects }) => {
 					}
 				}}
 			/>
-			<Button disabled={fontSize >= 40} onClick={handleIncrement}>
+			<Button disabled={fontSize >= 80} onClick={handleIncrement}>
 				+
 			</Button>
 		</ButtonGroup>

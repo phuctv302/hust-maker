@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
 // antd
-import { Button as AntdButton, Avatar } from 'antd';
+import { Avatar } from 'antd';
 import { Typography } from 'antd';
 import { Input } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
@@ -33,7 +33,7 @@ import getConfig from 'next/config';
 import { getImageUrl } from '@utils/user';
 const { publicRuntimeConfig } = getConfig();
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 
 const Templates: React.FC = () => {
 	const [templates, setTemplates] = useState([]);
@@ -130,10 +130,7 @@ const Templates: React.FC = () => {
 
 				<Box>
 					<CDropdown>
-						<CDropdownToggle
-							color='light'
-							style={{background: '#f5f5f5', fontWeight: 500}}
-						>
+						<CDropdownToggle color='light' style={{ background: '#f5f5f5', fontWeight: 500 }}>
 							<AddIcon /> Add new
 						</CDropdownToggle>
 						<CDropdownMenu>
@@ -163,6 +160,7 @@ const Templates: React.FC = () => {
 						<InfiniteCard
 							key={index}
 							title={el.name}
+							description={<Text style={{textTransform: 'capitalize'}}>{el.type}</Text>}
 							imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`}
 							isLast={index === templates.length - 1}
 							newLimit={() => setPage(page + 1)}
@@ -398,7 +396,7 @@ export function ProductsModalContent({ template }) {
 									width={50}
 									height='100%'
 									style={{ objectFit: 'contain' }}
-									src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.image}`}
+									src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`}
 									alt={el.name}
 								/>
 							</Box>

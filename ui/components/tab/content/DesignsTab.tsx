@@ -141,7 +141,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 									imageUrl={
 										el.thumbnail
 											? `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`
-											: `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.product.image}`
+											: `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.product.thumbnail}`
 									}
 									actions={[
 										<Dropdown placement='bottom' menu={{ items }}>

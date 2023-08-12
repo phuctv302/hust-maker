@@ -58,6 +58,7 @@ const ProductMenu: React.FC<ProductMenuProps> = ({ onSelect }) => {
 };
 
 function ProductItem({ product, onClick }) {
+	console.log(product);
 	return (
 		<Flex
 			onClick={onClick}
@@ -78,7 +79,7 @@ function ProductItem({ product, onClick }) {
 				<img
 					loading='lazy'
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${product.image}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${product.thumbnail || product.image}`}
 					alt={product.name}
 				/>
 			</Box>

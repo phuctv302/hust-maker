@@ -15,8 +15,8 @@ router
 	.get(productController.getProducts)
 	.post(
 		authController.restrictTo('admin', 'owner'),
-		handlerImage.uploadImage('image'),
-		handlerImage.resizeImage(500),
+		handlerImage.uploadImages('image', 'thumbnail'),
+		handlerImage.resizeImages(500),
 		productController.createProduct
 	);
 
@@ -24,7 +24,7 @@ router.use(authController.restrictTo('admin', 'owner'));
 router
 	.route('/:id')
 	.get(productController.getProduct)
-	.patch(productController.updateProduct)
+	.patch(handlerImage.uploadImage('thumbnail'), handlerImage.resizeImage(2000), productController.updateProduct)
 	.delete(productController.deleteProduct);
 
 module.exports = router;

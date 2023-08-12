@@ -15,16 +15,24 @@ exports.createProduct = catchAsync(async (req, res, next) => {
 	req.body.user = req.user.id;
 
 	if (process.env.NODE_ENV === 'development') {
-		const localPath = `products/${req.file.filename}`;
-
-		await writeFileAsync(`public/images/${localPath}`, req.file.buffer);
-
-		req.body.image = localPath;
+		await Promise.all(Object.keys(req.files).map(async fieldName => {
+			const localPath = `products/${req.files[fieldName][0].filename}`;
+	
+			await writeFileAsync(`public/images/${localPath}`, req.files[fieldName][0].buffer);
+	
+			req.body[fieldName] = localPath;
+		}))
 	}
 
 	if (process.env.NODE_ENV === 'production') {
-		const result = await uploadBufferImageToS3(req.file.buffer, req.file.filename, 'products');
-		req.body.image = result.Key;
+		await Promise.all(Object.keys(req.files).map(async fieldName => {
+			const result = await uploadBufferImageToS3(
+				req.files[fieldName][0].buffer,
+				req.files[fieldName][0].filename,
+				'products'
+			);
+			req.body[fieldName] = result.Key;
+		}));
 	}
 
 	const newProduct = await Product.create(req.body);
@@ -36,7 +44,7 @@ exports.createProduct = catchAsync(async (req, res, next) => {
 });
 
 exports.getAllProducts = catchAsync(async (req, res, next) => {
-	const products = await Product.find().sort('-numDesigns').select('image name');
+	const products = await Product.find().sort('-numDesigns').select('image name thumbnail');
 
 	res.status(200).json({
 		status: 'success',
@@ -83,6 +91,19 @@ exports.updateProduct = catchAsync(async (req, res, next) => {
 	}
 
 	const filteredBody = handlerFactory.filterObj(req.body, 'name');
+
+	if (req.file) {
+		if (process.env.NODE_ENV === 'development') {
+			await writeFileAsync(`public/images/products/${req.file.filename}`, req.file.buffer)
+
+			filteredBody.thumbnail = `products/${req.file.filename}`;
+		}
+
+		if (process.env.NODE_ENV === 'production') {
+			const result = await uploadBufferImageToS3(req.file.buffer, req.file.filename, 'products');
+			filteredBody.thumbnail = result.Key;
+		}
+	}
 
 	const updatedProduct = await Product.findByIdAndUpdate(id, filteredBody, {
 		new: true,

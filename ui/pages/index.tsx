@@ -30,7 +30,7 @@ const Home: React.FC<indexProps> = ({}) => {
 				<PageSection
 					title='Popular products'
 					type = 'products'
-					imageField='image'
+					imageField='thumbnail'
 				/>
 
 				<PageSection

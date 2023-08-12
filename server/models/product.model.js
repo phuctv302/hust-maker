@@ -18,6 +18,9 @@ const productSchema = new mongoose.Schema(
 			type: String,
 			required: [true, 'Product must have an image']
 		},
+		thumbnail: {
+			type: String,
+		},
 		numDesigns: {
 			type: Number,
 			default: 0,
@@ -31,6 +34,19 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.index({ name: 'text', email: 'text' });
+
+
+productSchema.pre('save', function(next){
+	if (!this.isNew) {
+		return next();
+	}
+
+	if (!this.thumbnail || this.thumbnail === 'undefined'){
+		this.thumbnail = this.image;
+	}
+
+	next();
+})
 
 const Product = mongoose.model('Product', productSchema);
 module.exports = Product;

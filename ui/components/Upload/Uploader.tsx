@@ -3,29 +3,33 @@ import { MdCloudUpload, MdDelete } from 'react-icons/md';
 import { AiFillFileImage } from 'react-icons/ai';
 
 import styles from './Uploader.module.css';
+import { Box } from 'theme-ui';
 
 interface UploaderProps {
 	inputRef: React.RefObject<HTMLInputElement>;
+	label?: string;
+	onChange?: () => void;
 }
 
 function Uploader(props: UploaderProps) {
 	const [image, setImage] = useState(null);
 	const [fileName, setFileName] = useState('No selected file');
 
-	const { inputRef: imageRef } = props;
+	const { inputRef: imageRef, label, onChange } = props;
 
 	const onChangeImage = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const files = e.target.files;
-		console.log(files);
 		files[0] && setFileName(files[0].name);
 		if (files[0]) {
 			setImage(URL.createObjectURL(files[0]));
 		}
+		onChange && onChange();
 	};
 
 	return (
 		<>
-			<form className={styles.formUploader} onClick={() => imageRef.current.click()}>
+			<Box sx={{fontWeight: 500, color: '#666'}} padding='10px 0 9px'>{label}</Box>
+			<div className={styles.formUploader} onClick={() => imageRef.current.click()}>
 				<input
 					type='file'
 					accept='image/*'
@@ -33,6 +37,7 @@ function Uploader(props: UploaderProps) {
 					hidden
 					onChange={onChangeImage}
 					ref={imageRef}
+					style={{width: '100%'}}
 				/>
 
 				{image ? (
@@ -43,7 +48,7 @@ function Uploader(props: UploaderProps) {
 						<p>Browse Files to upload</p>
 					</>
 				)}
-			</form>
+			</div>
 
 			<div className={styles.uploadedRow}>
 				<AiFillFileImage color='#1475cf' />

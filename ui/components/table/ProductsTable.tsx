@@ -31,7 +31,7 @@ dayjs.locale('vi');
 
 interface DataType {
 	key: React.Key;
-	image: string;
+	thumbnail: string;
 	name: string;
 	user: string;
 	role: string;
@@ -92,7 +92,7 @@ const ProductsTable: React.FC<ProductsTableProps> = ({}) => {
 		{
 			key: '1',
 			title: 'Image',
-			dataIndex: 'image',
+			dataIndex: 'thumbnail',
 			width: 80,
 			render: (value) => (
 				<img
@@ -282,7 +282,7 @@ function PreviewModalContent({ product }) {
 			>
 				<img
 					style={{ width: '100%' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${product.image}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${product.thumbnail}`}
 					loading='lazy'
 					alt={product.name}
 				/>

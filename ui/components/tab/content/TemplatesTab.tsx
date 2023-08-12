@@ -23,7 +23,7 @@ import { deleteTemplate } from 'services/dbhandler';
 
 import getConfig from 'next/config';
 import { confirmAlert } from 'react-confirm-alert';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 dayjs.extend(relativeTome);
 

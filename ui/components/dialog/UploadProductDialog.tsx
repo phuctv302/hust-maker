@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 
@@ -16,13 +16,14 @@ import Uploader from '../Upload/Uploader';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { publicRuntimeConfig } = getConfig()
 
 export default function UploadProductDialog() {
 	const router = useRouter();
 	const [open, setOpen] = React.useState(false);
 
 	const imageRef = useRef<any>(null);
+	const thumbnailRef = useRef<any>(null);
 	const nameRef = useRef<any>('');
 	const desRef = useRef<any>('');
 
@@ -37,10 +38,14 @@ export default function UploadProductDialog() {
 		const name = nameRef.current.value;
 		const description = desRef.current.value;
 		const image = imageRef.current.files[0];
+		const thumbnail = thumbnailRef.current.files[0];
 		const formData = new FormData();
 		formData.append('name', name);
 		formData.append('description', description);
 		formData.append('image', image);
+		if (thumbnail){
+			formData.append('thumbnail', thumbnail);
+		}
 		
 		const token = getAuthTokenFromCookie();
 
@@ -102,7 +107,9 @@ export default function UploadProductDialog() {
 						inputRef={desRef}
 					/>
 
-					<Uploader inputRef={imageRef} />
+					<Uploader inputRef={imageRef} label='* Image (will be used to design)' />
+					
+					<Uploader inputRef={thumbnailRef} label='Thumbnail (will be used to display on card, list, ...)' />
 				</DialogContent>
 				<DialogActions>
 					<Button onClick={handleClose}>Cancel</Button>
