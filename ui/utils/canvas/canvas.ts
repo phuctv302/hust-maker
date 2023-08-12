@@ -11,6 +11,8 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
 		canvas.renderAll();
+
+		callback && callback();
 	};
 
 	fabric.Canvas.prototype.myFindObjectsByAttr = function (attr: string, value: any): fabric.Object[] {
