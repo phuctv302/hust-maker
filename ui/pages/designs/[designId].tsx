@@ -63,6 +63,10 @@ const Design: React.FC = () => {
 		newSocket.on('connect_error', (err) => {
 			console.log(`connect socket error due to ${err.message}`);
 		});
+		newSocket.on('error', event => {
+			console.error('Socket error: ', event);
+			
+		})
 
 		socket.current = newSocket;
 

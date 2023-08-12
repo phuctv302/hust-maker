@@ -30,6 +30,7 @@ const socketIo = require('socket.io')(server, {
 	},
 	path: '/hm-socket',
 	allowEIO3: true,
+	maxHttpBufferSize: 1e8
 });
 
 let designRooms = [];
@@ -40,13 +41,12 @@ const templateQueue = new QueueConnection(queue_names.TEMPLATES_TABLE_QUEUE);
 
 socketIo.on('connection', async (socket) => {
 	console.log('New client connected ');
-
 	const designAutoSaver = new AutoSaver(
 		`Design:${socket.id}`,
 		5,
 		3,
 		async function (save_data) {
-			if (!save_data){
+			if (!save_data) {
 				return;
 			}
 			// save to db
@@ -55,10 +55,10 @@ socketIo.on('connection', async (socket) => {
 			}
 
 			const data = JSON.stringify(save_data);
-			
+
 			await designQueue.produce(data);
 
-			ArrayUtils.filterUniqueByKey(save_data).forEach(el => {
+			ArrayUtils.filterUniqueByKey(save_data).forEach((el) => {
 				socketIo.to(el.id).emit('saving-status', { value: 'saved' });
 			});
 		},
@@ -76,7 +76,7 @@ socketIo.on('connection', async (socket) => {
 		5,
 		3,
 		async function (save_data) {
-			if (!save_data){
+			if (!save_data) {
 				return;
 			}
 			// save to db
@@ -85,10 +85,10 @@ socketIo.on('connection', async (socket) => {
 			}
 
 			const data = JSON.stringify(save_data);
-			
+
 			await templateQueue.produce(data);
 
-			ArrayUtils.filterUniqueByKey(save_data).forEach(el => {
+			ArrayUtils.filterUniqueByKey(save_data).forEach((el) => {
 				socket.emit('saving-status', { value: 'saved' });
 			});
 		},
@@ -108,7 +108,7 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		if (data.objects) {
-			await designAutoSaver.addData({...data});
+			await designAutoSaver.addData({ ...data });
 		}
 
 		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
@@ -121,7 +121,7 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		if (data.objects) {
-			await designAutoSaver.addData({...data});
+			await designAutoSaver.addData({ ...data });
 		}
 
 		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
@@ -165,7 +165,7 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		if (data.objects) {
-			await templateAutoSaver.addData({...data});
+			await templateAutoSaver.addData({ ...data });
 		}
 
 		await socket.emit('saving-status', { value: 'saving' });
@@ -177,13 +177,13 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		if (data.objects) {
-			await templateAutoSaver.addData({...data});
+			await templateAutoSaver.addData({ ...data });
 		}
 
 		await socket.emit('saving-status', { value: 'saving' });
 	});
 
-	socket.on('disconnect', async () => {
+	socket.on('disconnect', async (reason) => {
 		// user leave room
 
 		const leavedDesignRoom = designRooms.find((design) => design.socketIds.includes(socket.id));
@@ -203,7 +203,11 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		delete users[socket.id];
-		console.log('Client disconnected');
+		console.log('Client disconnected: ', reason);
+	});
+
+	socket.on('error', (error) => {
+		console.error('Socket error: ', error);
 	});
 });
 
@@ -215,7 +219,6 @@ const startServer = () => {
 };
 // Start server initially
 startServer();
-
 
 // Handler other process errors
 process.on('unhandledRejection', (error) => {
