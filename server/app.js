@@ -34,7 +34,7 @@ const app = express();
  */
 
 // Trust proxy -> req.headers['x-forwarded-proto'] set -> can read its value
-app.enable('trust proxy');
+app.set('trust proxy', process.env.VM_INSTANCE_IP);
 
 // DEFINE VIEW ENGINE - PUG
 app.set('view engine', 'pug');
