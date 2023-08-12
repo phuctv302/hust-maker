@@ -1,5 +1,4 @@
-import React, { useContext } from 'react';
-import { fabric } from 'fabric';
+import React from 'react';
 
 import reactCSS from 'reactcss';
 
@@ -12,6 +11,7 @@ import InterestsIcon from '@mui/icons-material/Interests';
 import ImageIcon from '@mui/icons-material/Image';
 import FormatColorTextIcon from '@mui/icons-material/FormatColorText';
 import DrawIcon from '@mui/icons-material/Draw';
+import { PixabayIcon } from '@components/icons/SvgIcon';
 
 import styles from './Panel.module.css';
 import TemplatePanelContent from './TemplatePanelContent';
@@ -19,18 +19,13 @@ import ShapePanelContent from './ShapePanelContent';
 import ImagePanelContent from './ImagePanelContent';
 import TextPanelContent from './TextPanelContent';
 import DrawPanelContent from './DrawPanelContent';
-import FabricCanvasContext from '@components/canvas/CanvasContext';
-import { useAppSelector } from '@store/hooks';
+import PixabayPanelContent from './PixabayPanelContent';
 
 interface PanelSidebarProps {
 	children: React.ReactNode;
 	value: number;
 	index: number;
 	[key: string]: any;
-}
-
-interface CanvasRefProps {
-	current: fabric.Canvas;
 }
 
 /**
@@ -85,7 +80,6 @@ const Panel: React.FC = () => {
 		setValue(newValue);
 	};
 
-
 	return (
 		<Box
 			sx={{
@@ -109,11 +103,32 @@ const Panel: React.FC = () => {
 					overflow: 'auto',
 				}}
 			>
-				<Tab label='Templates' {...a11yProps(0)} icon={<ViewListIcon />} />
-				<Tab label='Shapes' {...a11yProps(1)} icon={<InterestsIcon />} />
-				<Tab label='Images' {...a11yProps(2)} icon={<ImageIcon />} />
-				<Tab label='Texts' {...a11yProps(3)} icon={<FormatColorTextIcon />} />
-				<Tab label='Draw' {...a11yProps(4)} icon={<DrawIcon />} />
+				<Tab
+					style={{ textTransform: 'capitalize' }}
+					label='Templates'
+					{...a11yProps(0)}
+					icon={<ViewListIcon />}
+				/>
+				<Tab
+					style={{ textTransform: 'capitalize' }}
+					label='Shapes'
+					{...a11yProps(1)}
+					icon={<InterestsIcon />}
+				/>
+				<Tab style={{ textTransform: 'capitalize' }} label='Upload' {...a11yProps(2)} icon={<ImageIcon />} />
+				<Tab
+					style={{ textTransform: 'capitalize' }}
+					label='Pixabay'
+					{...a11yProps(3)}
+					icon={<PixabayIcon width={20} height={20} />}
+				/>
+				<Tab
+					style={{ textTransform: 'capitalize' }}
+					label='Texts'
+					{...a11yProps(4)}
+					icon={<FormatColorTextIcon />}
+				/>
+				<Tab style={{ textTransform: 'capitalize' }} label='Draw' {...a11yProps(5)} icon={<DrawIcon />} />
 			</Tabs>
 
 			{/* Panel content */}
@@ -128,12 +143,16 @@ const Panel: React.FC = () => {
 			<PanelSidebar value={value} index={2} isOpen={isSidebarOpen}>
 				<ImagePanelContent setIsSidebarOpen={setIsSidebarOpen} />
 			</PanelSidebar>
-			
+
 			<PanelSidebar value={value} index={3} isOpen={isSidebarOpen}>
-				<TextPanelContent setIsSidebarOpen={setIsSidebarOpen} />
+				<PixabayPanelContent setIsSidebarOpen={setIsSidebarOpen} />
 			</PanelSidebar>
 
 			<PanelSidebar value={value} index={4} isOpen={isSidebarOpen}>
+				<TextPanelContent setIsSidebarOpen={setIsSidebarOpen} />
+			</PanelSidebar>
+
+			<PanelSidebar value={value} index={5} isOpen={isSidebarOpen}>
 				<DrawPanelContent setIsSidebarOpen={setIsSidebarOpen} />
 			</PanelSidebar>
 		</Box>

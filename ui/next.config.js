@@ -25,6 +25,7 @@ module.exports = {
 		SOCKET_PORT: process.env.SOCKET_PORT,
 		SOCKET_URL: process.env.SOCKET_URL,
 		SOCKET_PROTOCOL: process.env.SOCKET_PROTOCOL,
+		PIXABAY_API_KEY: process.env.PIXABAY_API_KEY
 	},
 
 	images: {

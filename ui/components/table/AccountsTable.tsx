@@ -3,10 +3,9 @@ import { Tag, Table, Input } from 'antd';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
 
-import { Button } from '@mui/material';
 import { SearchOutlined } from '@ant-design/icons';
 import { Modal } from 'antd';
-import { CModal, CModalBody, CModalContent, CModalHeader, CModalTitle } from '@coreui/react';
+import {  CModalBody} from '@coreui/react';
 import type { ColumnsType, TablePaginationConfig, TableProps } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/es/table/interface';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
@@ -16,8 +15,6 @@ import EditUserForm from '@components/form/EditUserForm';
 
 import { getUsers } from 'services/dbhandler';
 
-import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 dayjs.locale('vi');
 

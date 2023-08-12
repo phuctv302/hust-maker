@@ -26,7 +26,7 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
 	const fetchData = async () => {
-		const newImageAssets = await getMyImageAssets({ limit: 3, page, sort: '-createdAt' });
+		const newImageAssets = await getMyImageAssets({ limit: 20, page, sort: '-createdAt' });
 
 		if (page > 1) {
 			setImageAssets((prev) => [...prev, ...newImageAssets]);
