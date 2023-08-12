@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Flex, Box } from 'theme-ui';
+import { Box } from 'theme-ui';
 import { Typography } from 'antd';
 
 import ProtectedPage from '@components/auth/ProtectedPage';

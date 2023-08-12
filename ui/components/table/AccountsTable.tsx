@@ -15,6 +15,8 @@ import EditUserForm from '@components/form/EditUserForm';
 
 import { getUsers } from 'services/dbhandler';
 
+import getConfig from 'next/config';
+const { publicRuntimeConfig } = getConfig();
 
 dayjs.locale('vi');
 
