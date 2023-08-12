@@ -1,10 +1,11 @@
 import React, { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import { fabric } from 'fabric';
 
+import Masonry from "react-responsive-masonry";
 import { Input } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import { Button } from '@mui/material';
-import { Box, Flex, Grid } from 'theme-ui';
+import { Box, Flex } from 'theme-ui';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
 
 import FabricCanvasContext from '@components/canvas/CanvasContext';
@@ -93,7 +94,7 @@ const PixabayPanelContent: React.FC<PixabayPanelContentProps> = ({ setIsSidebarO
 				/>
 			</Box>
 
-			<Grid gap={2} columns={[2]}>
+			<Masonry columnsCount={2}>
 				{images.map((el, i) => {
 					return (
 						<ImageItem
@@ -105,7 +106,7 @@ const PixabayPanelContent: React.FC<PixabayPanelContentProps> = ({ setIsSidebarO
 						/>
 					);
 				})}
-			</Grid>
+			</Masonry>
 		</Box>
 	);
 };
@@ -142,13 +143,11 @@ function ImageItem({ image, isLast, onClick, newLimit, ...other }) {
 				borderRadius: '10px',
 				overflow: 'hidden',
 				transition: 'all 0.3s ease',
-				':hover': {
+				'&:hover': {
+					filter: 'brightness(0.6)',
 					backgroundColor: '#dddddd50',
-					'& .delete-button': {
-						color: 'green',
-						display: 'block',
-					},
 				},
+				margin: '3px'
 			}}
 		>
 			<img

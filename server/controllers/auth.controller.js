@@ -62,8 +62,7 @@ exports.login = catchAsync(async (req, res, next) => {
 // LOG OUT USER
 exports.logout = (req, res) => {
 	res.cookie('jwt', 'loggedout', {
-		expires: new Date(Date.now() + 10 * 1000),
-		httpOnly: true,
+		expires: new Date(Date.now() + 1 * 1000),
 	});
 	res.status(200).json({ status: 'success' });
 };

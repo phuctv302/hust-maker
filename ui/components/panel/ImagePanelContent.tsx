@@ -2,6 +2,7 @@ import React, { RefObject, useContext, useEffect, useRef, useState } from 'react
 import { fabric } from 'fabric';
 import { toast } from 'react-toastify';
 
+import Masonry from "react-responsive-masonry";
 import { Button, IconButton } from '@mui/material';
 import { Box, Flex, Grid } from 'theme-ui';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
@@ -107,7 +108,7 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 				</Button>
 			</Flex>
 
-			<Grid gap={2} columns={[2]}>
+			<Masonry columnsCount={2}>
 				{imageAssets.map((el, i) => {
 					return (
 						<ImageItem
@@ -123,7 +124,7 @@ const ImagePanelContent: React.FC<ImagePanelContentProps> = ({ setIsSidebarOpen 
 				<Flex sx={{ alignItems: 'center', cursor: 'pointer' }}>
 					<Upload images={imageAssets} setImages={setImageAssets} />
 				</Flex>
-			</Grid>
+			</Masonry>
 		</Box>
 	);
 };
@@ -165,6 +166,7 @@ function ImageItem({ image, isLast, onClick, onRemove, newLimit, ...other }) {
 						display: 'block',
 					},
 				},
+				margin: '3px'
 			}}
 		>
 			<img

@@ -1,6 +1,7 @@
 import React, { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import { fabric } from 'fabric';
 
+import Masonry from "react-responsive-masonry";
 import { SearchOutlined } from '@ant-design/icons';
 import { Button } from '@mui/material';
 import { Box, Flex, Grid } from 'theme-ui';
@@ -116,7 +117,7 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 				/>
 			</Box>
 
-			<Grid gap={2} columns={[2]}>
+			<Masonry columnsCount={2}>
 				{templates ? (
 					templates.map((el, i) => {
 						return (
@@ -132,7 +133,7 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 				) : (
 					<></>
 				)}
-			</Grid>
+			</Masonry>
 		</Box>
 	);
 };
@@ -172,6 +173,7 @@ function TemplateItem({ template, onClick, isLast, newLimit, ...other }) {
 					backgroundColor: '#dddddd50',
 				},
 				height: 'fit-content',
+				margin: '3px'
 			}}
 		>
 			<img
