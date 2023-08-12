@@ -88,12 +88,29 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 		await updateDesign(design.id, { name: e.target.value }, null, (err) => toast.error(err.response.data.message));
 	}
 
-	const handleClickDownloadButton = (type: string) => {
+	const handleClickDownloadButton = (target: string, type: string) => {
 		if (!canvas.current) {
 			return toast.error('Something went wrong! Try reloading page');
 		}
 
-		canvas.current.download(designName, type);
+		if (target === 'canvas') {
+			canvas.current.download(designName, type);
+		}
+
+		if (target === 'all-objects') {
+			if (canvas.current.getObjects().length === 0) {
+				return toast.warning('No elements on current design');
+			}
+
+			canvas.current.downloadObjects(designName, type, true);
+		}
+
+		if (target === 'objects') {
+			if (canvas.current.getActiveObjects().length === 0) {
+				return toast.warning('Please choose at least 1 element');
+			}
+			canvas.current.downloadObjects(designName, type, false);
+		}
 	};
 
 	const hiddenJoiners = joiners.slice(VISIBLE_AVATARS);
@@ -242,7 +259,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 					</Flex>
 
 					<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
-						<CDropdown>
+						<CDropdown autoClose='outside'>
 							<CDropdownToggle
 								style={{
 									color: '#fff',
@@ -253,23 +270,48 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 							</CDropdownToggle>
 
 							<CDropdownMenu>
-								<CDropdownItem
-									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => handleClickDownloadButton('png')}
-								>
-									Download PNG Image
+								<CDropdownItem style={{ height: 40, display: 'flex', alignItems: 'center' }}>
+									<CDropdown direction='dropstart'>
+										<CDropdownToggle
+											color='light'
+											style={{ background: 'transparent', border: 'none', paddingLeft: 0 }}
+										>
+											Download design
+										</CDropdownToggle>
+										<CDropdownMenu>
+											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'png')}>
+												Download PNG image
+											</CDropdownItem>
+											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'svg')}>
+												Download SVG image
+											</CDropdownItem>
+											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'json')}>
+												Download JSON
+											</CDropdownItem>
+										</CDropdownMenu>
+									</CDropdown>
 								</CDropdownItem>
-								<CDropdownItem
-									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => handleClickDownloadButton('svg')}
-								>
-									Download SVG
-								</CDropdownItem>
-								<CDropdownItem
-									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => handleClickDownloadButton('json')}
-								>
-									Download JSON
+								<CDropdownItem style={{ height: 40, display: 'flex', alignItems: 'center' }}>
+									<CDropdown direction='dropstart'>
+										<CDropdownToggle
+											color='light'
+											style={{ background: 'transparent', border: 'none', paddingLeft: 0 }}
+										>
+											Download elements PNG image
+										</CDropdownToggle>
+										<CDropdownMenu>
+											<CDropdownItem
+												onClick={() => handleClickDownloadButton('all-objects', 'png')}
+											>
+												Download all elements
+											</CDropdownItem>
+											<CDropdownItem
+												onClick={() => handleClickDownloadButton('objects', 'png')}
+											>
+												Download selected elements
+											</CDropdownItem>
+										</CDropdownMenu>
+									</CDropdown>
 								</CDropdownItem>
 							</CDropdownMenu>
 						</CDropdown>

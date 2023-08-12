@@ -6,7 +6,6 @@ import { redo, undo } from '@components/canvas/CanvasSlice';
 import { ActiveSelection } from 'fabric/fabric-impl';
 
 export function initCustomMethods(canvas: fabric.Canvas) {
-
 	fabric.Canvas.prototype.resetPosition = function (callback) {
 		const zoom = canvas.initZoom || 1;
 		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
@@ -28,7 +27,10 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 
 		let data;
 		if (type === 'png') {
-			data = canvas.toDataURL();
+			data = canvas.toDataURL({
+				format: 'png',
+				multiplier: 10,
+			});
 		}
 		if (type === 'svg') {
 			data = canvas.toSVG();
@@ -41,6 +43,52 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		excludes.forEach((el) => (el.visible = true));
 
 		return data;
+	};
+
+	fabric.Canvas.prototype.exportObjects = (type, all = true): string => {
+		const activeObjects = canvas.getActiveObjects();
+		const objects = canvas.getObjects();
+
+		if (!all && activeObjects.length > 0) {
+			const clonedObjs = activeObjects.map((obj) => fabric.util.object.clone(obj));
+			const group = new fabric.Group(clonedObjs);
+
+			let data: string;
+			if (type === 'png') {
+				data = group.toDataURL({
+					format: 'png',
+					multiplier: 10,
+				});
+			}
+			if (type === 'svg') {
+				data = group.toSVG();
+				data = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${group.width}" height="${group.height}">
+				${data}
+			  </svg>`;
+			}
+
+			return data;
+		}
+
+		if (all && objects.length > 0) {
+			const clonedObjs = objects.map((obj) => fabric.util.object.clone(obj));
+			const group = new fabric.Group(clonedObjs);
+
+			let data: string;
+			if (type === 'png') {
+				data = group.toDataURL({
+					format: 'png',
+					multiplier: 10,
+				});
+			}
+			if (type === 'svg') {
+				data = group.toSVG();
+			}
+
+			return data;
+		}
+
+		return null;
 	};
 
 	fabric.Canvas.prototype.removeSelectedObjects = function () {
@@ -137,7 +185,7 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 	fabric.Canvas.prototype.download = function (name: string, type: string) {
 		if (type === 'png') {
 			const data = canvas.myExportData('png');
-			const a = document.createElement('a') ;
+			const a = document.createElement('a');
 			a.href = data;
 			a.download = `${name}-${Date.now()}.png`;
 			a.click();
@@ -165,6 +213,30 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 			downloadLink.click();
 		}
 	};
+
+	fabric.Canvas.prototype.downloadObjects = function (name: string, type: string, all = true) {
+		if (type === 'png') {
+			const data = canvas.exportObjects('png', all);
+			const a = document.createElement('a');
+			a.href = data;
+			a.download = `${name}-${Date.now()}.png`;
+			a.click();
+		}
+
+		if (type === 'svg') {
+			// Export the canvas as SVG
+			const svgData = canvas.exportObjects('svg', all);
+
+			const blob = new Blob([svgData], { type: 'image/svg+xml' });
+			const blobURL = URL.createObjectURL(blob);
+
+			// Create a download link for the SVG file
+			const downloadLink = document.createElement('a');
+			downloadLink.href = blobURL;
+			downloadLink.download = `${name}-${Date.now()}.svg`;
+			downloadLink.click();
+		}
+	};
 }
 
 interface CustomObject {
@@ -172,7 +244,7 @@ interface CustomObject {
 	superType: string;
 	undo: boolean;
 	removed: boolean;
-	fontFamily: string,
+	fontFamily: string;
 }
 
 interface CustomCanvas {
@@ -181,6 +253,7 @@ interface CustomCanvas {
 	resetPosition: (callback?: () => void) => void;
 	myFindObjectsByAttr: (attr: string, value: any) => fabric.Object[];
 	myExportData: (type: string) => string;
+	exportObjects: (type: string, all?: boolean) => string;
 	removeSelectedObjects: () => void;
 	group: () => void;
 	ungroup: () => void;
@@ -189,6 +262,7 @@ interface CustomCanvas {
 	selectAllObjects: () => void;
 	cloneObjects: () => void;
 	download: (name: string, type: string) => void;
+	downloadObjects: (name: string, type: string, all?: boolean) => void;
 }
 
 declare module 'fabric' {

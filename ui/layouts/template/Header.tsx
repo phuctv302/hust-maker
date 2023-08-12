@@ -72,6 +72,31 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 		);
 	}
 
+	const handleClickDownloadButton = (target: string, type: string) => {
+		if (!canvas.current) {
+			return toast.error('Something went wrong! Try reloading page');
+		}
+
+		if (target === 'canvas') {
+			canvas.current.download(templateName, type);
+		}
+
+		if (target === 'all-objects') {
+			if (canvas.current.getObjects().length === 0) {
+				return toast.warning('No elements on current template');
+			}
+
+			canvas.current.downloadObjects(templateName, type, true);
+		}
+
+		if (target === 'objects') {
+			if (canvas.current.getActiveObjects().length === 0) {
+				return toast.warning('Please choose at least 1 element');
+			}
+			canvas.current.downloadObjects(templateName, type, false);
+		}
+	};
+
 	return (
 		<Header
 			style={{
@@ -173,7 +198,7 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 					</Box>
 
 					<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
-						<CDropdown>
+					<CDropdown autoClose='outside'>
 							<CDropdownToggle
 								style={{
 									color: '#fff',
@@ -184,23 +209,48 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 							</CDropdownToggle>
 
 							<CDropdownMenu>
-								<CDropdownItem
-									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => canvas.current.download(templateName, 'png')}
-								>
-									Download PNG Image
+								<CDropdownItem style={{ height: 40, display: 'flex', alignItems: 'center' }}>
+									<CDropdown direction='dropstart'>
+										<CDropdownToggle
+											color='light'
+											style={{ background: 'transparent', border: 'none', paddingLeft: 0 }}
+										>
+											Download template
+										</CDropdownToggle>
+										<CDropdownMenu>
+											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'png')}>
+												Download PNG image
+											</CDropdownItem>
+											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'svg')}>
+												Download SVG image
+											</CDropdownItem>
+											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'json')}>
+												Download JSON
+											</CDropdownItem>
+										</CDropdownMenu>
+									</CDropdown>
 								</CDropdownItem>
-								<CDropdownItem
-									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => canvas.current.download(templateName, 'svg')}
-								>
-									Download SVG
-								</CDropdownItem>
-								<CDropdownItem
-									style={{ height: 40, display: 'flex', alignItems: 'center' }}
-									onClick={() => canvas.current.download(templateName, 'json')}
-								>
-									Download JSON
+								<CDropdownItem style={{ height: 40, display: 'flex', alignItems: 'center' }}>
+									<CDropdown direction='dropstart'>
+										<CDropdownToggle
+											color='light'
+											style={{ background: 'transparent', border: 'none', paddingLeft: 0 }}
+										>
+											Download elements PNG image
+										</CDropdownToggle>
+										<CDropdownMenu>
+											<CDropdownItem
+												onClick={() => handleClickDownloadButton('all-objects', 'png')}
+											>
+												Download all elements
+											</CDropdownItem>
+											<CDropdownItem
+												onClick={() => handleClickDownloadButton('objects', 'png')}
+											>
+												Download selected elements
+											</CDropdownItem>
+										</CDropdownMenu>
+									</CDropdown>
 								</CDropdownItem>
 							</CDropdownMenu>
 						</CDropdown>
@@ -275,7 +325,7 @@ function HeaderAction() {
 			<Tooltip
 				placement='right-end'
 				arrow
-				title={isSaving ? 'Saving your design' : 'Your design is saved successfully'}
+				title={isSaving ? 'Saving your template' : 'Your template is saved successfully'}
 				children={
 					<Box className='save-state-icon' sx={{ color: '#fff' }}>
 						{isSaving ? <CloudSyncOutlinedIcon /> : <CloudDoneIcon />}
