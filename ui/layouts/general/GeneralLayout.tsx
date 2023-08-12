@@ -13,14 +13,13 @@ import {
 	UserOutlined,
 	HeartOutlined,
 } from '@ant-design/icons';
-import { Avatar, Typography, Card, Input } from 'antd';
+import { Avatar, Typography, Input } from 'antd';
 import { Layout, theme } from 'antd';
 
 // mui
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import { Flex, Box } from 'theme-ui';
-import Menu from '@mui/material/Menu';
 import { Divider, MenuItem as MenuItemMui } from '@mui/material';
 import Logout from '@mui/icons-material/Logout';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -39,9 +38,7 @@ import { toast } from 'react-toastify';
 import { useRouter } from 'next/navigation';
 import DesignMenu from '@components/menu/DesignMenu';
 
-import getConfig from 'next/config';
 import { getImageUrl } from '@utils/user';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
 const { Header, Content } = Layout;
 const { Text, Title } = Typography;
@@ -138,7 +135,7 @@ export function HeaderAction() {
 								maxHeight: '500px',
 								overflowY: 'auto',
 								zIndex: 19999,
-								transform: 'translateY(-10px)'
+								transform: 'translateY(-10px)',
 							}}
 						>
 							<DesignMenu query={query} />
@@ -259,7 +256,44 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 									/>
 								}
 								menu={
-									<>
+									<div>
+										<Flex
+											padding='8px 10px 15px'
+											sx={{
+												width: 200,
+												alignItems: 'center',
+												justifyContent: 'flex-start',
+											}}
+										>
+											<Box
+												sx={{
+													display: 'flex',
+													alignItems: 'center',
+													justifyContent: 'center',
+												}}
+											>
+												<Avatar size={40} src={getImageUrl(currentUser)} />
+											</Box>
+
+											<Box hidden={collapsed} sx={profileStyle.default}>
+												<Flex sx={{ flexDirection: 'column' }}>
+													<Box>
+														<Title
+															ellipsis={{ tooltip: currentUser?.name }}
+															style={{ fontSize: '18px' }}
+														>
+															{currentUser?.name}
+														</Title>
+													</Box>
+													<Box>
+														<Text style={{ fontSize: 13, textTransform: 'capitalize' }}>
+															{currentUser?.role}
+														</Text>
+													</Box>
+												</Flex>
+											</Box>
+										</Flex>
+										<Divider />
 										<MenuItemMui onClick={() => router.push('/profile')}>
 											<ListItemIcon>
 												<AccountCircleIcon fontSize='small' />
@@ -284,8 +318,8 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 														},
 														{
 															label: 'Cancel',
-															onClick: () => {}
-														}
+															onClick: () => {},
+														},
 													],
 												});
 											}}
@@ -295,7 +329,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 											</ListItemIcon>
 											Logout
 										</MenuItemMui>
-									</>
+									</div>
 								}
 							/>
 						</Box>
@@ -332,14 +366,7 @@ const GeneralLayout: React.FC<GeneralLayoutProps> = ({ children }) => {
 									<Title style={{ fontSize: '24px' }}>{currentUser?.name}</Title>
 								</Box>
 								<Box>
-									<Text
-										ellipsis={{
-											tooltip: 'Ky thuat may tinh 04',
-										}}
-										style={{ textTransform: 'capitalize' }}
-									>
-										{currentUser?.role}
-									</Text>
+									<Text style={{ textTransform: 'capitalize' }}>{currentUser?.role}</Text>
 								</Box>
 							</Flex>
 						</Box>

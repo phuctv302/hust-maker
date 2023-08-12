@@ -17,7 +17,7 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		return canvas.getObjects().filter((el) => el[attr] == value);
 	};
 
-	fabric.Canvas.prototype.myExportData = function (type: string) {
+	fabric.Canvas.prototype.myExportData = function (type: string, quality = 2) {
 		const transform = canvas.viewportTransform.slice();
 		const zoom = canvas.initZoom || 1;
 		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
@@ -29,7 +29,7 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		if (type === 'png') {
 			data = canvas.toDataURL({
 				format: 'png',
-				multiplier: 10,
+				multiplier: quality,
 			});
 		}
 		if (type === 'svg') {
@@ -184,7 +184,7 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 
 	fabric.Canvas.prototype.download = function (name: string, type: string) {
 		if (type === 'png') {
-			const data = canvas.myExportData('png');
+			const data = canvas.myExportData('png', 10);
 			const a = document.createElement('a');
 			a.href = data;
 			a.download = `${name}-${Date.now()}.png`;
@@ -252,7 +252,7 @@ interface CustomCanvas {
 
 	resetPosition: (callback?: () => void) => void;
 	myFindObjectsByAttr: (attr: string, value: any) => fabric.Object[];
-	myExportData: (type: string) => string;
+	myExportData: (type: string, quality?: number) => string;
 	exportObjects: (type: string, all?: boolean) => string;
 	removeSelectedObjects: () => void;
 	group: () => void;

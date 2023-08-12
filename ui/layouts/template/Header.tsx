@@ -3,6 +3,10 @@ import { toast } from 'react-toastify';
 import { Socket } from 'socket.io-client';
 import Link from 'next/link';
 
+import Logout from '@mui/icons-material/Logout';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import { Divider, MenuItem as MenuItemMui } from '@mui/material';
 import CloudSyncOutlinedIcon from '@mui/icons-material/CloudSyncOutlined';
 import CloudDoneIcon from '@mui/icons-material/CloudDone';
 import { UndoOutlined, RedoOutlined } from '@ant-design/icons';
@@ -10,12 +14,12 @@ import PublicIcon from '@mui/icons-material/Public';
 import LockIcon from '@mui/icons-material/Lock';
 import { IconButton } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
-import { Layout, Select } from 'antd';
+import { Layout, Typography, Avatar as AntAvatar, Select } from 'antd';
 import Tooltip from '@mui/material/Tooltip';
 import { Box, Flex } from 'theme-ui';
 import { Avatar, Button, TextField } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBackIosNew';
-import { Typography, Switch, Button as AntdButton } from 'antd';
+import { Switch, Button as AntdButton } from 'antd';
 import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react';
 
 import { useAppSelector } from '@store/hooks';
@@ -25,20 +29,24 @@ import {
 	getPermissionsInTemplate,
 	updateTemplatePermission,
 	updateTemplate,
+	logout,
 } from 'services/dbhandler';
 import CustomDropdown from '@components/dropdown/Dropdown';
 
 import { getImageUrl } from '@utils/user';
 import { SocketContext } from '@pages/templates/[templateId]';
+import { confirmAlert } from 'react-confirm-alert';
+import { useRouter } from 'next/navigation';
 
 const { Header } = Layout;
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 interface HeaderProps {}
 
 const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 	const template = useAppSelector((state) => state.app.template);
+	const router = useRouter();
 
 	const [templateName, setTemplateName] = useState<string>(template?.name || '');
 
@@ -198,7 +206,7 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 					</Box>
 
 					<Flex sx={{ alignItems: 'center', justifyContent: 'center' }}>
-					<CDropdown autoClose='outside'>
+						<CDropdown autoClose='outside'>
 							<CDropdownToggle
 								style={{
 									color: '#fff',
@@ -244,9 +252,7 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 											>
 												Download all elements
 											</CDropdownItem>
-											<CDropdownItem
-												onClick={() => handleClickDownloadButton('objects', 'png')}
-											>
+											<CDropdownItem onClick={() => handleClickDownloadButton('objects', 'png')}>
 												Download selected elements
 											</CDropdownItem>
 										</CDropdownMenu>
@@ -257,7 +263,92 @@ const TemplateHeader: React.FC<HeaderProps> = ({}) => {
 					</Flex>
 
 					<Box>
-						<Avatar src={getImageUrl(currentUser)} />
+						<CustomDropdown
+							closeOnClick
+							toggle={
+								<AntAvatar
+									size={50}
+									src={getImageUrl(currentUser)}
+									style={{ transition: 'all 0.3s ease', cursor: 'pointer' }}
+								/>
+							}
+							menu={
+								<div>
+									<Flex
+										padding='8px 10px 15px'
+										sx={{
+											width: 200,
+											alignItems: 'center',
+											justifyContent: 'flex-start',
+										}}
+									>
+										<Box
+											sx={{
+												display: 'flex',
+												alignItems: 'center',
+												justifyContent: 'center',
+											}}
+										>
+											<AntAvatar size={40} src={getImageUrl(currentUser)} />
+										</Box>
+
+										<Box sx={{ paddingLeft: 9 }}>
+											<Flex sx={{ flexDirection: 'column' }}>
+												<Box>
+													<Title
+														ellipsis={{ tooltip: currentUser?.name }}
+														style={{ fontSize: '18px' }}
+													>
+														{currentUser?.name}
+													</Title>
+												</Box>
+												<Box>
+													<Text style={{ fontSize: 13, textTransform: 'capitalize' }}>
+														{currentUser?.role}
+													</Text>
+												</Box>
+											</Flex>
+										</Box>
+									</Flex>
+									<Divider />
+									<MenuItemMui onClick={() => router.push('/profile')}>
+										<ListItemIcon>
+											<AccountCircleIcon fontSize='small' />
+										</ListItemIcon>
+										Profile
+									</MenuItemMui>
+									<Divider />
+									<MenuItemMui
+										className='logout-button'
+										onClick={() => {
+											confirmAlert({
+												message: 'Are you sure to logout.',
+												buttons: [
+													{
+														label: 'Confirm',
+														onClick: () => {
+															logout(
+																() => router.replace('/auth/login'),
+																(err) => toast.error(err.response.data.message)
+															);
+														},
+													},
+													{
+														label: 'Cancel',
+														onClick: () => {},
+													},
+												],
+											});
+										}}
+									>
+										<ListItemIcon>
+											<Logout fontSize='small' />
+										</ListItemIcon>
+										Logout
+									</MenuItemMui>
+								</div>
+							}
+						/>
 					</Box>
 				</Flex>
 			</Flex>

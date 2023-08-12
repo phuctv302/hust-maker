@@ -1,4 +1,4 @@
-import React, { useContext, useCallback, useEffect, RefObject, useRef } from 'react';
+import React, { useContext, useCallback, useEffect, RefObject } from 'react';
 import { fabric } from 'fabric';
 import { Socket } from 'socket.io-client';
 import { v4 as uuid } from 'uuid';
