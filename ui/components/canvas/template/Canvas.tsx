@@ -1,7 +1,6 @@
 import React, { useContext, useCallback, useEffect, RefObject } from 'react';
 import { fabric } from 'fabric';
 import { v4 as uuid } from 'uuid';
-import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 import { Socket } from 'socket.io-client';
 
@@ -9,14 +8,13 @@ import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from '../CanvasSlice';
 
 import FabricCanvasContext from '@components/canvas/CanvasContext';
-import { getTemplate, updateTemplate } from 'services/dbhandler';
+import { updateTemplate } from 'services/dbhandler';
 import { initCustomMethods } from '@utils/canvas/canvas';
 import { loadAndUseFont } from '@utils/canvas/handler';
 import { SocketContext } from '@pages/templates/[templateId]';
 
-import getConfig from 'next/config';
 import { getAuthTokenFromCookie } from '@utils/cookie';
-const { publicRuntimeConfig } = getConfig();
+import { Box } from 'theme-ui';
 
 interface CanvasProps {}
 
@@ -45,7 +43,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			window.removeEventListener('beforeunload', handleBeforeUnload);
 		};
 	});
-
 
 	// loading elements in the first time
 	useEffect(() => {
@@ -234,7 +231,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				});
 			}
 		}
-
 
 		function onBeforeTransformObject(opt: fabric.IEvent): void {
 			const _activeObjs = canvas.current.getActiveObjects();
@@ -493,7 +489,6 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const newLayer = opt.target as fabric.Object[];
 			const originals = opt.transform.originals as fabric.Object[];
 
-
 			// save to history
 			if (originals) {
 				dispatch(
@@ -570,7 +565,14 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		canvas.current.setHeight(canvas.current.wrapperEl.parentNode.offsetHeight);
 		canvas.current.backgroundColor = '#fff';
 
-		canvas.current.setWidth(500).setHeight(300);
+		if (template.type === 'landscape') {
+			canvas.current.setWidth(500).setHeight(300);
+		} else if (template.type === 'portrait') {
+			canvas.current.setWidth(300).setHeight(500);
+		} else {
+			canvas.current.setWidth(500).setHeight(500);
+		}
+
 		// canvas.current.setDimensions({width: 1, height: 1}, {cssOnly: true});
 		fabric.Object.prototype.borderColor = '#7d2ae8';
 		fabric.Object.prototype.cornerColor = '#ffffff';
@@ -644,9 +646,14 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 	}, [canvas.current]);
 
 	return (
-		<div tabIndex={0} onKeyUp={handleOnKeyUp} onKeyDown={handleOnKeyDown}>
+		<Box
+			sx={{ ':hover': { outline: '2px solid green' }, position: 'relative' }}
+			tabIndex={0}
+			onKeyUp={handleOnKeyUp}
+			onKeyDown={handleOnKeyDown}
+		>
 			<canvas id='canvas' ref={fabricRef}></canvas>
-		</div>
+		</Box>
 	);
 };
 

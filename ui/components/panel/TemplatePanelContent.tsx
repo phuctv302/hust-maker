@@ -10,7 +10,7 @@ import FabricCanvasContext from '@components/canvas/CanvasContext';
 import getConfig from 'next/config';
 import { loadAndUseFont } from '@utils/canvas/handler';
 import { confirmAlert } from 'react-confirm-alert';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 interface TemplatePanelContentProps {
 	setIsSidebarOpen: (value: boolean) => void;
@@ -69,8 +69,8 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 				},
 				{
 					label: 'Cancel',
-					onClick: () => {}
-				}
+					onClick: () => {},
+				},
 			],
 		});
 	};
@@ -154,6 +154,7 @@ function TemplateItem({ template, onClick, isLast, newLimit, ...other }) {
 					filter: 'brightness(0.6)',
 					backgroundColor: '#dddddd50',
 				},
+				height: 'fit-content',
 			}}
 		>
 			<img

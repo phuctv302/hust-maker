@@ -13,6 +13,12 @@ const TemplateSchema = new mongoose.Schema(
 			type: String,
 			default: 'Untitled',
 		},
+		type: {
+			type: String,
+			enum: ['landscape', 'portrait', 'square'],
+			required: [true, 'Template must have a type'],
+		},
+
 		description: String,
 		thumbnail: {
 			type: String,

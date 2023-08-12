@@ -187,6 +187,7 @@ exports.cloneTemplate = catchAsync(async (req, res, next) => {
 		user: req.user.id || req.user._id,
 		thumbnail: template.thumbnail,
 		objects: template.objects,
+		type: template.type,
 	});
 
 	// update numUsed of cloned template

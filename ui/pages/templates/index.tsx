@@ -8,6 +8,9 @@ import { Input } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 
 // mui
+import CropLandscapeIcon from '@mui/icons-material/CropLandscape';
+import CropPortraitIcon from '@mui/icons-material/CropPortrait';
+import CropSquareIcon from '@mui/icons-material/CropSquare';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { IconButton } from '@mui/material';
@@ -97,6 +100,22 @@ const Templates: React.FC = () => {
 		setShowTemplateModal(!showTemplateModal);
 	};
 
+	const handleCreateNewTemplate = async (
+		e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement, MouseEvent>,
+		type: string
+	) => {
+		e.preventDefault();
+
+		if (!type) {
+			return;
+		}
+
+		const newTemplate = await createTemplate({ type });
+		if (newTemplate) {
+			window.open(`/templates/${newTemplate.id || newTemplate._id}`, '_blank');
+		}
+	};
+
 	return (
 		<GeneralLayout>
 			<Flex
@@ -110,23 +129,25 @@ const Templates: React.FC = () => {
 				</Box>
 
 				<Box>
-					<AntdButton
-						onClick={async () => {
-							await createTemplate(
-								null,
-								(data) => window.open(`/templates/${data.data.id || data.data._id}`, '_blank'),
-								(err) => toast.error(err.response.data.message)
-							);
-						}}
-						style={{
-							background: '#f5f5f5',
-							fontWeight: 500,
-						}}
-						size='large'
-						icon={<AddIcon />}
-					>
-						Add new
-					</AntdButton>
+					<CDropdown>
+						<CDropdownToggle
+							color='light'
+							style={{background: '#f5f5f5', fontWeight: 500}}
+						>
+							<AddIcon /> Add new
+						</CDropdownToggle>
+						<CDropdownMenu>
+							<CDropdownItem onClick={(e) => handleCreateNewTemplate(e, 'landscape')}>
+								<CropLandscapeIcon color='disabled' /> Landscape template
+							</CDropdownItem>
+							<CDropdownItem onClick={(e) => handleCreateNewTemplate(e, 'portrait')}>
+								<CropPortraitIcon color='disabled' /> Portrait template
+							</CDropdownItem>
+							<CDropdownItem onClick={(e) => handleCreateNewTemplate(e, 'square')}>
+								<CropSquareIcon color='disabled' /> Square template
+							</CDropdownItem>
+						</CDropdownMenu>
+					</CDropdown>
 				</Box>
 			</Flex>
 
@@ -262,7 +283,9 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 
 				<Flex paddingTop={20} className='template-stats' sx={{ alignItems: 'center', columnGap: 10 }}>
 					<Box>
-						<Text>Used <Text strong>{template.numUsed}</Text> times by: </Text>
+						<Text>
+							Used <Text strong>{template.numUsed}</Text> times by:{' '}
+						</Text>
 					</Box>
 
 					<Box>

@@ -3,35 +3,32 @@
  */
 
 import React, { useState } from 'react';
-import axios from 'axios';
-import { useRouter } from 'next/navigation';
+import { toast } from 'react-toastify';
 
 import { CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react';
 
 // antd
-import { Button } from 'antd';
 import { Typography, Tabs } from 'antd';
 
 // mui
 import AddIcon from '@mui/icons-material/Add';
 import { Flex, Box } from 'theme-ui';
+import CropLandscapeIcon from '@mui/icons-material/CropLandscape';
+import CropPortraitIcon from '@mui/icons-material/CropPortrait';
+import CropSquareIcon from '@mui/icons-material/CropSquare';
 
-import GeneralLayout from '../../layouts/general/GeneralLayout';
-import DesignsTab from '../../components/tab/content/DesignsTab';
-import AssetsTab from '../../components/tab/content/AssetsTab';
-import TemplatesTab from '../../components/tab/content/TemplatesTab';
-import { TabItem } from '../../components/tab/Tab';
-import Filters from '../../components/filter/ProjectFilters';
-import ProtectedRoute from '../../components/auth/ProtectedRoute';
-import { toast } from 'react-toastify';
-import { getAuthTokenFromCookie } from 'utils/cookie';
+import GeneralLayout from '@layouts/general/GeneralLayout';
+import DesignsTab from '@components/tab/content/DesignsTab';
+import AssetsTab from '@components/tab/content/AssetsTab';
+import TemplatesTab from '@components/tab/content/TemplatesTab';
+import { TabItem } from '@components/tab/Tab';
+import Filters from '@components/filter/ProjectFilters';
+import ProtectedRoute from '@components/auth/ProtectedRoute';
 import CustomDropdown from '@components/dropdown/Dropdown';
 import ProductMenu from '@components/menu/ProductMenu';
-import { createDesignFromProduct } from 'services/dbhandler';
 import UploadImageAssetDialog from '@components/dialog/UploadImageAssetDialog';
 
-import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+import { createDesignFromProduct, createTemplate } from 'services/dbhandler';
 
 const { Title } = Typography;
 
@@ -39,23 +36,23 @@ const Projects: React.FC = () => {
 	const [filters, setFilters] = useState<any>({});
 	const [tabKey, setTabKey] = useState<string>('1');
 
-	const router = useRouter();
-
 	const handleFiltersChange = (filters: any) => {
 		setFilters(filters);
 	};
 
-	const createNewItem = async (
+	const handleCreateNewTemplate = async (
 		e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement, MouseEvent>,
 		type: string
 	) => {
 		e.preventDefault();
 
-		if (type === 'template') {
-			const newTemplate = await createNewTemplate();
-			if (newTemplate) {
-				window.open(`/templates/${newTemplate.id || newTemplate._id}`, '_blank');
-			}
+		if (!type){
+			return;
+		}
+		
+		const newTemplate = await createTemplate({ type });
+		if (newTemplate) {
+			window.open(`/templates/${newTemplate.id || newTemplate._id}`, '_blank');
 		}
 	};
 
@@ -100,7 +97,7 @@ const Projects: React.FC = () => {
 				</Box>
 
 				<Box>
-					<CDropdown autoClose={false}>
+					<CDropdown autoClose='outside'>
 						<CDropdownToggle
 							color='light'
 							style={{
@@ -119,8 +116,26 @@ const Projects: React.FC = () => {
 									menu={<ProductMenu onSelect={async (product) => await createNewDesign(product)} />}
 								/>
 							</CDropdownItem>
-							<CDropdownItem onClick={(e) => createNewItem(e, 'template')}>
-								Create new template
+							<CDropdownItem>
+								<CDropdown direction='dropstart'>
+									<CDropdownToggle
+										color='light'
+										style={{ background: 'transparent', border: 'none', paddingLeft: 0 }}
+									>
+										Create new template
+									</CDropdownToggle>
+									<CDropdownMenu>
+										<CDropdownItem onClick={(e) => handleCreateNewTemplate(e, 'landscape')}>
+											<CropLandscapeIcon color='disabled' /> Landscape template
+										</CDropdownItem>
+										<CDropdownItem onClick={(e) => handleCreateNewTemplate(e, 'portrait')}>
+											<CropPortraitIcon color='disabled' /> Portrait template
+										</CDropdownItem>
+										<CDropdownItem onClick={(e) => handleCreateNewTemplate(e, 'square')}>
+											<CropSquareIcon color='disabled' /> Square template
+										</CDropdownItem>
+									</CDropdownMenu>
+								</CDropdown>
 							</CDropdownItem>
 							<CDropdownItem>
 								<UploadImageAssetDialog />
@@ -146,27 +161,5 @@ const Projects: React.FC = () => {
 		</GeneralLayout>
 	);
 };
-
-async function createNewTemplate() {
-	try {
-		const token = getAuthTokenFromCookie();
-
-		const url = `${publicRuntimeConfig.API_URL}/api/v1/templates`;
-		const res = await axios.post(url, null, {
-			headers: {
-				Authorization: `Bearer ${token}`,
-			},
-		});
-
-		if (res.data.status === 'success') {
-			return res.data.data;
-		}
-
-		return null;
-	} catch (err) {
-		console.error(err);
-		toast.error(err.response.data.message);
-	}
-}
 
 export default ProtectedRoute(Projects);
