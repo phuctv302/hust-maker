@@ -1,6 +1,7 @@
 import React, { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import { fabric } from 'fabric';
 
+import { SearchOutlined } from '@ant-design/icons';
 import { Button } from '@mui/material';
 import { Box, Flex, Grid } from 'theme-ui';
 import KeyboardDoubleArrowLeftIcon from '@mui/icons-material/KeyboardDoubleArrowLeft';
@@ -10,6 +11,7 @@ import FabricCanvasContext from '@components/canvas/CanvasContext';
 import getConfig from 'next/config';
 import { loadAndUseFont } from '@utils/canvas/handler';
 import { confirmAlert } from 'react-confirm-alert';
+import { Input } from 'antd';
 const { publicRuntimeConfig } = getConfig();
 
 interface TemplatePanelContentProps {
@@ -19,11 +21,12 @@ interface TemplatePanelContentProps {
 const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSidebarOpen }) => {
 	const [templates, setTemplates] = useState([]);
 	const [page, setPage] = useState(1);
+	const [query, setQuery] = useState('');
 
 	const canvas: RefObject<fabric.Canvas> = useContext(FabricCanvasContext);
 
 	const fetchData = async () => {
-		const newTemplates = await getTemplates({ page, limit: 3, sort: '-numUsed,-updatedAt,-createdAt' });
+		const newTemplates = await getTemplates({ q: query, page, limit: 20, sort: '-numUsed,-updatedAt,-createdAt' });
 		if (page > 1) {
 			setTemplates((prev) => [...prev, ...newTemplates]);
 		} else {
@@ -33,7 +36,7 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 
 	useEffect(() => {
 		fetchData();
-	}, [page]);
+	}, [page, query]);
 
 	const addTemplateToCanvas = (template: any) => {
 		if (!canvas.current) {
@@ -98,6 +101,20 @@ const TemplatePanelContent: React.FC<TemplatePanelContentProps> = ({ setIsSideba
 					<KeyboardDoubleArrowLeftIcon />
 				</Button>
 			</Flex>
+
+			<Box paddingBottom='10px' sx={{ width: '100%' }}>
+				<Input
+					size='middle'
+					placeholder='Search template'
+					prefix={<SearchOutlined />}
+					onKeyDown={(event) => {
+						if (event.key === 'Enter') {
+							setQuery(event.target.value);
+							setPage(1);
+						}
+					}}
+				/>
+			</Box>
 
 			<Grid gap={2} columns={[2]}>
 				{templates ? (

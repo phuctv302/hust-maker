@@ -153,6 +153,12 @@ exports.getShared = catchAsync(async (req, res, next) => {
 exports.getAllTemplates = catchAsync(async (req, res, next) => {
 	const filter = { objects: { $ne: [] }, $or: [{ isPublic: true }, { user: req.user.id }] };
 
+	const searchQuery = req.query.q;
+
+	if (searchQuery) {
+		filter.$text = { $search: searchQuery, $diacriticSensitive: true };
+	}
+
 	const apiFeatures = new APIFeatures(Template.find(filter), req.query).filter().limitFields().paginate().sort();
 
 	const templates = await apiFeatures.query.populate('user').populate('cloneUsers');
