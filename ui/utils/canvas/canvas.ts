@@ -7,6 +7,13 @@ import { ActiveSelection } from 'fabric/fabric-impl';
 
 export function initCustomMethods(canvas: fabric.Canvas) {
 
+	fabric.Canvas.prototype.resetPosition = function (callback) {
+		const zoom = canvas.initZoom || 1;
+		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+
+		canvas.renderAll();
+	};
+
 	fabric.Canvas.prototype.myFindObjectsByAttr = function (attr: string, value: any): fabric.Object[] {
 		return canvas.getObjects().filter((el) => el[attr] == value);
 	};
@@ -171,6 +178,7 @@ interface CustomObject {
 interface CustomCanvas {
 	initZoom: number;
 
+	resetPosition: (callback?: () => void) => void;
 	myFindObjectsByAttr: (attr: string, value: any) => fabric.Object[];
 	myExportData: (type: string) => string;
 	removeSelectedObjects: () => void;

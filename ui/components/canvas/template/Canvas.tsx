@@ -4,17 +4,20 @@ import { v4 as uuid } from 'uuid';
 import { toast } from 'react-toastify';
 import { Socket } from 'socket.io-client';
 
+
+import ControlCameraIcon from '@mui/icons-material/ControlCamera';
+import { IconButton, Tooltip } from '@mui/material';
+import FabricCanvasContext from '@components/canvas/CanvasContext';
+import { Box } from 'theme-ui';
+
 import { useAppDispatch, useAppSelector } from '@store/hooks';
 import { setObjectType, saveHistory, setActiveObjects, ActiveObjects, removeActive } from '../CanvasSlice';
-
-import FabricCanvasContext from '@components/canvas/CanvasContext';
 import { updateTemplate } from 'services/dbhandler';
 import { initCustomMethods } from '@utils/canvas/canvas';
 import { loadAndUseFont } from '@utils/canvas/handler';
+import { getAuthTokenFromCookie } from '@utils/cookie';
 import { SocketContext } from '@pages/templates/[templateId]';
 
-import { getAuthTokenFromCookie } from '@utils/cookie';
-import { Box } from 'theme-ui';
 
 interface CanvasProps {}
 
@@ -427,7 +430,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			var zoom = canvas.current.getZoom();
 			zoom *= 0.999 ** delta;
 			if (zoom > 5) zoom = 5;
-			if (zoom < 1) zoom = 1;
+			if (zoom < 0.5) zoom = 0.5;
 
 			canvas.current.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
 
@@ -653,6 +656,14 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			onKeyDown={handleOnKeyDown}
 		>
 			<canvas id='canvas' ref={fabricRef}></canvas>
+
+			<Box sx={{ position: 'absolute', left: '-100px', bottom: 10 }}>
+				<Tooltip title='Reset to initial position'>
+					<IconButton onClick={() => canvas.current.resetPosition()} size='large' color='primary'>
+						<ControlCameraIcon fontSize='large' />
+					</IconButton>
+				</Tooltip>
+			</Box>
 		</Box>
 	);
 };

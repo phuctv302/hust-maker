@@ -2,8 +2,8 @@ import { fabric } from 'fabric';
 import { io, Socket } from 'socket.io-client';
 import React, { useEffect, useRef } from 'react';
 
-import { Layout, theme } from 'antd';
 import { Flex } from 'theme-ui';
+import { Layout, theme } from 'antd';
 
 import Panel from '@components/panel/Panel';
 import Header from '@layouts/design/Header';

@@ -5,6 +5,8 @@ import { v4 as uuid } from 'uuid';
 import ResizeObserver from 'resize-observer-polyfill';
 import { toast } from 'react-toastify';
 
+import ControlCameraIcon from '@mui/icons-material/ControlCamera';
+import { IconButton, Tooltip } from '@mui/material';
 import { Box } from 'theme-ui';
 
 import { SocketContext } from '@pages/designs/[designId]';
@@ -958,7 +960,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		fabric.Image.fromURL(
 			`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${design.product.image}?origin`,
 			(image: fabric.Image) => {
-				image.crossOrigin = "anonymous";
+				image.crossOrigin = 'anonymous';
 				// let scaleX = canvas.current.getWidth() / image.width;
 				// let scaleY = canvas.current.getHeight() / image.height;
 				// if (image.height >= image.width) {
@@ -1155,6 +1157,25 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		>
 			<canvas id='canvas' ref={fabricRef} style={{ zIndex: 1 }}></canvas>
 			<canvas id='canvas-cursor'></canvas>
+
+			<Box sx={{ position: 'absolute', left: '-100px', bottom: 10 }}>
+				<Tooltip title='Reset to initial position'>
+					<IconButton
+						onClick={() =>
+							canvas.current.resetPosition(() => {
+								const zoom = canvas.current.initZoom || 1;
+								cursorLayerCanvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
+
+								cursorLayerCanvas.renderAll();
+							})
+						}
+						size='large'
+						color='primary'
+					>
+						<ControlCameraIcon fontSize='large' />
+					</IconButton>
+				</Tooltip>
+			</Box>
 		</Box>
 	);
 };
