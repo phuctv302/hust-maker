@@ -7,7 +7,6 @@ const handleCastErrorDB = (err) => {
 };
 
 const handleDuplicateFieldsDB = (err) => {
-	console.log(err);
 	const values = Object.keys(err.keyValue).map(key => `${key}: ${err.keyValue[key]}`).join(', ');
 	const message = `${values} existed. Please try another value!`;
 
@@ -69,12 +68,13 @@ module.exports = (err, req, res, next) => {
 
 	AppUtils.writeErrorLog(err.stack || err);
 
-	if (process.env.NODE_ENV === 'prod') {
+	if (process.env.NODE_ENV === 'development') {
 		sendErrorDev(err, req, res);
-	} else if (process.env.NODE_ENV === 'development') {
+	} else if (process.env.NODE_ENV === 'production') {
 		let error = { ...err };
 		error.message = err.message;
 		error.name = err.name;
+		error.code = err.code;
 
 		if (error.name === 'CastError') error = handleCastErrorDB(error);
 		if (error.code === 11000) error = handleDuplicateFieldsDB(error);
