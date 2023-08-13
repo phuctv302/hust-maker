@@ -107,10 +107,10 @@ socketIo.on('connection', async (socket) => {
 			return;
 		}
 
-		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
 		await socket.to(data?.id).emit('sendDataServer', data);
-
+		
 		if (data.objects) {
+			await socketIo.to(data?.id).emit('saving-status', { value: 'saving' });
 			await designAutoSaver.addData({ ...data });
 		}
 	});
@@ -120,12 +120,13 @@ socketIo.on('connection', async (socket) => {
 			return;
 		}
 
+		await socket.to(data.id).emit('updated-layer', data);
+
 		if (data.objects) {
+			await socketIo.to(data?.id).emit('saving-status', { value: 'saving' });
 			await designAutoSaver.addData({ ...data });
 		}
 
-		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
-		await socket.to(data.id).emit('updated-layer', data);
 	});
 
 	socket.on('cursor-position', (cursorData) => {
@@ -165,10 +166,10 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		if (data.objects) {
+			await socket.emit('saving-status', { value: 'saving' });
 			await templateAutoSaver.addData({ ...data });
 		}
 
-		await socket.emit('saving-status', { value: 'saving' });
 	});
 
 	socket.on('update-template-layer', async function (data) {
@@ -177,10 +178,10 @@ socketIo.on('connection', async (socket) => {
 		}
 
 		if (data.objects) {
+			await socket.emit('saving-status', { value: 'saving' });
 			await templateAutoSaver.addData({ ...data });
 		}
 
-		await socket.emit('saving-status', { value: 'saving' });
 	});
 
 	socket.on('disconnect', async (reason) => {
