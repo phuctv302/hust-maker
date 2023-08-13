@@ -11,7 +11,7 @@ export const getImageUrl = (user: any) => {
 		return user;
 	}
 
-	return `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${user.image}`;
+	return `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${user.image || user}`;
 };
 
 export const canEditDesign = (user: any, design: any, permission): boolean => {
