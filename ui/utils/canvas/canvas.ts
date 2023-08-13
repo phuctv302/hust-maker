@@ -24,9 +24,6 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		const zoom = canvas.initZoom || 1;
 		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
 
-		const excludes = canvas.myFindObjectsByAttr('superType', 'cursor');
-		excludes.forEach((el) => (el.visible = false));
-
 		let data;
 		if (type === 'png') {
 			data = canvas.toDataURL({
@@ -41,8 +38,6 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 			data = canvas.toJSON();
 		}
 		canvas.viewportTransform = transform;
-
-		excludes.forEach((el) => (el.visible = true));
 
 		return data;
 	};
