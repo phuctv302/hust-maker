@@ -3,7 +3,7 @@ import { fetchAuthData } from './fetchData';
 import { getAuthTokenFromCookie, removeAuthTokenCookie, setAuthTokenCookie } from 'utils/cookie';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 export async function getUsers(
 	page?: number,

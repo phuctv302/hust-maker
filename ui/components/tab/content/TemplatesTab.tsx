@@ -23,6 +23,7 @@ import { deleteTemplate } from 'services/dbhandler';
 
 import getConfig from 'next/config';
 import { confirmAlert } from 'react-confirm-alert';
+import { getImageUrl } from '@utils/user';
 const { publicRuntimeConfig } = getConfig();
 
 dayjs.extend(relativeTome);
@@ -149,7 +150,7 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 										</Dropdown>,
 									]}
 									avatar={
-										<Avatar src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${currentUser?.image}`} />
+										<Avatar src={getImageUrl(currentUser)} />
 									}
 								/>
 							</Box>

@@ -16,6 +16,7 @@ import EditUserForm from '@components/form/EditUserForm';
 import { getUsers } from 'services/dbhandler';
 
 import getConfig from 'next/config';
+import { getImageUrl } from '@utils/user';
 const { publicRuntimeConfig } = getConfig();
 
 dayjs.locale('vi');
@@ -57,7 +58,7 @@ const AccountsTable: React.FC<AccountsTableProps> = ({}) => {
 				<img
 					loading='lazy'
 					style={{ objectFit: 'contain', width: '100%' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${value}`}
+					src={getImageUrl(value)}
 					alt='avatar'
 				/>
 			),

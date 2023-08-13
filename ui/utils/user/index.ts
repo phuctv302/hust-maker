@@ -1,11 +1,14 @@
 import getConfig from 'next/config';
-import store from '@store/store';
 
 const { publicRuntimeConfig } = getConfig();
 
 export const getImageUrl = (user: any) => {
 	if (user.oauthProvider) {
 		return user.image;
+	}
+
+	if (typeof user === 'string' && user.includes('https://')){
+		return user;
 	}
 
 	return `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${user.image}`;
