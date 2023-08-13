@@ -57,6 +57,7 @@ const TemplateSchema = new mongoose.Schema(
 );
 
 TemplateSchema.index({ name: 'text' });
+TemplateSchema.index({ numUsed: -1 });
 
 TemplateSchema.methods.canAccessByUser = async function (user) {
 	if (!this.isPublic && user.id != this.user.id) {

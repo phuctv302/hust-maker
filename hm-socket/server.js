@@ -107,12 +107,12 @@ socketIo.on('connection', async (socket) => {
 			return;
 		}
 
+		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
+		await socket.to(data?.id).emit('sendDataServer', data);
+
 		if (data.objects) {
 			await designAutoSaver.addData({ ...data });
 		}
-
-		await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
-		await socket.to(data?.id).emit('sendDataServer', data);
 	});
 
 	socket.on('update-design-layer', async function (data) {

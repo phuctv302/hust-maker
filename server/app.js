@@ -46,7 +46,6 @@ app.use(cors()); // for get, post
 app.options('*', cors()); // for patch, delete, cookie,...
 
 // for oauth
-passport.use(cors()); // for get, post
 
 passport.use(
 	new GoogleStrategy(
@@ -81,7 +80,7 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // body parser
-app.use(express.json({ limit: '50mb' }));
+app.use(express.json({ limit: '100mb' }));
 
 // cookie parser
 app.use(cookieParser());

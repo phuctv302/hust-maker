@@ -15,7 +15,6 @@ const ProtectedDesignPage: React.FC<ProtectedDesignPageProps> = ({ children }) =
 	}
 
 	if ((currentUser.id != design.user.id) && !permission){
-		console.log('hier')
 		return <>...</>
 	}
 

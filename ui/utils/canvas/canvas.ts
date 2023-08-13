@@ -19,7 +19,7 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		return canvas.getObjects().filter((el) => el[attr] == value);
 	};
 
-	fabric.Canvas.prototype.myExportData = function (type: string, quality = 2) {
+	fabric.Canvas.prototype.myExportData = function (type: string, quality = 1) {
 		const transform = canvas.viewportTransform.slice();
 		const zoom = canvas.initZoom || 1;
 		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
