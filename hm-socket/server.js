@@ -112,6 +112,7 @@ socketIo.on('connection', async (socket) => {
 		if (data.objects) {
 			await socketIo.to(data?.id).emit('saving-status', { value: 'saving' });
 			await designAutoSaver.addData({ ...data });
+			await socketIo.to(data.id).emit('saving-status', { value: 'saving' });
 		}
 	});
 
