@@ -67,7 +67,8 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 		if (!socket || !currentUser) {
 			return;
 		}
-
+		console.log('hier1')
+		
 		function updateJoiners(users: Array<any>) {
 			console.log('[x] Update online joiners: ', users);
 			// shift the current user to the first

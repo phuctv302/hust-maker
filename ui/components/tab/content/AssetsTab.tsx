@@ -144,7 +144,7 @@ const AssetsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 					<Pagination
 						current={page}
 						total={total}
-						pageSize={2}
+						pageSize={9}
 						onChange={(page, size) => {
 							setPage(page);
 							fetchData(page);
@@ -198,7 +198,7 @@ async function getData(filters: any, options: any) {
 		const url = baseURL + apiPath;
 
 		const res = await axios.get(url, {
-			params: { page: options.page, limit: 2 },
+			params: { page: options.page, limit: 9 },
 			headers: {
 				Authorization: `Bearer ${token}`,
 			},

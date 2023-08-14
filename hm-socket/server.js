@@ -153,7 +153,8 @@ socketIo.on('connection', async (socket) => {
 		// update online joiners
 		let onlineJoiners = design.socketIds.map((socketId) => users[socketId]);
 		onlineJoiners = ArrayUtils.filterUniqueByKey(onlineJoiners);
-		socketIo.to(designId).emit('update-online-joiners', onlineJoiners);
+		console.log(designId);
+		await socketIo.to(designId).emit('update-online-joiners', onlineJoiners);
 
 		console.log(`New client joined design`);
 	});
