@@ -165,7 +165,7 @@ function TemplateItem({ template, onClick, isLast, newLimit, ...other }) {
 				alignItems: 'center',
 				cursor: 'pointer',
 				borderRadius: '10px',
-				border: '1px solid #f5f5f5',
+				border: '1px solid #ddd',
 				overflow: 'hidden',
 				transition: 'all 0.3s ease',
 				'&:hover': {

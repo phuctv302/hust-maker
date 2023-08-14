@@ -56,13 +56,13 @@ const Banner: React.FC<BannerProps> = ({}) => {
 					zIndex: 999,
 				}}
 			>
-				<Button
+				{/* <Button
 					variant='outlined'
 					startIcon={<UploadOutlined />}
 					sx={{ background: 'hsla(0,0%,100%,.07)', color: '#ccc', textTransform: 'capitalize'}}
 				>
 					Upload
-				</Button>
+				</Button> */}
 			</Box>
 
 			<Box
