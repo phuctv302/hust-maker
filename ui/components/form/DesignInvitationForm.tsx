@@ -12,7 +12,7 @@ import { getAuthTokenFromCookie } from 'utils/cookie';
 
 import getConfig from 'next/config';
 import { getImageUrl } from '@utils/user';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { publicRuntimeConfig } = getConfig()
 
 const { Text } = Typography;
 

@@ -183,7 +183,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		function onUpdatedLayer(data: DataLayerProps) {
-			console.log('[x] New layer from other client: ', data.data);
+			if (publicRuntimeConfig.NODE_ENV === 'development'){
+				console.log('[x] New layer from other client: ', data.data);
+			}
 
 			const newLayer = data.data;
 

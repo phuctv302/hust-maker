@@ -5,7 +5,7 @@ import { Box, Flex } from 'theme-ui';
 import { getAllProducts } from 'services/dbhandler/product';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 const { Text } = Typography;
 
@@ -58,7 +58,6 @@ const ProductMenu: React.FC<ProductMenuProps> = ({ onSelect }) => {
 };
 
 function ProductItem({ product, onClick }) {
-	console.log(product);
 	return (
 		<Flex
 			onClick={onClick}

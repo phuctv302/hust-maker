@@ -30,7 +30,6 @@ const TextPanelContent: React.FC<TextPanelContentProps> = ({ setIsSidebarOpen })
 			superType: 'textbox',
 		});
 
-		console.log('Adding heading text: ', headingText);
 		canvas.current.add(headingText);
 	};
 	const addSubHeading = () => {
@@ -49,7 +48,6 @@ const TextPanelContent: React.FC<TextPanelContentProps> = ({ setIsSidebarOpen })
 			superType: 'textbox',
 		});
 
-		console.log('Adding sub heading text: ', subHeadingText);
 		canvas.current.add(subHeadingText);
 	};
 	const addBodyText = () => {
@@ -68,7 +66,6 @@ const TextPanelContent: React.FC<TextPanelContentProps> = ({ setIsSidebarOpen })
 			superType: 'textbox',
 		});
 
-		console.log('Adding body text: ', bodyText);
 		canvas.current.add(bodyText);
 	};
 

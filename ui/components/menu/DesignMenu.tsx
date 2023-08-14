@@ -6,7 +6,7 @@ import { searchMyDesigns } from 'services/dbhandler';
 import Link from 'next/link';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 const { Text } = Typography;
 
@@ -19,7 +19,6 @@ const DesignMenu: React.FC<DesignMenuProps> = ({ query }) => {
 
 	const fetchData = async () => {
 		const data = await searchMyDesigns(query);
-		console.log(data);
 		setDesigns(data);
 	};
 
@@ -57,7 +56,7 @@ function DesignItem({ design }) {
 				<img
 					loading='lazy'
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${design.thumbnail}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${design.thumbnail}?origin=${Date.now()}`}
 					alt={design.name}
 				/>
 			</Flex>

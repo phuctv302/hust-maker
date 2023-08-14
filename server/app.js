@@ -40,7 +40,6 @@ app.set('trust proxy', process.env.VM_INSTANCE_IP);
 app.set('view engine', 'pug');
 app.set('views', path.join(__dirname, 'views'));
 
-
 // Allow other websites to access our API
 app.use(cors()); // for get, post
 app.options('*', cors()); // for patch, delete, cookie,...
@@ -55,7 +54,7 @@ passport.use(
 			callbackURL: `/api/v1/auth/google/callback`,
 		},
 		(accessToken, refreshToken, profile, done) => {
-			if (profile.id){
+			if (profile.id) {
 				return done(null, profile);
 			}
 		}
@@ -81,6 +80,7 @@ if (process.env.NODE_ENV === 'development') {
 
 // body parser
 app.use(express.json({ limit: '100mb' }));
+app.use(express.urlencoded({ limit: '100mb', extended: true }));
 
 // cookie parser
 app.use(cookieParser());

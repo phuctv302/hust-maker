@@ -1,4 +1,6 @@
 import { fabric } from 'fabric';
+import { promisify } from 'util';
+
 import store from '@store/store';
 
 import { handleRedo, handleUndo } from './handler';
@@ -19,7 +21,7 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		return canvas.getObjects().filter((el) => el[attr] == value);
 	};
 
-	fabric.Canvas.prototype.myExportData = function (type: string, quality = 1) {
+	fabric.Canvas.prototype.myExportData = function (type: string, quality = 1, callback) {
 		const transform = canvas.viewportTransform.slice();
 		const zoom = canvas.initZoom || 1;
 		canvas.viewportTransform = [zoom, 0, 0, zoom, 0, 0];
@@ -39,10 +41,12 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		}
 		canvas.viewportTransform = transform;
 
+		callback && callback(null, data);
+
 		return data;
 	};
 
-	fabric.Canvas.prototype.exportObjects = (type, all = true): string => {
+	fabric.Canvas.prototype.exportObjects = (type, all = true, callback): string => {
 		const activeObjects = canvas.getActiveObjects();
 		const objects = canvas.getObjects();
 
@@ -64,6 +68,8 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 			  </svg>`;
 			}
 
+			callback && callback(null, data);
+
 			return data;
 		}
 
@@ -81,6 +87,8 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 			if (type === 'svg') {
 				data = group.toSVG();
 			}
+
+			callback && callback(null, data);
 
 			return data;
 		}
@@ -179,13 +187,17 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		canvas.requestRenderAll();
 	};
 
-	fabric.Canvas.prototype.download = function (name: string, type: string) {
+	fabric.Canvas.prototype.download = async function (name: string, type: string) {
 		if (type === 'png') {
-			const data = canvas.myExportData('png', 10);
-			const a = document.createElement('a');
-			a.href = data;
-			a.download = `${name}-${Date.now()}.png`;
-			a.click();
+			try {
+				const data = await promisify(canvas.myExportData).bind(canvas)('png', 10);
+				const a = document.createElement('a');
+				a.href = data;
+				a.download = `${name}-${Date.now()}.png`;
+				a.click();
+			} catch (err) {
+				console.log(err);
+			}
 		}
 
 		if (type === 'svg') {
@@ -211,9 +223,9 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 		}
 	};
 
-	fabric.Canvas.prototype.downloadObjects = function (name: string, type: string, all = true) {
+	fabric.Canvas.prototype.downloadObjects = async function (name: string, type: string, all = true) {
 		if (type === 'png') {
-			const data = canvas.exportObjects('png', all);
+			const data = await promisify(canvas.exportObjects).bind(canvas)('png', all);
 			const a = document.createElement('a');
 			a.href = data;
 			a.download = `${name}-${Date.now()}.png`;
@@ -249,8 +261,8 @@ interface CustomCanvas {
 
 	resetPosition: (callback?: () => void) => void;
 	myFindObjectsByAttr: (attr: string, value: any) => fabric.Object[];
-	myExportData: (type: string, quality?: number) => string;
-	exportObjects: (type: string, all?: boolean) => string;
+	myExportData: (type: string, quality?: number, callback?: (error: any, data: string) => void) => string;
+	exportObjects: (type: string, all?: boolean, callback?: (error: any, data: string) => void) => string;
 	removeSelectedObjects: () => void;
 	group: () => void;
 	ungroup: () => void;
@@ -258,8 +270,8 @@ interface CustomCanvas {
 	redo: () => void;
 	selectAllObjects: () => void;
 	cloneObjects: () => void;
-	download: (name: string, type: string) => void;
-	downloadObjects: (name: string, type: string, all?: boolean) => void;
+	download: (name: string, type: string) => Promise<void>;
+	downloadObjects: (name: string, type: string, all?: boolean) => Promise<void>;
 }
 
 declare module 'fabric' {

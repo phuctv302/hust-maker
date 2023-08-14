@@ -21,6 +21,9 @@ exports.uploadImage = (fieldName) => {
 	const upload = multer({
 		storage: multerStorage,
 		fileFilter,
+		limits: {
+			fileSize: 25 * 1024 * 1024
+		}
 	});
 
 	return upload.single(fieldName);
@@ -52,6 +55,9 @@ exports.uploadImages = (...fieldNames) => {
 	const upload = multer({
 		storage: multerStorage,
 		fileFilter,
+		limits: {
+			fileSize: 25 * 1024 * 1024
+		}
 	});
 
 	const fields = fieldNames.map((el) => {

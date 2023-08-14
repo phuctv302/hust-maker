@@ -143,7 +143,7 @@ const TemplatesTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 									href={`templates/${el.id}`}
 									title={el.name}
 									description={el.description || <>...</>}
-									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`}
+									imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}?origin=${Date.now()}`}
 									actions={[
 										<Dropdown placement='bottom' menu={{ items }}>
 											<SettingOutlined key='setting' />

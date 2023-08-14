@@ -8,7 +8,7 @@ import Link from 'next/link';
 
 import getConfig from 'next/config';
 import AppEmpty from '@components/empty/AppEmpty';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 const { Text } = Typography;
 
@@ -60,16 +60,20 @@ export function DesignsTab({ query }) {
 
 	return (
 		<Flex sx={{ flexDirection: 'column', rowGap: 9 }}>
-			{designs.map((el, index) => (
-				<Link
-					key={index}
-					style={{ textDecoration: 'none', color: '#000' }}
-					href={`/designs/${el.id}`}
-					target='_blank'
-				>
-					<TabItem name={el.name} image={el.thumbnail} />
-				</Link>
-			))}
+			{!designs || designs.length === 0 ? (
+				<AppEmpty title='No design' />
+			) : (
+				designs.map((el, index) => (
+					<Link
+						key={index}
+						style={{ textDecoration: 'none', color: '#000' }}
+						href={`/designs/${el.id}`}
+						target='_blank'
+					>
+						<TabItem name={el.name} image={el.thumbnail} />
+					</Link>
+				))
+			)}
 		</Flex>
 	);
 }
@@ -93,7 +97,7 @@ function TabItem({ image, name }) {
 				<img
 					loading='lazy'
 					style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${image}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${image}?origin=${Date.now()}`}
 					alt={name}
 				/>
 			</Flex>

@@ -5,7 +5,7 @@ import { Flex } from 'theme-ui';
 import { Avatar } from 'antd';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { publicRuntimeConfig } = getConfig()
 
 interface CursorOverlayProps {}
 

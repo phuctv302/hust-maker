@@ -370,7 +370,6 @@ function HeaderAction() {
 		}
 
 		function updateSavingStatus(data: { value: string }) {
-			console.log(data.value);
 			if (data.value === 'saving') {
 				setIsSaving(true);
 			}
@@ -502,7 +501,6 @@ function ShareForm() {
 	}, [template]);
 
 	const handleChangePermission: any = async (id: string, value: string) => {
-		console.log(value);
 		await updateTemplatePermission(id, { type: value }, null, (err) =>
 			toast.error(err.response?.data?.message || 'Something went wrong')
 		);

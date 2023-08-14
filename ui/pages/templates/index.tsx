@@ -95,7 +95,6 @@ const Templates: React.FC = () => {
 	}, [filters]);
 
 	const handleClickTemplate = (template: any) => {
-		console.log('Click template: ', template);
 		setSelectedTemplate(template);
 		setShowTemplateModal(!showTemplateModal);
 	};
@@ -160,8 +159,8 @@ const Templates: React.FC = () => {
 						<InfiniteCard
 							key={index}
 							title={el.name}
-							description={<Text style={{textTransform: 'capitalize'}}>{el.type}</Text>}
-							imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`}
+							description={<Text style={{ textTransform: 'capitalize' }}>{el.type}</Text>}
+							imageUrl={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}?origin=${Date.now()}`}
 							isLast={index === templates.length - 1}
 							newLimit={() => setPage(page + 1)}
 							onClick={() => handleClickTemplate(el)}
@@ -244,7 +243,7 @@ export function TemplateModalContent({ template, showProductsModal, setShowProdu
 				<img
 					loading='lazy'
 					style={{ width: '100%' }}
-					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${template.thumbnail}`}
+					src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${template.thumbnail}?origin=${Date.now()}`}
 					alt=''
 				/>
 			</Box>
@@ -396,7 +395,7 @@ export function ProductsModalContent({ template }) {
 									width={50}
 									height='100%'
 									style={{ objectFit: 'contain' }}
-									src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`}
+									src={`${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}?origin=${Date.now()}`}
 									alt={el.name}
 								/>
 							</Box>

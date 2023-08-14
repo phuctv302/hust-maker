@@ -67,10 +67,8 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 		if (!socket || !currentUser) {
 			return;
 		}
-		console.log('hier1')
-		
+
 		function updateJoiners(users: Array<any>) {
-			console.log('[x] Update online joiners: ', users);
 			// shift the current user to the first
 			const index = users.findIndex((el) => el.id === currentUser.id);
 			users.unshift(users.splice(index, 1)[0]);
@@ -288,13 +286,19 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 											Download design
 										</CDropdownToggle>
 										<CDropdownMenu>
-											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'png')}>
+											<CDropdownItem
+												onClick={() => handleClickDownloadButton('canvas', 'png')}
+											>
 												Download PNG image
 											</CDropdownItem>
-											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'svg')}>
+											<CDropdownItem
+												onClick={() => handleClickDownloadButton('canvas', 'svg')}
+											>
 												Download SVG image
 											</CDropdownItem>
-											<CDropdownItem onClick={() => handleClickDownloadButton('canvas', 'json')}>
+											<CDropdownItem
+												onClick={() => handleClickDownloadButton('canvas', 'json')}
+											>
 												Download JSON
 											</CDropdownItem>
 										</CDropdownMenu>
@@ -354,7 +358,7 @@ const MyHeader: React.FC<MyHeaderProps> = ({}) => {
 											<AntAvatar size={40} src={getImageUrl(currentUser)} />
 										</Box>
 
-										<Box sx={{paddingLeft: 9}}>
+										<Box sx={{ paddingLeft: 9 }}>
 											<Flex sx={{ flexDirection: 'column' }}>
 												<Box>
 													<Title

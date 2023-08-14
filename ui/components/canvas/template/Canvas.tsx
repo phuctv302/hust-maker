@@ -4,7 +4,6 @@ import { v4 as uuid } from 'uuid';
 import { toast } from 'react-toastify';
 import { Socket } from 'socket.io-client';
 
-
 import ControlCameraIcon from '@mui/icons-material/ControlCamera';
 import { IconButton, Tooltip } from '@mui/material';
 import FabricCanvasContext from '@components/canvas/CanvasContext';
@@ -18,6 +17,8 @@ import { loadAndUseFont } from '@utils/canvas/handler';
 import { getAuthTokenFromCookie } from '@utils/cookie';
 import { SocketContext } from '@pages/templates/[templateId]';
 
+import getConfig from 'next/config';
+const { publicRuntimeConfig } = getConfig();
 
 interface CanvasProps {}
 
@@ -178,10 +179,11 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 
 		// for objects
 		function onAddNewObjectHandler(opt: fabric.IEvent<MouseEvent>): void {
-			console.log('[+] New object added', opt.target);
+			if (publicRuntimeConfig.NODE_ENV === 'development') {
+				console.log('[+] New object added', opt.target);
+			}
 
 			const obj = opt.target;
-			console.log(JSON.parse(JSON.stringify(obj)));
 
 			if (!obj.superType && obj.type === 'path') {
 				obj.superType = 'path';
@@ -262,7 +264,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		function onModifyObjectHandler(opt: fabric.IEvent): void {
-			console.log('[x] Object modified: ', opt);
+			if (publicRuntimeConfig.NODE_ENV === 'development'){
+				console.log('[x] Object modified: ', opt);
+			}
 
 			let selectedObjs = canvas.current.getActiveObjects();
 			let updatedObjs = [];
@@ -340,7 +344,9 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 		}
 
 		function onRemoveObjectHandler(opt: fabric.IEvent): void {
-			console.log('[x] Object removed: ', opt.target);
+			if (publicRuntimeConfig.NODE_ENV === 'development'){
+				console.log('[x] Object removed: ', opt.target);
+			}
 
 			const obj = opt.target;
 			if (obj.removed) {
@@ -480,14 +486,18 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				})
 			);
 
-			console.log('[x] Saved to history: ', {
-				old: opt.originals,
-				new: opt.target,
-			});
+			if (publicRuntimeConfig.NODE_ENV === 'development'){
+				console.log('[x] Saved to history: ', {
+					old: opt.originals,
+					new: opt.target,
+				});
+			}
 		}
 
 		function onUpdateLayer(opt: any) {
-			console.log('[x] Update layer: ', opt.target);
+			if (publicRuntimeConfig.NODE_ENV === 'development'){
+				console.log('[x] Update layer: ', opt.target);
+			}
 
 			const newLayer = opt.target as fabric.Object[];
 			const originals = opt.transform.originals as fabric.Object[];

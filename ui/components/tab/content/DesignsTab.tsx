@@ -140,7 +140,7 @@ const DesignsTab: React.FC<TabContentProps> = ({ filters, tabKey }) => {
 									description={el.description || '...'}
 									imageUrl={
 										el.thumbnail
-											? `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}`
+											? `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.thumbnail}?origin=${Date.now()}`
 											: `${publicRuntimeConfig.IMAGE_CLOUD_PATH}/${el.product.thumbnail}`
 									}
 									actions={[

@@ -16,7 +16,7 @@ import { ProductsModalContent, TemplateModalContent } from '@pages/templates';
 
 import getConfig from 'next/config';
 import { getImageUrl } from '@utils/user';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { publicRuntimeConfig } = getConfig()
 
 const { Text, Paragraph } = Typography;
 

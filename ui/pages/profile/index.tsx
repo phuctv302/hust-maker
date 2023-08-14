@@ -17,7 +17,7 @@ import { setAuthTokenCookie } from '@utils/cookie';
 
 import getConfig from 'next/config';
 import { getImageUrl } from '@utils/user';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
+const { publicRuntimeConfig } = getConfig();
 
 const { Title, Text, Paragraph } = Typography;
 const { Item } = Form;
@@ -41,7 +41,6 @@ const Profile: React.FC<ProfileProps> = ({}) => {
 
 	const handleChangeImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
 		const formData = new FormData();
-		console.log(e.target.files[0]);
 		formData.append('image', e.target.files[0]);
 
 		await updateMe(

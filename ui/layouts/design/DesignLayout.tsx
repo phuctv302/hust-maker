@@ -28,7 +28,7 @@ import { useAppSelector } from '@store/hooks';
 import ProtectedPage from '@components/auth/ProtectedPage';
 
 import getConfig from 'next/config';
-const { serverRuntimeConfig, publicRuntimeConfig } = getConfig()
+const { publicRuntimeConfig } = getConfig()
 
 const { Content, Sider, Footer } = Layout;
 
