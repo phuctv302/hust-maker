@@ -246,6 +246,26 @@ export function initCustomMethods(canvas: fabric.Canvas) {
 			downloadLink.click();
 		}
 	};
+
+	fabric.Canvas.prototype.getAbsoluteObject = function (object: fabric.Object): fabric.Object {
+		const matrix = object.calcTransformMatrix();
+		let { translateX: left, translateY: top, angle, scaleX, scaleY } = fabric.util.qrDecompose(matrix);
+
+		let newObj = {
+			...object.toObject(['id', 'superType']),
+			left,
+			top,
+			angle,
+			scaleX,
+			scaleY,
+		} as fabric.Object;
+		
+		return newObj;
+	};
+
+	fabric.Canvas.prototype.getAbsoluteObjects = function (): fabric.Object[] {
+		return canvas.getObjects().map(obj => canvas.getAbsoluteObject(obj));
+	};
 }
 
 interface CustomObject {
@@ -272,6 +292,8 @@ interface CustomCanvas {
 	cloneObjects: () => void;
 	download: (name: string, type: string) => Promise<void>;
 	downloadObjects: (name: string, type: string, all?: boolean) => Promise<void>;
+	getAbsoluteObject: (object: fabric.Object) => fabric.Object;
+	getAbsoluteObjects: () => fabric.Object[];
 }
 
 declare module 'fabric' {

@@ -76,7 +76,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			if (!design || !canvas.current) {
 				return;
 			}
-			await updateDesign(design.id, { elements: canvas.current.getObjects() });
+			await updateDesign(design.id, { elements: canvas.current.getAbsoluteObjects() });
 		}
 
 		window.addEventListener('beforeunload', handleBeforeUnload);
@@ -417,7 +417,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				const thumbnail = canvas.current.myExportData('png');
 				socket.emit('edit-design', {
 					id: design.id,
-					objects: canvas.current.getObjects(),
+					objects: canvas.current.getAbsoluteObjects(),
 					data: {
 						...obj.toObject(['id', 'superType']),
 						...absolutePosition,
@@ -542,7 +542,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			socket.emit('edit-design', {
 				id: design.id,
 				data: updatedObjs,
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				thumbnail,
 				token,
 				collection: 'design',
@@ -608,7 +608,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			socket.emit('edit-design', {
 				id: design.id,
 				data: obj,
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				thumbnail,
 				token,
 				collection: 'design',
@@ -817,7 +817,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			socket.emit('update-design-layer', {
 				id: design.id,
 				data: newLayer,
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				thumbnail,
 				token,
 				collection: 'design',
@@ -835,7 +835,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-design', {
 				id: design.id,
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				data: data,
 				thumbnail: thumbnail,
 				token,
@@ -867,7 +867,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			socket.emit('edit-design', {
 				id: design.id,
 				data: [obj],
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				thumbnail,
 				token,
 				collection: 'design',

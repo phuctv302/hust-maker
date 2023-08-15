@@ -38,7 +38,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			if (!template || !canvas.current) {
 				return;
 			}
-			await updateTemplate(template.id, { elements: canvas.current.getObjects() });
+			await updateTemplate(template.id, { elements: canvas.current.getAbsoluteObjects() });
 		}
 
 		window.addEventListener('beforeunload', handleBeforeUnload);
@@ -125,7 +125,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const thumbnail = canvas.current.myExportData('png');
 			await updateTemplate(
 				template.id,
-				{ objects: canvas.current.getObjects(), thumbnail },
+				{ objects: canvas.current.getAbsoluteObjects(), thumbnail },
 				() => toast.success('Save data successfully'),
 				(err) => toast.error(err.response.data.message)
 			);
@@ -229,7 +229,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 				const thumbnail = canvas.current.myExportData('png');
 				socket.emit('edit-template', {
 					id: template.id,
-					objects: canvas.current.getObjects(),
+					objects: canvas.current.getAbsoluteObjects(),
 					thumbnail,
 					token,
 					collection: 'template',
@@ -305,7 +305,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-template', {
 				id: template.id,
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				thumbnail,
 				token,
 				collection: 'template',
@@ -336,7 +336,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-template', {
 				id: template.id,
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				thumbnail,
 				token,
 				collection: 'template',
@@ -376,7 +376,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-template', {
 				id: template.id,
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				thumbnail,
 				token,
 				collection: 'template',
@@ -517,7 +517,7 @@ const Canvas: React.FC<CanvasProps> = ({}) => {
 			const thumbnail = canvas.current.myExportData('png');
 			socket.emit('edit-template', {
 				id: template.id,
-				objects: canvas.current.getObjects(),
+				objects: canvas.current.getAbsoluteObjects(),
 				thumbnail,
 				token,
 				collection: 'template',
