@@ -18,6 +18,10 @@ router.patch('/:id/numUsed', templateController.updateNumUsed);
 
 router.route('/').get(templateController.getAllTemplates).post(templateController.createTemplate);
 
-router.route('/:id').get(templateController.getTemplate).patch(templateController.updateTemplate);
+router
+	.route('/:id')
+	.get(templateController.getTemplate)
+	.patch(templateController.updateTemplate)
+	.delete(templateController.deleteTemplate);
 
 module.exports = router;

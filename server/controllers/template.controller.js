@@ -9,6 +9,8 @@ const AppError = require('../utils/app.error');
 const APIFeatures = require('../utils/api.features');
 const { uploadBase64ImageToS3 } = require('../services/s3');
 
+const handlerFactory = require('./handler.factory');
+
 const writeFileAsync = util.promisify(fs.writeFile);
 
 exports.createTemplate = catchAsync(async (req, res, next) => {
@@ -229,4 +231,25 @@ exports.updateNumUsed = catchAsync(async (req, res, next) => {
 		message: 'Update num used of template successfully',
 		data: template
 	})
-})
+});
+
+exports.deleteTemplate = catchAsync(async (req, res, next) => {
+	const {id} = req.params;
+
+	const template = await Template.findById(id);
+	if (!template){
+		return next (new AppError('No template found', 404));
+	}
+
+	if (req.user.id != template.user) {
+		return next(new AppError('Only creator can delete this template', 401));
+	}
+
+	await template.delete();
+
+	res.status(200).json({
+		status: 'success',
+		message: 'Delete template successfully',
+		data: null
+	})
+});
