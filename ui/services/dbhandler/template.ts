@@ -67,7 +67,7 @@ export async function deleteTemplate(
 	onSuccess?: (data: any) => void,
 	onError?: (error: any) => void
 ) {
-	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/mines/search`;
+	const url = `${publicRuntimeConfig.API_URL}/api/v1/templates/${id}`;
 	return fetchAuthData(url, 'delete', null, onSuccess, onError);
 }
 
