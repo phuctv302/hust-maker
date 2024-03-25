@@ -51,3 +51,4 @@ jobs:
           region: 'us-west-2'
           application_name: 'test_cicd'
           environment_name: 'TestCICD-env'
+          version_label: '1'
