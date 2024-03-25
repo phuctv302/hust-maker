@@ -1,0 +1,62 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '14'
+
+      - name: Install dependencies
+        # install dependencies in both ui and server folders
+        run: |
+          cd ui
+          npm install
+          cd ../server
+          npm install
+
+      # - name: Build
+      #   # build in ui folder
+      #   run: |
+      #     cd ui
+      #     npm run build
+     
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [build]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Deploy to EB
+        uses: einaregilsson/beanstalk-deploy@v20
+        with:
+          aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}
+          aws_secret_key: ${{ secrets.AWS_PRIVATE_KEY }}
+          region: 'us-west-2'
+          application_name: 'test_cicd'
+          environment_name: 'TestCICD-env'
+          version_label: 'v1'
+
+          # deploy with pm2 in server folder, npm start in ui
+          command: |
+            cd server
+            npm start
+            cd ../ui
+            npm run build
+            npm start
