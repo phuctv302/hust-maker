@@ -52,11 +52,3 @@ jobs:
           application_name: 'test_cicd'
           environment_name: 'TestCICD-env'
           version_label: 'v1'
-
-          # deploy with pm2 in server folder, npm start in ui
-          command: |
-            cd server
-            npm start
-            cd ../ui
-            npm run build
-            npm start
