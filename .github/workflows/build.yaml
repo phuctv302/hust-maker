@@ -26,11 +26,14 @@ jobs:
           cd ../server
           npm install
 
-      - name: Build
+      - name: Build ui
         # build in ui folder
         run: |
           cd ui
           npm run build
+
+      - name: Zip deployment package
+        run: zip -r deployment.zip . -x "**.git**" "node_modules/*" "ui/node_modules/*" "server/node_modules/*"
      
   deploy:
     runs-on: ubuntu-latest
@@ -49,6 +52,7 @@ jobs:
           environment_name: TestCICD-env
           version_label: ${{ github.sha }}
           region: us-east-1
+          deployment_package: deployment.zip
 
       # - name: Deploy App
       #   run: |
