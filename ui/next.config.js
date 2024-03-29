@@ -31,10 +31,6 @@ module.exports = {
 	images: {
 		remotePatterns: [
 			{
-				protocol: process.env.SERVER_PROTOCOL,
-				hostname: process.env.SERVER_HOST,
-			},
-			{
 				protocol: 'http',
 				hostname: '127.0.0.1',
 			},
