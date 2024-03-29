@@ -43,9 +43,9 @@ jobs:
       - name: Deploy to EB
         uses: aws-actions/configure-aws-credentials@v2
         with:
-          aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}
-          aws_secret_key: ${{ secrets.AWS_PRIVATE_KEY }}
-          region: 'us-east-1'
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_PRIVATE_KEY }}
+          aws-region: 'us-east-1'
 
       - name: Deploy App
         run: |
