@@ -51,8 +51,8 @@ jobs:
         with:
           aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}
           aws_secret_key: ${{ secrets.AWS_PRIVATE_KEY }}
-          application_name: hustmaker-cicd
-          environment_name: hustmaker-cicd-env
+          application_name: test_cicd
+          environment_name: Testcicd-env
           version_label: ${{ github.sha }}
           region: us-east-1
           deployment_package: deployment.zip
