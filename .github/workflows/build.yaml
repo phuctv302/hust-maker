@@ -43,19 +43,22 @@ jobs:
       - name: Deploy to EB
         uses: aws-actions/configure-aws-credentials@v2
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
-          aws-secret-access-key: ${{ secrets.AWS_PRIVATE_KEY }}
-          aws-region: 'us-east-1'
+          aws_access_key: ${{ secrets.AWS_ACCESS_KEY }}
+          aws_secret_key: ${{ secrets.AWS_PRIVATE_KEY }}
+          application_name: test_cicd
+          environment_name: TestCICD-env
+          version_label: ${{ github.sha }}
+          region: us-east-1
 
-      - name: Deploy App
-        run: |
-          eb deploy test_cicd --profile default
-          sleep 30
+      # - name: Deploy App
+      #   run: |
+      #     eb deploy test_cicd --profile default
+      #     sleep 30
 
-      - name: Start App
-        run: |
-          npm install pm2 -g
-          cd ui
-          npm start
-          cd ../server
-          npm start
+      # - name: Start App
+      #   run: |
+      #     npm install pm2 -g
+      #     cd ui
+      #     npm start
+      #     cd ../server
+      #     npm start
