@@ -53,7 +53,7 @@ jobs:
           npm run build
 
       - name: Generate deployment package
-        run: zip -r deployment.zip . -x '*.git*' -x 'ui/node_modules/*' -x 'server/node_modules/*'
+        run: zip -r deployment.zip * .[^.]* -x "**node_modules**"
 
       - name: Get timestamp
         uses: gerred/actions/current-time@master
